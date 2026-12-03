@@ -14,6 +14,7 @@ import { buildRoutine, ESSENTIAL_STEPS } from "@/lib/routine";
 import type { Concern, Profile, SkinType } from "@/lib/types";
 import { useProfile } from "./ProfileProvider";
 import { ProductThumb } from "./ui";
+import { PlanPicker } from "./PlanPicker";
 
 type Goal = "routine" | "probleme" | "economiser" | "comprendre" | "pro";
 
@@ -294,7 +295,6 @@ function Result({
   const budget = a.budget ?? 25;
   const profile: Profile = { skinType: skin, concerns: a.concerns, pregnant: a.special.includes("grossesse"), noFragrance: a.special.includes("parfum"), maxPrice: null };
   const recommended = recommend(a);
-  const [cycle, setCycle] = useState<"mensuel" | "annuel">("annuel");
 
   const routine = useMemo(() => {
     const r = buildRoutine(profile, ESSENTIAL_STEPS, budget, "mensuel");
@@ -394,52 +394,7 @@ function Result({
         </div>
       )}
 
-      <div>
-        <div className="mb-4 flex flex-col items-center gap-3">
-          <h2 className="font-serif text-3xl">Choisissez votre formule</h2>
-          <div className="flex rounded-full bg-white p-1 text-sm ring-1 ring-stone-200">
-            {(["mensuel", "annuel"] as const).map((c) => (
-              <button key={c} onClick={() => setCycle(c)} className={`rounded-full px-4 py-1.5 ${cycle === c ? "bg-ink text-white" : "text-stone-600"}`}>
-                {c === "mensuel" ? "Mensuel" : "Annuel · −33 %"}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="grid gap-4 md:grid-cols-3">
-          {PLANS.map((p) => {
-            const isRec = p.id === recommended;
-            const price = p.monthly === 0 ? 0 : cycle === "annuel" && p.yearly ? p.yearly / 12 : p.monthly;
-            return (
-              <div key={p.id} className={`card relative flex flex-col p-5 ${isRec ? "ring-2 ring-blush-600 md:-translate-y-2" : ""}`}>
-                {isRec && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-blush-600 px-3 py-1 text-xs font-medium text-white">
-                    Recommandé pour vous
-                  </span>
-                )}
-                <div className="font-serif text-2xl">{p.name}</div>
-                <p className="text-sm text-stone-500">{p.tagline}</p>
-                <div className="mt-3">
-                  <span className="text-3xl font-semibold">{price ? eur(price) : "0 €"}</span>
-                  <span className="text-stone-500"> {price ? "/ mois" : ""}</span>
-                </div>
-                {price > 0 && cycle === "annuel" && p.yearly && <p className="text-xs text-stone-500">soit {eur(p.yearly)} facturés par an</p>}
-                <ul className="mt-4 flex-1 space-y-1.5 text-sm">
-                  {p.features.map((f) => (
-                    <li key={f} className="flex gap-2">
-                      <Check className="h-4 w-4 shrink-0 text-emerald-600" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <button onClick={() => onChoose(p.id, cycle, profile)} className={`${isRec ? "btn-primary" : "btn-ghost"} mt-5 w-full`}>
-                  {p.monthly ? `Choisir ${p.name}` : "Continuer gratuitement"}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-        <p className="mt-4 text-center text-xs text-stone-500">Sans engagement · résiliable à tout moment</p>
-      </div>
+      <PlanPicker recommended={recommended} onChoose={(plan, cycle) => onChoose(plan, cycle, profile)} />
 
       <div className="text-center">
         <button onClick={onRestart} className="text-sm text-stone-500 hover:underline">Refaire le questionnaire</button>

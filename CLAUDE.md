@@ -21,6 +21,7 @@ routine optimisée sous budget.
 - `/suivi` : suivi de la peau. Point peau tous les 14 jours (notes 1–5 par critère selon le profil, réaction, contexte, note, photo compressée), courbe d'évolution, bilan/conseils (src/lib/tracking.ts → advise), routine adoptée depuis /routine (« Adopter cette routine »). Données en localStorage uniquement (pas de compte) : à migrer vers une base avec comptes utilisateurs.
 - Onglets (ordre voulu par la propriétaire) : Trouver un produit, Créer ma routine, Les ingrédients, Scanner & analyser, Associer mes produits, Mon suivi, Abonnements.
 - Style : la propriétaire ne veut PAS d'emojis (effet « fait par l'IA »). Icônes = lucide-react ; visuels produits = illustrations SVG de flacons par catégorie/marque (components/ProductVisual.tsx), à remplacer par de vraies photos quand le catalogue sera réel.
+- Scans photo : FREE_SCANS = 2 offerts (src/lib/plans.ts), compteur en localStorage (src/lib/quota.ts), puis fenêtre d'abonnement (components/Paywall.tsx, grille partagée components/PlanPicker.tsx). Coller une liste reste gratuit. Remise à zéro pour tests : /analyser?reinitialiser-scans. activePlan() ne passera à premium qu'avec Stripe + comptes.
 - Formules définies dans src/lib/plans.ts (Découverte 0 €, Premium 4,99 €/mois ou 39,99 €/an, Pro 29 €/mois).
 
 ## Conventions

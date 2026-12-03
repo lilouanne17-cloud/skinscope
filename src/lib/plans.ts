@@ -17,7 +17,7 @@ export const PLANS: Plan[] = [
     monthly: 0,
     yearly: null,
     tagline: "Pour explorer et comprendre ses produits",
-    features: ["Annuaire et fiches produits", "Dictionnaire d'ingrédients", "5 analyses de composition par jour", "1 routine sauvegardée"],
+    features: ["Annuaire et fiches produits", "Dictionnaire d'ingrédients", "2 scans photo offerts", "Analyse d'une liste collée", "1 routine sauvegardée"],
   },
   {
     id: "premium",
@@ -27,6 +27,7 @@ export const PLANS: Plan[] = [
     tagline: "Votre routine sur-mesure, dans votre budget",
     features: [
       "Routine personnalisée complète (matin & soir)",
+      "Scans photo illimités",
       "Analyses de composition illimitées",
       "Alertes ingrédients selon votre peau (parfum, grossesse…)",
       "Alternatives moins chères pour chaque produit",
@@ -39,8 +40,11 @@ export const PLANS: Plan[] = [
     monthly: 29,
     yearly: 290,
     tagline: "Pour esthéticiennes, pharmacies et créateurs",
-    features: ["Tout Premium", "Fiches clientes et routines partagées", "API d'analyse de composition", "Export PDF à votre nom"],
+    features: ["Tout Premium, scans illimités", "Fiches clientes et routines partagées", "API d'analyse de composition", "Export PDF à votre nom"],
   },
 ];
+
+/** Nombre de scans photo offerts avant de proposer un abonnement. */
+export const FREE_SCANS = 2;
 
 export const PLAN_BY_ID = Object.fromEntries(PLANS.map((p) => [p.id, p])) as Record<PlanId, Plan>;

@@ -2,7 +2,9 @@
 
 import { Camera, Image as ImageIcon } from "lucide-react";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { recordScan, resetScans, scansLeft } from "@/lib/quota";
+import { Paywall } from "./Paywall";
 import { extractInci, prepareImage } from "@/lib/ocr";
 
 type State = { kind: "idle" } | { kind: "reading"; progress: number; label: string } | { kind: "error"; message: string };
@@ -12,6 +14,22 @@ export function InciScanner({ onText, compact = false }: { onText: (text: string
   const gallery = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<State>({ kind: "idle" });
   const [preview, setPreview] = useState<string | null>(null);
+  const [left, setLeft] = useState<number>(Infinity);
+  const [paywall, setPaywall] = useState(false);
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("reinitialiser-scans")) resetScans();
+    setLeft(scansLeft());
+  }, []);
+
+  /** Ouvre l'appareil photo ou la galerie, sauf si les scans offerts sont épuisés. */
+  const open = (input: React.RefObject<HTMLInputElement | null>) => {
+    if (scansLeft() <= 0) {
+      setPaywall(true);
+      return;
+    }
+    input.current?.click();
+  };
 
   const handle = async (file?: File) => {
     if (!file) return;
@@ -41,6 +59,8 @@ export function InciScanner({ onText, compact = false }: { onText: (text: string
         if (data.text.trim()) onText(data.text.trim());
         return;
       }
+      recordScan();
+      setLeft(scansLeft());
       setState({ kind: "idle" });
       onText(inci);
     } catch {
@@ -55,8 +75,15 @@ export function InciScanner({ onText, compact = false }: { onText: (text: string
       <input ref={gallery} type="file" accept="image/*" className="hidden" onChange={(e) => { handle(e.target.files?.[0]); e.target.value = ""; }} />
     </>
   );
+  const quota =
+    left === Infinity ? null : (
+      <p className={`mt-2 text-xs ${left === 0 ? "font-medium text-blush-700" : "text-stone-500"}`}>
+        {left === 0 ? "Scans offerts épuisés · scans illimités avec Premium" : left === 1 ? "Dernier scan offert" : `${left} scans offerts`}
+      </p>
+    );
   const status = (
     <>
+      {paywall && <Paywall onClose={() => setPaywall(false)} />}
       {state.kind === "reading" && (
         <div className="mt-3">
           <div className="mb-1 flex justify-between text-xs text-stone-600">
@@ -75,10 +102,11 @@ export function InciScanner({ onText, compact = false }: { onText: (text: string
     return (
       <div>
         <div className="flex gap-2">
-          <button type="button" disabled={busy} onClick={() => camera.current?.click()} className="btn-primary flex-1 px-3! disabled:opacity-50"><Camera className="h-4 w-4" /> Photo</button>
-          <button type="button" disabled={busy} onClick={() => gallery.current?.click()} className="btn-ghost flex-1 px-3! disabled:opacity-50"><ImageIcon className="h-4 w-4" /> Galerie</button>
+          <button type="button" disabled={busy} onClick={() => open(camera)} className="btn-primary flex-1 px-3! disabled:opacity-50"><Camera className="h-4 w-4" /> Photo</button>
+          <button type="button" disabled={busy} onClick={() => open(gallery)} className="btn-ghost flex-1 px-3! disabled:opacity-50"><ImageIcon className="h-4 w-4" /> Galerie</button>
         </div>
         {inputs}
+        {quota}
         {status}
       </div>
     );
@@ -91,14 +119,15 @@ export function InciScanner({ onText, compact = false }: { onText: (text: string
           <div className="font-medium">Scanner un produit</div>
           <p className="text-sm text-stone-600">Prenez en photo la liste d&apos;ingrédients au dos de l&apos;emballage.</p>
         </div>
-        <button type="button" disabled={busy} onClick={() => camera.current?.click()} className="btn-primary disabled:opacity-50">
+        <button type="button" disabled={busy} onClick={() => open(camera)} className="btn-primary disabled:opacity-50">
           <Camera className="h-4 w-4" /> Prendre en photo
         </button>
-        <button type="button" disabled={busy} onClick={() => gallery.current?.click()} className="btn-ghost disabled:opacity-50">
+        <button type="button" disabled={busy} onClick={() => open(gallery)} className="btn-ghost disabled:opacity-50">
           <ImageIcon className="h-4 w-4" /> Choisir une photo
         </button>
         {inputs}
       </div>
+      {quota}
       {status}
       <p className="mt-2 text-xs text-stone-500">
         Astuce : photo nette, bien éclairée, sans reflet, liste à plat. La photo est lue sur votre appareil et n&apos;est envoyée nulle part.
