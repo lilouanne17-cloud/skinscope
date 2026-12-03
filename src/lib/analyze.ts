@@ -52,11 +52,44 @@ export function findIngredient(token: string): Ingredient | undefined {
   return undefined;
 }
 
+const KEYS = [...INDEX.keys()];
+
+function levenshtein(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      rowMin = Math.min(rowMin, cur[j]);
+    }
+    if (rowMin > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/** Correspondance approximative, pour les listes lues sur photo (fautes de lecture). */
+export function findIngredientFuzzy(token: string): Ingredient | undefined {
+  const n = norm(token.replace(/\([^)]*\)/g, " "));
+  if (n.length < 5) return undefined;
+  const max = Math.min(3, Math.floor(n.length * 0.2));
+  let best: { key: string; d: number } | null = null;
+  for (const key of KEYS) {
+    const d = levenshtein(n, key, max);
+    if (d <= max && (!best || d < best.d)) best = { key, d };
+  }
+  return best ? INDEX.get(best.key) : undefined;
+}
+
 export interface AnalyzedItem {
   raw: string;
   position: number;
   weight: number;
   ingredient?: Ingredient;
+  /** Reconnu par approximation (faute de frappe ou de lecture) */
+  corrected?: boolean;
 }
 
 export interface Analysis {
@@ -92,12 +125,11 @@ export function scoreLabel(score: number): string {
 }
 
 export function analyzeInci(raw: string): Analysis {
-  const items: AnalyzedItem[] = splitInci(raw).map((t, i) => ({
-    raw: t,
-    position: i + 1,
-    weight: positionWeight(i),
-    ingredient: findIngredient(t),
-  }));
+  const items: AnalyzedItem[] = splitInci(raw).map((t, i) => {
+    const exact = findIngredient(t);
+    const fuzzy = exact ? undefined : findIngredientFuzzy(t);
+    return { raw: t, position: i + 1, weight: positionWeight(i), ingredient: exact ?? fuzzy, corrected: !!fuzzy };
+  });
 
   let bonus = 0;
   let malus = 0;

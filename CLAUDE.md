@@ -16,6 +16,7 @@ routine optimisée sous budget.
   (ingrédients à rechercher/éviter, routine floutée sauf 1er produit) → choix de formule (mensuel/annuel),
   formule recommandée selon les réponses. Inspiré du parcours d'entrée de Beauty Decoded, sans copier textes ni design.
 - `/decouvrir` = ancienne page d'accueil. `/abonnement` = récap de formule ; paiement NON branché (Stripe à faire).
+- `/analyser` : scan photo de la liste INCI (OCR Tesseract.js dans le navigateur, fichiers auto-hébergés dans public/ocr via scripts/copy-ocr.mjs, lancé en prebuild/predev) + correspondance approximative des noms mal lus.
 - Formules définies dans src/lib/plans.ts (Découverte 0 €, Premium 4,99 €/mois ou 39,99 €/an, Pro 29 €/mois).
 
 ## Conventions

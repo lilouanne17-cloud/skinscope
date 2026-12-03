@@ -8,6 +8,7 @@ import { eur, pricePer100ml } from "@/lib/pricing";
 import { SKIN_TYPES } from "@/lib/labels";
 import { AnalysisSummary, IngredientTable, ScoreBadge, scoreColor } from "@/components/ui";
 import { useProfile } from "@/components/ProfileProvider";
+import { InciScanner } from "@/components/InciScanner";
 
 const EXAMPLES = [
   {
@@ -27,6 +28,7 @@ const EXAMPLES = [
 export default function AnalyserPage() {
   const [text, setText] = useState("");
   const [submitted, setSubmitted] = useState("");
+  const [fromPhoto, setFromPhoto] = useState(false);
   const { profile, isSet } = useProfile();
   const a = useMemo(() => (submitted ? analyzeInci(submitted) : null), [submitted]);
   const alts = useMemo(() => (submitted ? alternativesForInci(submitted) : []), [submitted]);
@@ -36,11 +38,20 @@ export default function AnalyserPage() {
       <div>
         <h1 className="font-serif text-4xl">Analyser une composition</h1>
         <p className="mt-1 text-stone-600">
-          Collez la liste d&apos;ingrédients (INCI) au dos de n&apos;importe quel produit — même s&apos;il n&apos;est pas dans l&apos;annuaire.
+          Scannez ou collez la liste d&apos;ingrédients (INCI) de n&apos;importe quel produit — même s&apos;il n&apos;est pas dans l&apos;annuaire.
         </p>
       </div>
 
       <div className="card space-y-3 p-5">
+        <InciScanner onText={(t) => { setText(t); setSubmitted(t); setFromPhoto(true); }} />
+        <div className="flex items-center gap-3 text-xs text-stone-400">
+          <span className="h-px flex-1 bg-stone-200" /> ou collez la liste <span className="h-px flex-1 bg-stone-200" />
+        </div>
+        {fromPhoto && (
+          <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+            Voici le texte lu sur la photo. Vérifiez-le et corrigez si besoin, puis cliquez sur « Analyser » à nouveau.
+          </p>
+        )}
         <textarea
           className="input min-h-36 font-mono"
           placeholder="Ingredients: Aqua, Glycerin, Niacinamide, …"
@@ -48,7 +59,7 @@ export default function AnalyserPage() {
           onChange={(e) => setText(e.target.value)}
         />
         <div className="flex flex-wrap items-center gap-2">
-          <button className="btn-primary" onClick={() => setSubmitted(text)} disabled={!text.trim()}>Analyser</button>
+          <button className="btn-primary" onClick={() => { setSubmitted(text); setFromPhoto(false); }} disabled={!text.trim()}>Analyser</button>
           <span className="text-xs text-stone-500">Exemples :</span>
           {EXAMPLES.map((ex) => (
             <button key={ex.label} className="chip-off text-xs!" onClick={() => { setText(ex.inci); setSubmitted(ex.inci); }}>

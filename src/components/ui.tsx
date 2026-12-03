@@ -174,7 +174,10 @@ export function IngredientTable({ a }: { a: Analysis }) {
                   {i ? (
                     <Link href={`/ingredients/${i.slug}`} className="group">
                       <div className="font-medium group-hover:underline">{i.name}</div>
-                      <div className="text-xs text-stone-500">{it.raw}</div>
+                      <div className="text-xs text-stone-500">
+                        {it.raw}
+                        {it.corrected && <span className="ml-1 text-amber-700">(lu approximativement)</span>}
+                      </div>
                     </Link>
                   ) : (
                     <>
