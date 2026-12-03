@@ -10,12 +10,23 @@ const NAV = [
   { href: "/ingredients", label: "Ingrédients" },
   { href: "/analyser", label: "Analyser une compo" },
   { href: "/routine", label: "Routine & budget" },
-  { href: "/tarifs", label: "Tarifs" },
+  { href: "/tarifs", label: "Abonnements" },
 ];
 
 export function Header() {
   const path = usePathname();
   const { profile, isSet } = useProfile();
+  if (path === "/") {
+    // Pendant le questionnaire : en-tête minimal pour ne pas distraire.
+    return (
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <Link href="/" className="font-serif text-2xl tracking-tight">
+          Skin<span className="text-blush-600">Scope</span>
+        </Link>
+        <Link href="/decouvrir" className="text-sm text-stone-500 hover:text-ink">Passer →</Link>
+      </header>
+    );
+  }
   return (
     <header className="sticky top-0 z-20 border-b border-stone-200/70 bg-blush-50/90 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">

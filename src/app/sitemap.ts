@@ -5,7 +5,7 @@ import { PRODUCTS } from "@/data/products";
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://skinscope.vercel.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/produits", "/ingredients", "/analyser", "/routine", "/tarifs"];
+  const pages = ["", "/decouvrir", "/produits", "/ingredients", "/analyser", "/routine", "/tarifs"];
   return [
     ...pages.map((p) => ({ url: `${SITE}${p}`, priority: p === "" ? 1 : 0.8 })),
     ...PRODUCTS.map((p) => ({ url: `${SITE}/produits/${p.slug}`, priority: 0.6 })),

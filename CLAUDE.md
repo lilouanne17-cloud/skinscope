@@ -11,9 +11,12 @@ routine optimisée sous budget.
 - Google Search Console pas encore configuré (sitemap.xml et robots.txt déjà en place ; il faudra ajouter la balise de vérification Google dans src/app/layout.tsx → metadata.verification.google).
 - Un doublon de projet Vercel « skinscop » est à supprimer côté Vercel.
 
-## Prochaine étape
-La propriétaire veut modifier le SaaS : « il ne correspond pas exactement à ce que je voudrais ».
-Commencer par lui demander précisément ce qui doit changer (fonctions, design, contenu, cible).
+## Parcours
+- `/` = questionnaire (7 questions, + test de peau si « je ne sais pas ») → écran d'analyse → diagnostic
+  (ingrédients à rechercher/éviter, routine floutée sauf 1er produit) → choix de formule (mensuel/annuel),
+  formule recommandée selon les réponses. Inspiré du parcours d'entrée de Beauty Decoded, sans copier textes ni design.
+- `/decouvrir` = ancienne page d'accueil. `/abonnement` = récap de formule ; paiement NON branché (Stripe à faire).
+- Formules définies dans src/lib/plans.ts (Découverte 0 €, Premium 4,99 €/mois ou 39,99 €/an, Pro 29 €/mois).
 
 ## Conventions
 - Interface et textes en français. Explications à l'utilisatrice simples, non techniques, étape par étape.

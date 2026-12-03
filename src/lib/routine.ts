@@ -54,6 +54,7 @@ export function buildRoutine(profile: Profile, stepIds: StepId[], budget: number
       .filter((p) => {
         const a = analyzeProduct(p);
         if (profile.pregnant && a.pregnancy === "eviter") return false;
+        if (profile.noFragrance && a.flags.parfum?.length) return false;
         if (profile.skinType && a.compat[profile.skinType] < 55) return false;
         return true;
       })

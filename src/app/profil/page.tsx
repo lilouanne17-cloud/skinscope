@@ -68,6 +68,10 @@ export default function ProfilPage() {
           <input type="checkbox" checked={draft.pregnant} onChange={(e) => setDraft({ ...draft, pregnant: e.target.checked })} className="accent-blush-600" />
           Enceinte ou allaitante
         </label>
+        <label className="flex items-center gap-2 text-sm sm:col-span-2">
+          <input type="checkbox" checked={!!draft.noFragrance} onChange={(e) => setDraft({ ...draft, noFragrance: e.target.checked })} className="accent-blush-600" />
+          Je réagis au parfum (exclure les produits parfumés)
+        </label>
       </div>
 
       <div className="flex gap-3">

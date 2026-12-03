@@ -76,6 +76,8 @@ export interface Profile {
   skinType: SkinType | null;
   concerns: Concern[];
   pregnant: boolean;
+  /** Exclure parfums et allergènes parfumants */
+  noFragrance?: boolean;
   /** Budget max par produit, en euros */
   maxPrice: number | null;
 }

@@ -21,6 +21,7 @@ export function matchAnalysis(a: Analysis, profile: Profile, declaredForType = t
   } else s += 15;
   if (profile.pregnant && a.pregnancy === "eviter") s -= 40;
   if (profile.pregnant && a.pregnancy === "prudence") s -= 10;
+  if (profile.noFragrance && a.flags.parfum?.length) s -= 30;
   return Math.round(Math.max(0, Math.min(100, s)));
 }
 

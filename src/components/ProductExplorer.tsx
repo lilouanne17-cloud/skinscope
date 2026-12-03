@@ -69,6 +69,7 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
     setSkin(profile.skinType ?? "");
     setConcern(profile.concerns[0] ?? "");
     setPregnant(profile.pregnant);
+    if (profile.noFragrance) setExcl((xs) => (xs.includes("parfum") ? xs : [...xs, "parfum"]));
     if (profile.maxPrice) {
       setBasis("prix");
       setMax(String(profile.maxPrice));

@@ -1,0 +1,447 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { INGREDIENTS } from "@/data/ingredients";
+import { PRODUCTS } from "@/data/products";
+import { CONCERNS, SKIN_TYPES } from "@/lib/labels";
+import { PLANS, type PlanId } from "@/lib/plans";
+import { eur, monthlyCost } from "@/lib/pricing";
+import { buildRoutine, ESSENTIAL_STEPS } from "@/lib/routine";
+import type { Concern, Profile, SkinType } from "@/lib/types";
+import { useProfile } from "./ProfileProvider";
+import { ProductThumb } from "./ui";
+
+type Goal = "routine" | "probleme" | "economiser" | "comprendre" | "pro";
+
+interface Answers {
+  goal?: Goal;
+  skin?: SkinType | "inconnu";
+  skinTest?: SkinType;
+  concerns: Concern[];
+  age?: string;
+  products?: "peu" | "moyen" | "beaucoup";
+  budget?: number;
+  special: ("grossesse" | "parfum")[];
+}
+
+interface Option<T> {
+  value: T;
+  label: string;
+  hint?: string;
+  icon?: string;
+}
+
+interface Step {
+  id: string;
+  title: string;
+  subtitle?: string;
+  multi?: boolean;
+  max?: number;
+  options: Option<string>[];
+  show?: (a: Answers) => boolean;
+}
+
+const STEPS: Step[] = [
+  {
+    id: "goal",
+    title: "Qu'est-ce qui vous amène ?",
+    subtitle: "Choisissez ce qui compte le plus pour vous aujourd'hui.",
+    options: [
+      { value: "routine", icon: "🧴", label: "Construire une routine qui marche vraiment" },
+      { value: "probleme", icon: "🎯", label: "Régler un problème de peau précis" },
+      { value: "economiser", icon: "💶", label: "Dépenser moins, pour la même efficacité" },
+      { value: "comprendre", icon: "🔬", label: "Comprendre ce qu'il y a dans mes produits" },
+      { value: "pro", icon: "💼", label: "Je suis professionnelle", hint: "Esthéticienne, pharmacie, créatrice de contenu…" },
+    ],
+  },
+  {
+    id: "skin",
+    title: "Quel est votre type de peau ?",
+    options: [
+      ...(Object.keys(SKIN_TYPES) as SkinType[]).map((t) => ({ value: t, label: SKIN_TYPES[t] })),
+      { value: "inconnu", label: "Je ne sais pas", hint: "On va le découvrir ensemble" },
+    ],
+  },
+  {
+    id: "skinTest",
+    title: "En fin de journée, sans rien appliquer, votre peau…",
+    show: (a) => a.skin === "inconnu",
+    options: [
+      { value: "grasse", label: "Brille sur tout le visage" },
+      { value: "mixte", label: "Brille sur le front, le nez et le menton" },
+      { value: "seche", label: "Tiraille ou pèle par endroits" },
+      { value: "sensible", label: "Rougit, chauffe ou picote facilement" },
+      { value: "normale", label: "Rien de particulier, elle est confortable" },
+    ],
+  },
+  {
+    id: "concerns",
+    title: "Qu'aimeriez-vous améliorer ?",
+    subtitle: "Jusqu'à 3 choix.",
+    multi: true,
+    max: 3,
+    options: (Object.keys(CONCERNS) as Concern[]).map((c) => ({ value: c, label: CONCERNS[c] })),
+  },
+  {
+    id: "age",
+    title: "Quel âge avez-vous ?",
+    subtitle: "Les besoins de la peau évoluent avec le temps.",
+    options: [
+      { value: "-25", label: "Moins de 25 ans" },
+      { value: "25-34", label: "25 – 34 ans" },
+      { value: "35-44", label: "35 – 44 ans" },
+      { value: "45+", label: "45 ans et plus" },
+    ],
+  },
+  {
+    id: "products",
+    title: "Combien de produits utilisez-vous en ce moment ?",
+    options: [
+      { value: "peu", label: "0 à 2", hint: "Je débute" },
+      { value: "moyen", label: "3 à 5", hint: "J'ai une petite routine" },
+      { value: "beaucoup", label: "6 ou plus", hint: "Ma salle de bain déborde" },
+    ],
+  },
+  {
+    id: "budget",
+    title: "Combien voulez-vous dépenser par mois en soins visage ?",
+    subtitle: "On construira votre routine sans jamais dépasser ce montant.",
+    options: [
+      { value: "12", label: "Moins de 15 €" },
+      { value: "25", label: "15 – 30 €" },
+      { value: "45", label: "30 – 60 €" },
+      { value: "80", label: "Plus de 60 €" },
+    ],
+  },
+  {
+    id: "special",
+    title: "Une situation particulière ?",
+    multi: true,
+    options: [
+      { value: "grossesse", label: "Enceinte ou allaitante", hint: "On exclut les actifs déconseillés" },
+      { value: "parfum", label: "Je réagis au parfum", hint: "On exclut parfums et allergènes" },
+    ],
+  },
+];
+
+const LOADING = ["Analyse de votre type de peau…", `Comparaison de ${PRODUCTS.length} produits…`, "Optimisation de votre budget…", "Préparation de vos recommandations…"];
+
+function recommend(a: Answers): PlanId {
+  if (a.goal === "pro") return "pro";
+  if (a.goal === "comprendre" && a.products === "peu") return "gratuit";
+  return "premium";
+}
+
+export function Quiz() {
+  const router = useRouter();
+  const { setProfile, isSet } = useProfile();
+  const [answers, setAnswers] = useState<Answers>({ concerns: [], special: [] });
+  const [idx, setIdx] = useState(0);
+  const [phase, setPhase] = useState<"quiz" | "loading" | "result">("quiz");
+  const [loadStep, setLoadStep] = useState(0);
+
+  const steps = STEPS.filter((s) => !s.show || s.show(answers));
+  const step = steps[idx];
+  const progress = phase === "quiz" ? (idx / steps.length) * 100 : 100;
+
+  const value = (id: string): string | string[] | undefined => {
+    const v = (answers as unknown as Record<string, unknown>)[id];
+    return typeof v === "number" ? String(v) : (v as string | string[] | undefined);
+  };
+
+  const next = () => {
+    if (idx + 1 < steps.length) setIdx(idx + 1);
+    else setPhase("loading");
+  };
+
+  const choose = (opt: string) => {
+    if (step.multi) {
+      const cur = (value(step.id) as string[]) ?? [];
+      const nextVal = cur.includes(opt) ? cur.filter((x) => x !== opt) : step.max && cur.length >= step.max ? cur : [...cur, opt];
+      setAnswers({ ...answers, [step.id]: nextVal });
+      return;
+    }
+    const v = step.id === "budget" ? Number(opt) : opt;
+    const updated = { ...answers, [step.id]: v } as Answers;
+    if (step.id === "skin" && opt !== "inconnu") delete updated.skinTest;
+    setAnswers(updated);
+    // L'étape « test de peau » peut apparaître : on recalcule la liste avant d'avancer.
+    const newSteps = STEPS.filter((s) => !s.show || s.show(updated));
+    setTimeout(() => (idx + 1 < newSteps.length ? setIdx(idx + 1) : setPhase("loading")), 180);
+  };
+
+  useEffect(() => {
+    if (phase !== "loading") return;
+    setLoadStep(0);
+    const t = setInterval(() => setLoadStep((s) => s + 1), 750);
+    const done = setTimeout(() => setPhase("result"), 750 * LOADING.length + 200);
+    return () => {
+      clearInterval(t);
+      clearTimeout(done);
+    };
+  }, [phase]);
+
+  if (phase === "loading") {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center text-center">
+        <div className="mb-6 h-14 w-14 animate-spin rounded-full border-4 border-blush-200 border-t-blush-600" />
+        <ul className="space-y-2">
+          {LOADING.map((l, i) => (
+            <li key={l} className={`transition ${i < loadStep ? "text-emerald-700" : i === loadStep ? "font-medium text-ink" : "text-stone-300"}`}>
+              {i < loadStep ? "✓ " : ""}
+              {l}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
+  if (phase === "result") {
+    return (
+      <Result
+        answers={answers}
+        onRestart={() => {
+          setAnswers({ concerns: [], special: [] });
+          setIdx(0);
+          setPhase("quiz");
+        }}
+        onChoose={(plan, cycle, profile) => {
+          setProfile(profile);
+          router.push(`/abonnement?plan=${plan}&cycle=${cycle}`);
+        }}
+      />
+    );
+  }
+
+  const selected = value(step.id);
+  return (
+    <div className="mx-auto max-w-xl">
+      <div className="mb-8">
+        <div className="mb-2 flex items-center justify-between text-xs text-stone-500">
+          <button onClick={() => setIdx(Math.max(0, idx - 1))} className={idx === 0 ? "invisible" : "hover:text-ink"}>
+            ← Retour
+          </button>
+          <span>
+            Question {idx + 1} / {steps.length}
+          </span>
+        </div>
+        <div className="h-1.5 rounded-full bg-blush-100">
+          <div className="h-1.5 rounded-full bg-blush-600 transition-all duration-300" style={{ width: `${progress}%` }} />
+        </div>
+      </div>
+
+      {idx === 0 && (
+        <p className="mb-2 text-sm font-medium text-blush-700">Votre diagnostic skincare gratuit · 2 minutes</p>
+      )}
+      <h1 className="font-serif text-3xl leading-tight sm:text-4xl">{step.title}</h1>
+      {step.subtitle && <p className="mt-2 text-stone-600">{step.subtitle}</p>}
+
+      <div className="mt-6 space-y-2.5">
+        {step.options.map((o) => {
+          const on = Array.isArray(selected) ? selected.includes(o.value) : selected === o.value;
+          return (
+            <button
+              key={o.value}
+              onClick={() => choose(o.value)}
+              className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition ${
+                on ? "border-blush-600 bg-blush-100" : "border-stone-200 bg-white hover:border-blush-200"
+              }`}
+            >
+              {o.icon && <span className="text-2xl">{o.icon}</span>}
+              <span className="flex-1">
+                <span className="block font-medium">{o.label}</span>
+                {o.hint && <span className="block text-sm text-stone-500">{o.hint}</span>}
+              </span>
+              {step.multi && (
+                <span className={`flex h-5 w-5 items-center justify-center rounded-md border-2 text-xs ${on ? "border-blush-600 bg-blush-600 text-white" : "border-stone-300"}`}>
+                  {on ? "✓" : ""}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {step.multi && (
+        <button onClick={next} className="btn-primary mt-6 w-full py-3.5!">
+          {(selected as string[] | undefined)?.length ? "Continuer" : step.id === "special" ? "Aucune, continuer" : "Passer"}
+        </button>
+      )}
+
+      <div className="mt-10 flex flex-wrap justify-center gap-x-4 gap-y-1 text-center text-sm text-stone-500">
+        {isSet && <Link href="/produits" className="hover:underline">Accéder directement à mon espace</Link>}
+        <Link href="/decouvrir" className="hover:underline">Découvrir SkinScope sans le questionnaire</Link>
+      </div>
+    </div>
+  );
+}
+
+function Result({
+  answers: a,
+  onRestart,
+  onChoose,
+}: {
+  answers: Answers;
+  onRestart: () => void;
+  onChoose: (plan: PlanId, cycle: "mensuel" | "annuel", profile: Profile) => void;
+}) {
+  const skin: SkinType = a.skin && a.skin !== "inconnu" ? a.skin : a.skinTest ?? "normale";
+  const budget = a.budget ?? 25;
+  const profile: Profile = { skinType: skin, concerns: a.concerns, pregnant: a.special.includes("grossesse"), noFragrance: a.special.includes("parfum"), maxPrice: null };
+  const recommended = recommend(a);
+  const [cycle, setCycle] = useState<"mensuel" | "annuel">("annuel");
+
+  const routine = useMemo(() => {
+    const r = buildRoutine(profile, ESSENTIAL_STEPS, budget, "mensuel");
+    return r.ok ? r : buildRoutine(profile, ESSENTIAL_STEPS, 999, "mensuel");
+  }, [skin, budget, a.concerns.join(), a.special.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const lookFor = useMemo(() => {
+    const wanted = a.concerns.length ? a.concerns : (["deshydratation", "eclat"] as Concern[]);
+    return INGREDIENTS.filter(
+      (i) =>
+        i.active &&
+        i.rating === "excellent" &&
+        i.benefits.some((b) => wanted.includes(b)) &&
+        !i.avoidFor.includes(skin) &&
+        !(profile.pregnant && i.pregnancy !== "ok"),
+    )
+      .sort((x, y) => y.benefits.filter((b) => wanted.includes(b)).length - x.benefits.filter((b) => wanted.includes(b)).length)
+      .slice(0, 4);
+  }, [skin, a.concerns.join(), profile.pregnant]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const avoid = useMemo(() => {
+    const list = INGREDIENTS.filter(
+      (i) =>
+        i.avoidFor.includes(skin) ||
+        (skin === "grasse" || skin === "mixte" ? i.comedogenic >= 4 : false) ||
+        (profile.pregnant && i.pregnancy === "eviter") ||
+        (a.special.includes("parfum") && i.flags.includes("parfum")),
+    );
+    return [...new Map(list.map((i) => [i.name.split(" (")[0], i])).values()].slice(0, 5);
+  }, [skin, profile.pregnant, a.special.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const concernText = a.concerns.length ? a.concerns.map((c) => CONCERNS[c].toLowerCase()).join(", ") : "une peau en bonne santé";
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-8">
+      <div className="text-center">
+        <p className="text-sm font-medium text-blush-700">Votre diagnostic est prêt ✨</p>
+        <h1 className="mt-1 font-serif text-4xl leading-tight">
+          Peau {SKIN_TYPES[skin].toLowerCase()}, objectif {concernText}
+        </h1>
+        {a.skin === "inconnu" && <p className="mt-2 text-sm text-stone-600">D&apos;après vos réponses, votre peau semble plutôt {SKIN_TYPES[skin].toLowerCase()}.</p>}
+      </div>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="card p-5">
+          <div className="label">Les ingrédients à rechercher</div>
+          <ul className="space-y-2">
+            {lookFor.map((i) => (
+              <li key={i.slug}>
+                <span className="font-medium text-emerald-800">✓ {i.name}</span>
+                <span className="block text-xs text-stone-500">{i.benefits.filter((b) => a.concerns.includes(b)).map((b) => CONCERNS[b]).join(", ") || i.functions.join(", ")}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="card p-5">
+          <div className="label">Les ingrédients à éviter pour vous</div>
+          {avoid.length ? (
+            <ul className="space-y-2">
+              {avoid.map((i) => (
+                <li key={i.slug}>
+                  <span className="font-medium text-rose-700">✕ {i.name}</span>
+                  <span className="block text-xs text-stone-500">{i.description.split(".")[0]}.</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-stone-600">Rien de particulier à exclure pour votre profil.</p>
+          )}
+        </div>
+      </div>
+
+      {routine.ok && (
+        <div className="card p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div className="label">Votre routine essentielle</div>
+            <div className="text-sm">
+              <strong>{eur(routine.totalMonthly)}</strong> <span className="text-stone-500">/ mois · budget {eur(budget)}</span>
+            </div>
+          </div>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            {routine.picks.map((p, i) => (
+              <div key={p.step.id} className="relative flex items-center gap-3 rounded-xl bg-stone-50 p-3">
+                <ProductThumb category={p.product.category} className="h-12 w-12 shrink-0 text-xl" />
+                <div className={i > 0 ? "select-none blur-[5px]" : ""}>
+                  <div className="text-xs text-stone-500">{p.step.label}</div>
+                  <div className="text-sm font-medium">{p.product.name}</div>
+                  <div className="text-xs text-stone-500">{eur(monthlyCost(p.product))}/mois</div>
+                </div>
+                {i > 0 && <span className="absolute right-3 top-3 text-sm">🔒</span>}
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-sm text-stone-600">
+            🔓 Débloquez votre routine complète, ses alternatives et les alertes d&apos;ingrédients avec Premium.
+          </p>
+        </div>
+      )}
+
+      <div>
+        <div className="mb-4 flex flex-col items-center gap-3">
+          <h2 className="font-serif text-3xl">Choisissez votre formule</h2>
+          <div className="flex rounded-full bg-white p-1 text-sm ring-1 ring-stone-200">
+            {(["mensuel", "annuel"] as const).map((c) => (
+              <button key={c} onClick={() => setCycle(c)} className={`rounded-full px-4 py-1.5 ${cycle === c ? "bg-ink text-white" : "text-stone-600"}`}>
+                {c === "mensuel" ? "Mensuel" : "Annuel · −33 %"}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {PLANS.map((p) => {
+            const isRec = p.id === recommended;
+            const price = p.monthly === 0 ? 0 : cycle === "annuel" && p.yearly ? p.yearly / 12 : p.monthly;
+            return (
+              <div key={p.id} className={`card relative flex flex-col p-5 ${isRec ? "ring-2 ring-blush-600 md:-translate-y-2" : ""}`}>
+                {isRec && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-blush-600 px-3 py-1 text-xs font-medium text-white">
+                    Recommandé pour vous
+                  </span>
+                )}
+                <div className="font-serif text-2xl">{p.name}</div>
+                <p className="text-sm text-stone-500">{p.tagline}</p>
+                <div className="mt-3">
+                  <span className="text-3xl font-semibold">{price ? eur(price) : "0 €"}</span>
+                  <span className="text-stone-500"> {price ? "/ mois" : ""}</span>
+                </div>
+                {price > 0 && cycle === "annuel" && p.yearly && <p className="text-xs text-stone-500">soit {eur(p.yearly)} facturés par an</p>}
+                <ul className="mt-4 flex-1 space-y-1.5 text-sm">
+                  {p.features.map((f) => (
+                    <li key={f} className="flex gap-2">
+                      <span className="text-emerald-600">✓</span>
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <button onClick={() => onChoose(p.id, cycle, profile)} className={`${isRec ? "btn-primary" : "btn-ghost"} mt-5 w-full`}>
+                  {p.monthly ? `Choisir ${p.name}` : "Continuer gratuitement"}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-4 text-center text-xs text-stone-500">Sans engagement · résiliable à tout moment</p>
+      </div>
+
+      <div className="text-center">
+        <button onClick={onRestart} className="text-sm text-stone-500 hover:underline">Refaire le questionnaire</button>
+      </div>
+    </div>
+  );
+}
