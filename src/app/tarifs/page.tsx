@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { PLANS } from "@/lib/plans";
 import { eur } from "@/lib/pricing";
@@ -10,7 +11,7 @@ export default function TarifsPage() {
       <div className="text-center">
         <h1 className="font-serif text-4xl">Des abonnements aussi transparents que nos analyses</h1>
         <p className="mt-2 text-stone-600">Sans publicité, sans liens sponsorisés : les scores ne sont pas à vendre.</p>
-        <Link href="/" className="mt-3 inline-block text-sm text-blush-700 hover:underline">Pas sûre ? Faites le questionnaire (2 min) →</Link>
+        <Link href="/" className="mt-3 inline-block text-sm text-blush-700 hover:underline">Pas sûre ? Faites le questionnaire (2 min)</Link>
       </div>
       <div className="grid gap-5 md:grid-cols-3">
         {PLANS.map((p) => (
@@ -25,7 +26,7 @@ export default function TarifsPage() {
             {p.yearly && <p className="text-xs text-stone-500">ou {eur(p.yearly)} / an</p>}
             <ul className="mt-5 flex-1 space-y-2 text-sm">
               {p.features.map((f) => (
-                <li key={f} className="flex gap-2"><span className="text-emerald-600">✓</span>{f}</li>
+                <li key={f} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-emerald-600" />{f}</li>
               ))}
             </ul>
             <Link href={`/abonnement?plan=${p.id}`} className={`${p.id === "premium" ? "btn-primary" : "btn-ghost"} mt-6`}>

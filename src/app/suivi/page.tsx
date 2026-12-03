@@ -1,0 +1,373 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { CalendarCheck, Camera, Info, SlidersHorizontal, Trash2, TrendingUp, TriangleAlert, X } from "lucide-react";
+import { EvolutionChart } from "@/components/EvolutionChart";
+import { useProfile } from "@/components/ProfileProvider";
+import { ProductThumb, scoreColor } from "@/components/ui";
+import { PRODUCT_BY_SLUG } from "@/data/products";
+import { CONCERNS, SKIN_TYPES } from "@/lib/labels";
+import {
+  advise,
+  CHECKIN_EVERY_DAYS,
+  CONTEXTS,
+  daysBetween,
+  EMPTY_TRACKING,
+  formatDate,
+  globalScore,
+  loadTracking,
+  METRICS,
+  metricsFor,
+  saveTracking,
+  today,
+  type Advice,
+  type CheckIn,
+  type Context,
+  type Metric,
+  type Tracking,
+} from "@/lib/tracking";
+
+const ADVICE_STYLE: Record<Advice["kind"], { icon: typeof Info; cls: string }> = {
+  alerte: { icon: TriangleAlert, cls: "border-rose-200 bg-rose-50 text-rose-900" },
+  ajuster: { icon: SlidersHorizontal, cls: "border-amber-200 bg-amber-50 text-amber-900" },
+  positif: { icon: TrendingUp, cls: "border-emerald-200 bg-emerald-50 text-emerald-900" },
+  info: { icon: Info, cls: "border-stone-200 bg-white text-ink" },
+};
+
+const REACTIONS: { value: CheckIn["reaction"]; label: string }[] = [
+  { value: "aucune", label: "Aucune" },
+  { value: "legere", label: "Légère (picotements, quelques rougeurs)" },
+  { value: "forte", label: "Forte (brûlures, plaques, boutons inhabituels)" },
+];
+
+async function compressPhoto(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = url;
+    });
+    const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * scale);
+    c.height = Math.round(img.height * scale);
+    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.7);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export default function SuiviPage() {
+  const { profile, isSet } = useProfile();
+  const [t, setT] = useState<Tracking>(EMPTY_TRACKING);
+  const [loaded, setLoaded] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [warning, setWarning] = useState("");
+
+  useEffect(() => {
+    setT(loadTracking());
+    setLoaded(true);
+  }, []);
+
+  const update = (next: Tracking) => {
+    if (!saveTracking(next)) {
+      setWarning("L'espace de stockage de votre navigateur est plein : supprimez d'anciennes photos.");
+      return false;
+    }
+    setT(next);
+    setWarning("");
+    return true;
+  };
+
+  const metrics = metricsFor(profile);
+  const advice = useMemo(() => advise(t, profile), [t, profile]);
+  const sorted = [...t.checkIns].sort((a, b) => b.date.localeCompare(a.date));
+  const last = sorted[0];
+  const daysSince = last ? daysBetween(last.date, today()) : null;
+  const due = daysSince == null || daysSince >= CHECKIN_EVERY_DAYS;
+
+  if (!loaded) return null;
+
+  if (!isSet) {
+    return (
+      <div className="mx-auto max-w-lg py-10 text-center">
+        <CalendarCheck className="mx-auto h-12 w-12 text-blush-600" strokeWidth={1.4} />
+        <h1 className="mt-4 font-serif text-4xl">Mon suivi peau</h1>
+        <p className="mt-2 text-stone-600">Pour suivre l&apos;évolution de votre peau, commencez par votre diagnostic : il ne prend que 2 minutes.</p>
+        <Link href="/" className="btn-primary mt-6">Faire mon diagnostic</Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-4xl">Mon suivi peau</h1>
+          <p className="mt-1 text-stone-600">
+            Peau {SKIN_TYPES[profile.skinType!].toLowerCase()}
+            {profile.concerns.length > 0 && <> · {profile.concerns.map((c) => CONCERNS[c].toLowerCase()).join(", ")}</>}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Link href="/" className="btn-ghost py-2!">Réévaluer mon profil</Link>
+          {!formOpen && (
+            <button onClick={() => setFormOpen(true)} className="btn-primary py-2!">Faire mon point peau</button>
+          )}
+        </div>
+      </div>
+
+      {warning && <p className="rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{warning}</p>}
+
+      {!formOpen && due && (
+        <div className="card flex flex-wrap items-center gap-4 border-blush-200! bg-blush-100/60! p-5">
+          <CalendarCheck className="h-8 w-8 shrink-0 text-blush-700" strokeWidth={1.5} />
+          <div className="flex-1">
+            <div className="font-medium">{last ? "C'est le moment de faire le point" : "Faites votre premier point peau"}</div>
+            <p className="text-sm text-stone-600">
+              {last ? `Dernier point il y a ${daysSince} jours. ` : ""}1 minute pour noter votre peau : on ajuste vos conseils selon son évolution.
+            </p>
+          </div>
+          <button onClick={() => setFormOpen(true)} className="btn-primary">Commencer</button>
+        </div>
+      )}
+
+      {formOpen && (
+        <CheckInForm
+          metrics={metrics}
+          onCancel={() => setFormOpen(false)}
+          onSave={(c) => {
+            if (update({ ...t, checkIns: [...t.checkIns.filter((x) => x.date !== c.date), c] })) setFormOpen(false);
+          }}
+        />
+      )}
+
+      {!formOpen && last && (
+        <section>
+          <h2 className="mb-3 font-serif text-2xl">Mon bilan</h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {advice.map((a) => {
+              const S = ADVICE_STYLE[a.kind];
+              return (
+                <div key={a.title} className={`flex gap-3 rounded-2xl border p-4 ${S.cls}`}>
+                  <S.icon className="mt-0.5 h-5 w-5 shrink-0" strokeWidth={1.8} />
+                  <div>
+                    <div className="font-medium">{a.title}</div>
+                    <p className="mt-0.5 text-sm opacity-90">{a.text}</p>
+                    {a.action && (
+                      <Link href={a.action.href} className="mt-2 inline-block text-sm font-medium underline underline-offset-2">
+                        {a.action.label}
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="card p-5">
+          <h2 className="mb-3 font-serif text-2xl">Mon évolution</h2>
+          {t.checkIns.length ? (
+            <>
+              <EvolutionChart checkIns={t.checkIns} metrics={metrics} />
+              {t.checkIns.length === 1 && <p className="mt-2 text-sm text-stone-500">Refaites le point dans {CHECKIN_EVERY_DAYS} jours pour voir votre courbe se dessiner.</p>}
+            </>
+          ) : (
+            <p className="text-sm text-stone-500">Votre courbe apparaîtra après votre premier point peau.</p>
+          )}
+        </section>
+
+        <section className="card p-5">
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 className="font-serif text-2xl">Ma routine</h2>
+            <Link href="/routine" className="text-sm text-blush-700 hover:underline">{t.routine.length ? "Modifier" : "Créer"}</Link>
+          </div>
+          {t.routine.length ? (
+            <>
+              {t.routineStart && <p className="mb-3 text-xs text-stone-500">Commencée le {formatDate(t.routineStart, { day: "numeric", month: "long" })} ({daysBetween(t.routineStart, today())} jours)</p>}
+              <ul className="space-y-2">
+                {t.routine.map((r) => {
+                  const p = PRODUCT_BY_SLUG.get(r.slug);
+                  if (!p) return null;
+                  return (
+                    <li key={r.slug}>
+                      <Link href={`/produits/${p.slug}`} className="flex items-center gap-3 rounded-xl p-1.5 hover:bg-stone-50">
+                        <ProductThumb category={p.category} brand={p.brand} className="h-11 w-11 shrink-0" />
+                        <div>
+                          <div className="text-xs text-stone-500">{r.step}</div>
+                          <div className="text-sm font-medium leading-tight">{p.name}</div>
+                        </div>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          ) : (
+            <p className="text-sm text-stone-500">Aucune routine enregistrée. Créez-en une et cliquez sur « Adopter cette routine » pour relier vos progrès à vos produits.</p>
+          )}
+        </section>
+      </div>
+
+      {sorted.length > 0 && (
+        <section>
+          <h2 className="mb-3 font-serif text-2xl">Historique</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {sorted.map((c) => {
+              const g = globalScore(c);
+              return (
+                <div key={c.id} className="card flex gap-3 p-4">
+                  {c.photo ? (
+                    <img src={c.photo} alt={`Photo du ${formatDate(c.date)}`} className="h-20 w-20 shrink-0 rounded-xl object-cover" />
+                  ) : (
+                    <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-stone-100">
+                      <span className={`text-xl font-semibold ${scoreColor(g).text}`}>{g}</span>
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="font-medium">{formatDate(c.date, { day: "numeric", month: "long", year: "numeric" })}</div>
+                      <button
+                        onClick={() => confirmDelete(c) && update({ ...t, checkIns: t.checkIns.filter((x) => x.id !== c.id) })}
+                        aria-label="Supprimer ce point"
+                        className="text-stone-400 hover:text-rose-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="text-sm text-stone-600">Note globale {g}/100</div>
+                    {c.reaction !== "aucune" && <div className="text-xs text-rose-700">Réaction {c.reaction === "forte" ? "forte" : "légère"}</div>}
+                    {c.context.length > 0 && <div className="text-xs text-stone-500">{c.context.map((x) => CONTEXTS[x]).join(" · ")}</div>}
+                    {c.note && <p className="mt-1 line-clamp-2 text-xs italic text-stone-500">{c.note}</p>}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <p className="text-xs text-stone-500">
+        Vos notes et photos sont enregistrées uniquement sur cet appareil, dans ce navigateur. Elles ne sont envoyées nulle part.
+      </p>
+    </div>
+  );
+}
+
+function confirmDelete(c: CheckIn) {
+  try {
+    return window.confirm(`Supprimer le point du ${formatDate(c.date, { day: "numeric", month: "long" })} ?`);
+  } catch {
+    return true;
+  }
+}
+
+function CheckInForm({ metrics, onSave, onCancel }: { metrics: Metric[]; onSave: (c: CheckIn) => void; onCancel: () => void }) {
+  const [ratings, setRatings] = useState<Partial<Record<Metric, number>>>({});
+  const [reaction, setReaction] = useState<CheckIn["reaction"]>("aucune");
+  const [context, setContext] = useState<Context[]>([]);
+  const [note, setNote] = useState("");
+  const [photo, setPhoto] = useState<string>();
+  const complete = metrics.every((m) => ratings[m] != null);
+
+  return (
+    <section className="card space-y-6 p-5 sm:p-6">
+      <div className="flex items-start justify-between">
+        <div>
+          <h2 className="font-serif text-2xl">Mon point peau du {formatDate(today(), { day: "numeric", month: "long" })}</h2>
+          <p className="text-sm text-stone-600">Notez votre peau telle qu&apos;elle est aujourd&apos;hui, sans maquillage.</p>
+        </div>
+        <button onClick={onCancel} aria-label="Fermer" className="text-stone-400 hover:text-ink">
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      {metrics.map((m) => (
+        <div key={m}>
+          <div className="mb-2 font-medium">{METRICS[m].question}</div>
+          <div className="grid grid-cols-5 gap-1.5">
+            {[1, 2, 3, 4, 5].map((v) => (
+              <button
+                key={v}
+                onClick={() => setRatings({ ...ratings, [m]: v })}
+                className={`h-11 rounded-xl border-2 text-sm font-medium transition ${
+                  ratings[m] === v ? "border-blush-600 bg-blush-600 text-white" : "border-stone-200 bg-white hover:border-blush-200"
+                }`}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+          <div className="mt-1 flex justify-between text-xs text-stone-500">
+            <span>{METRICS[m].low}</span>
+            <span>{METRICS[m].high}</span>
+          </div>
+        </div>
+      ))}
+
+      <div>
+        <div className="mb-2 font-medium">Votre peau a-t-elle réagi à un produit ?</div>
+        <div className="flex flex-wrap gap-2">
+          {REACTIONS.map((r) => (
+            <button key={r.value} onClick={() => setReaction(r.value)} className={reaction === r.value ? "chip-on" : "chip-off"}>{r.label}</button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-2 font-medium">Quelque chose a changé ces derniers jours ?</div>
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(CONTEXTS) as Context[]).map((c) => (
+            <button
+              key={c}
+              onClick={() => setContext(context.includes(c) ? context.filter((x) => x !== c) : [...context, c])}
+              className={context.includes(c) ? "chip-on" : "chip-off"}
+            >
+              {CONTEXTS[c]}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
+        <div>
+          <label className="label">Une remarque (facultatif)</label>
+          <textarea className="input min-h-20" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. : bouton sur le menton, peau plus douce depuis le nouveau sérum…" />
+        </div>
+        <div>
+          <label className="label">Photo (facultatif)</label>
+          <label className="flex h-20 w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed border-stone-300 px-4 text-sm text-stone-600 hover:border-blush-500 sm:w-40">
+            {photo ? <img src={photo} alt="Aperçu" className="h-full w-full object-cover" /> : <><Camera className="h-4 w-4" /> Ajouter</>}
+            <input
+              type="file"
+              accept="image/*"
+              capture="user"
+              className="hidden"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (f) setPhoto(await compressPhoto(f));
+              }}
+            />
+          </label>
+          <p className="mt-1 text-xs text-stone-500">Même lumière à chaque fois.</p>
+        </div>
+      </div>
+
+      <button
+        disabled={!complete}
+        onClick={() => onSave({ id: `${Date.now()}`, date: today(), ratings, reaction, context, note: note.trim(), photo })}
+        className="btn-primary w-full py-3.5! disabled:opacity-40"
+      >
+        Enregistrer et voir mon bilan
+      </button>
+      {!complete && <p className="-mt-4 text-center text-xs text-stone-500">Répondez à toutes les questions de notation.</p>}
+    </section>
+  );
+}

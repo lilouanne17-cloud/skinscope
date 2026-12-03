@@ -1,5 +1,7 @@
 "use client";
 
+import { ArrowLeft, BriefcaseBusiness, Check, Lock, LockOpen, Microscope, PiggyBank, Sparkles, Target, X, type LucideIcon } from "lucide-react";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -30,7 +32,7 @@ interface Option<T> {
   value: T;
   label: string;
   hint?: string;
-  icon?: string;
+  icon?: LucideIcon;
 }
 
 interface Step {
@@ -49,11 +51,11 @@ const STEPS: Step[] = [
     title: "Qu'est-ce qui vous amène ?",
     subtitle: "Choisissez ce qui compte le plus pour vous aujourd'hui.",
     options: [
-      { value: "routine", icon: "🧴", label: "Construire une routine qui marche vraiment" },
-      { value: "probleme", icon: "🎯", label: "Régler un problème de peau précis" },
-      { value: "economiser", icon: "💶", label: "Dépenser moins, pour la même efficacité" },
-      { value: "comprendre", icon: "🔬", label: "Comprendre ce qu'il y a dans mes produits" },
-      { value: "pro", icon: "💼", label: "Je suis professionnelle", hint: "Esthéticienne, pharmacie, créatrice de contenu…" },
+      { value: "routine", icon: Sparkles, label: "Construire une routine qui marche vraiment" },
+      { value: "probleme", icon: Target, label: "Régler un problème de peau précis" },
+      { value: "economiser", icon: PiggyBank, label: "Dépenser moins, pour la même efficacité" },
+      { value: "comprendre", icon: Microscope, label: "Comprendre ce qu'il y a dans mes produits" },
+      { value: "pro", icon: BriefcaseBusiness, label: "Je suis professionnelle", hint: "Esthéticienne, pharmacie, créatrice de contenu…" },
     ],
   },
   {
@@ -190,7 +192,7 @@ export function Quiz() {
         <ul className="space-y-2">
           {LOADING.map((l, i) => (
             <li key={l} className={`transition ${i < loadStep ? "text-emerald-700" : i === loadStep ? "font-medium text-ink" : "text-stone-300"}`}>
-              {i < loadStep ? "✓ " : ""}
+              {i < loadStep && <Check className="mr-1 inline h-4 w-4 align-[-3px]" />}
               {l}
             </li>
           ))}
@@ -222,7 +224,7 @@ export function Quiz() {
       <div className="mb-8">
         <div className="mb-2 flex items-center justify-between text-xs text-stone-500">
           <button onClick={() => setIdx(Math.max(0, idx - 1))} className={idx === 0 ? "invisible" : "hover:text-ink"}>
-            ← Retour
+            <ArrowLeft className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Retour
           </button>
           <span>
             Question {idx + 1} / {steps.length}
@@ -250,14 +252,14 @@ export function Quiz() {
                 on ? "border-blush-600 bg-blush-100" : "border-stone-200 bg-white hover:border-blush-200"
               }`}
             >
-              {o.icon && <span className="text-2xl">{o.icon}</span>}
+              {o.icon && <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blush-100 text-blush-700"><o.icon className="h-5 w-5" strokeWidth={1.7} /></span>}
               <span className="flex-1">
                 <span className="block font-medium">{o.label}</span>
                 {o.hint && <span className="block text-sm text-stone-500">{o.hint}</span>}
               </span>
               {step.multi && (
                 <span className={`flex h-5 w-5 items-center justify-center rounded-md border-2 text-xs ${on ? "border-blush-600 bg-blush-600 text-white" : "border-stone-300"}`}>
-                  {on ? "✓" : ""}
+                  {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
                 </span>
               )}
             </button>
@@ -329,7 +331,7 @@ function Result({
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <div className="text-center">
-        <p className="text-sm font-medium text-blush-700">Votre diagnostic est prêt ✨</p>
+        <p className="text-sm font-medium text-blush-700">Votre diagnostic est prêt</p>
         <h1 className="mt-1 font-serif text-4xl leading-tight">
           Peau {SKIN_TYPES[skin].toLowerCase()}, objectif {concernText}
         </h1>
@@ -342,7 +344,7 @@ function Result({
           <ul className="space-y-2">
             {lookFor.map((i) => (
               <li key={i.slug}>
-                <span className="font-medium text-emerald-800">✓ {i.name}</span>
+                <span className="flex items-center gap-1.5 font-medium text-emerald-800"><Check className="h-4 w-4" />{i.name}</span>
                 <span className="block text-xs text-stone-500">{i.benefits.filter((b) => a.concerns.includes(b)).map((b) => CONCERNS[b]).join(", ") || i.functions.join(", ")}</span>
               </li>
             ))}
@@ -354,7 +356,7 @@ function Result({
             <ul className="space-y-2">
               {avoid.map((i) => (
                 <li key={i.slug}>
-                  <span className="font-medium text-rose-700">✕ {i.name}</span>
+                  <span className="flex items-center gap-1.5 font-medium text-rose-700"><X className="h-4 w-4" />{i.name}</span>
                   <span className="block text-xs text-stone-500">{i.description.split(".")[0]}.</span>
                 </li>
               ))}
@@ -376,18 +378,18 @@ function Result({
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             {routine.picks.map((p, i) => (
               <div key={p.step.id} className="relative flex items-center gap-3 rounded-xl bg-stone-50 p-3">
-                <ProductThumb category={p.product.category} className="h-12 w-12 shrink-0 text-xl" />
+                <ProductThumb category={p.product.category} brand={p.product.brand} className="h-12 w-12 shrink-0 text-xl" />
                 <div className={i > 0 ? "select-none blur-[5px]" : ""}>
                   <div className="text-xs text-stone-500">{p.step.label}</div>
                   <div className="text-sm font-medium">{p.product.name}</div>
                   <div className="text-xs text-stone-500">{eur(monthlyCost(p.product))}/mois</div>
                 </div>
-                {i > 0 && <span className="absolute right-3 top-3 text-sm">🔒</span>}
+                {i > 0 && <Lock className="absolute right-3 top-3 h-4 w-4 text-stone-500" />}
               </div>
             ))}
           </div>
           <p className="mt-3 text-sm text-stone-600">
-            🔓 Débloquez votre routine complète, ses alternatives et les alertes d&apos;ingrédients avec Premium.
+            <LockOpen className="mr-1 inline h-4 w-4 align-[-2px] text-blush-600" />Débloquez votre routine complète, ses alternatives et les alertes d&apos;ingrédients avec Premium.
           </p>
         </div>
       )}
@@ -424,7 +426,7 @@ function Result({
                 <ul className="mt-4 flex-1 space-y-1.5 text-sm">
                   {p.features.map((f) => (
                     <li key={f} className="flex gap-2">
-                      <span className="text-emerald-600">✓</span>
+                      <Check className="h-4 w-4 shrink-0 text-emerald-600" />
                       {f}
                     </li>
                   ))}

@@ -1,5 +1,7 @@
+import { Baby, Check } from "lucide-react";
+import { ProductVisual } from "./ProductVisual";
 import Link from "next/link";
-import { CATEGORY_ICON, CONCERNS, FLAGS, PREGNANCY, RATINGS, SKIN_TYPES } from "@/lib/labels";
+import { CONCERNS, FLAGS, PREGNANCY, RATINGS, SKIN_TYPES } from "@/lib/labels";
 import type { Analysis } from "@/lib/analyze";
 import type { Category, Flag, Rating, SkinType } from "@/lib/types";
 
@@ -48,12 +50,8 @@ export function FlagPill({ flag }: { flag: Flag }) {
   return <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800 ring-1 ring-amber-200">{FLAGS[flag]}</span>;
 }
 
-export function ProductThumb({ category, className = "" }: { category: Category; className?: string }) {
-  return (
-    <div className={`flex items-center justify-center rounded-xl bg-gradient-to-br from-blush-100 to-stone-100 text-3xl ${className}`}>
-      {CATEGORY_ICON[category]}
-    </div>
-  );
+export function ProductThumb({ category, brand, className = "" }: { category: Category; brand?: string; className?: string }) {
+  return <ProductVisual category={category} brand={brand} className={className} />;
 }
 
 export function Meter({ value, label }: { value: number; label: string }) {
@@ -93,7 +91,7 @@ export function AnalysisSummary({ a }: { a: Analysis }) {
           <ul className="space-y-1 text-sm">
             {a.highlights.slice(0, 6).map((h) => (
               <li key={h.ingredient!.slug} className="flex items-center gap-2">
-                <span className="text-emerald-600">✓</span>
+                <Check className="h-4 w-4 shrink-0 text-emerald-600" />
                 <Link href={`/ingredients/${h.ingredient!.slug}`} className="hover:underline">
                   {h.ingredient!.name}
                 </Link>
@@ -131,7 +129,8 @@ export function AnalysisSummary({ a }: { a: Analysis }) {
             </li>
           )}
           <li className={`text-xs ${a.pregnancy === "ok" ? "text-emerald-700" : a.pregnancy === "eviter" ? "text-rose-700" : "text-amber-700"}`}>
-            🤰 {PREGNANCY[a.pregnancy]}
+            <Baby className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />
+            {PREGNANCY[a.pregnancy]}
           </li>
           {!flagEntries.length && !a.comedogenic.length && (
             <li className="text-sm text-emerald-700">Sans parfum, allergène ni ingrédient controversé détecté.</li>

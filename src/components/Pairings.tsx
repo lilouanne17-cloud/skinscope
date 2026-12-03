@@ -1,3 +1,4 @@
+import { Layers } from "lucide-react";
 import Link from "next/link";
 import { LEVELS, pairings, type Side } from "@/lib/compat";
 import { CATEGORIES } from "@/lib/labels";
@@ -14,12 +15,12 @@ export function Pairings({ side, slug }: { side: Side; slug?: string }) {
           <h2 className="font-serif text-2xl">Avec quoi l&apos;associer ?</h2>
           <p className="text-sm text-stone-600">Selon les actifs de la composition.</p>
         </div>
-        <Link href={testHref} className="btn-ghost py-1.5!">🃏 Tester avec un autre produit</Link>
+        <Link href={testHref} className="btn-ghost py-1.5!"><Layers className="h-4 w-4" /> Tester avec un autre produit</Link>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {[
-          { title: "💚 Va très bien avec", list: ideal, empty: "Pas d'association particulièrement recommandée : compatible avec la plupart des soins." },
-          { title: "✕ À ne pas utiliser en même temps", list: avoid, empty: "Aucune incompatibilité connue avec les produits du catalogue." },
+          { title: "Va très bien avec", list: ideal, empty: "Pas d'association particulièrement recommandée : compatible avec la plupart des soins." },
+          { title: "À ne pas utiliser en même temps", list: avoid, empty: "Aucune incompatibilité connue avec les produits du catalogue." },
         ].map((col) => (
           <div key={col.title} className="card p-4">
             <div className="label">{col.title}</div>

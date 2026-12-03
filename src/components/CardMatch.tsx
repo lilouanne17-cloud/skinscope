@@ -1,5 +1,7 @@
 "use client";
 
+import { ArrowRight, Camera, ClipboardPaste, Layers, RotateCcw, ScanLine, Search } from "lucide-react";
+
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PRODUCTS, PRODUCT_BY_SLUG } from "@/data/products";
@@ -72,7 +74,7 @@ export function CardMatch({ initialA, initialB }: { initialA?: string; initialB?
                 >
                   {i === 0 ? (
                     <>
-                      <div className="text-7xl">{lv?.icon}</div>
+                      {lv && <lv.icon className="h-20 w-20" strokeWidth={1.4} />}
                       <div className="mt-3 font-serif text-3xl leading-tight">{lv?.label}</div>
                     </>
                   ) : (
@@ -95,11 +97,11 @@ export function CardMatch({ initialA, initialB }: { initialA?: string; initialB?
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         {!flipped ? (
           <button disabled={!ready} onClick={() => setFlipped(true)} className="btn-primary px-8! py-3.5! text-base! disabled:opacity-40">
-            🃏 Retourner les cartes
+            <Layers className="h-5 w-5" /> Retourner les cartes
           </button>
         ) : (
           <>
-            <button onClick={() => setFlipped(false)} className="btn-ghost">↺ Revoir les produits</button>
+            <button onClick={() => setFlipped(false)} className="btn-ghost"><RotateCcw className="h-4 w-4" /> Revoir les produits</button>
             <button onClick={() => { setFlipped(false); setSlots([{ kind: "empty" }, { kind: "empty" }]); }} className="btn-primary">Tester deux autres produits</button>
           </>
         )}
@@ -111,13 +113,13 @@ export function CardMatch({ initialA, initialB }: { initialA?: string; initialB?
           <h2 className="font-serif text-2xl">Pourquoi ?</h2>
           {result.reasons.map((r) => (
             <div key={r.title} className="card flex gap-3 p-4">
-              <span className={`mt-0.5 text-lg ${LEVELS[r.level].cls}`}>{LEVELS[r.level].icon}</span>
+              <LevelIcon level={r.level} />
               <div>
                 <div className="font-medium">
                   {r.title} <span className={`ml-1 text-xs ${LEVELS[r.level].cls}`}>· {LEVELS[r.level].short}</span>
                 </div>
                 <p className="text-sm text-stone-600">{r.detail}</p>
-                {r.tip && <p className="mt-1 text-sm font-medium text-ink">👉 {r.tip}</p>}
+                {r.tip && <p className="mt-1 flex gap-1.5 text-sm font-medium text-ink"><ArrowRight className="mt-0.5 h-4 w-4 shrink-0 text-blush-600" />{r.tip}</p>}
               </div>
             </div>
           ))}
@@ -139,7 +141,7 @@ function CardFront({ slot, onPick }: { slot: Slot; onPick: (s: Slot) => void }) 
     const fams = [...familiesOf(side.analysis)];
     return (
       <div className="flex flex-1 flex-col items-center text-center">
-        {p ? <ProductThumb category={p.category} className="h-24 w-24 text-4xl" /> : <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-blush-100 text-4xl">📷</div>}
+        {p ? <ProductThumb category={p.category} brand={p.brand} className="h-24 w-24 text-4xl" /> : <div className="flex h-24 w-24 items-center justify-center rounded-xl bg-blush-100"><ScanLine className="h-10 w-10 text-blush-600" strokeWidth={1.4} /></div>}
         {p && <div className="mt-3 text-xs uppercase tracking-wide text-stone-500">{p.brand}</div>}
         <div className="mt-1 font-medium leading-snug">{slotName(slot)}</div>
         {p && <div className="text-xs text-stone-500">{CATEGORIES[p.category]} · {eur(p.price)}</div>}
@@ -165,7 +167,7 @@ function CardFront({ slot, onPick }: { slot: Slot; onPick: (s: Slot) => void }) 
       <div className="mb-3 flex rounded-full bg-stone-100 p-1 text-xs">
         {(["chercher", "photo", "coller"] as const).map((m) => (
           <button key={m} onClick={() => setMode(m)} className={`flex-1 rounded-full py-1.5 ${mode === m ? "bg-white font-medium shadow-sm" : "text-stone-600"}`}>
-            {m === "chercher" ? "🔎 Chercher" : m === "photo" ? "📷 Photo" : "✏️ Coller"}
+            <span className="inline-flex items-center gap-1">{m === "chercher" ? <><Search className="h-3.5 w-3.5" /> Chercher</> : m === "photo" ? <><Camera className="h-3.5 w-3.5" /> Photo</> : <><ClipboardPaste className="h-3.5 w-3.5" /> Coller</>}</span>
           </button>
         ))}
       </div>
@@ -187,7 +189,7 @@ function CardFront({ slot, onPick }: { slot: Slot; onPick: (s: Slot) => void }) 
       )}
       {mode === "photo" && (
         <div className="flex flex-1 flex-col justify-center gap-3 text-center">
-          <div className="text-5xl">📷</div>
+          <Camera className="mx-auto h-12 w-12 text-blush-600" strokeWidth={1.3} />
           <p className="text-sm text-stone-600">Photographiez la liste d&apos;ingrédients au dos du produit.</p>
           <InciScanner compact onText={(t) => onPick({ kind: "inci", name: "Produit scanné", inci: t })} />
         </div>
@@ -203,4 +205,9 @@ function CardFront({ slot, onPick }: { slot: Slot; onPick: (s: Slot) => void }) 
       <Link href="/produits" className="mt-2 text-center text-xs text-stone-400 hover:underline">Voir le catalogue</Link>
     </div>
   );
+}
+
+function LevelIcon({ level }: { level: keyof typeof LEVELS }) {
+  const L = LEVELS[level];
+  return <L.icon className={`mt-0.5 h-5 w-5 shrink-0 ${L.cls}`} />;
 }

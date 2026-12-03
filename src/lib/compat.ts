@@ -1,3 +1,4 @@
+import { Ban, Check, HeartHandshake, TriangleAlert, type LucideIcon } from "lucide-react";
 import { PRODUCTS } from "@/data/products";
 import { analyzeProduct, type Analysis } from "./analyze";
 import type { Category, Product } from "./types";
@@ -49,11 +50,11 @@ export const FAMILY_LABEL: Record<Family, string> = {
 
 export type Level = "ideal" | "ok" | "precaution" | "eviter";
 
-export const LEVELS: Record<Level, { label: string; short: string; icon: string; cls: string; bg: string }> = {
-  ideal: { label: "Duo gagnant", short: "Idéal ensemble", icon: "💚", cls: "text-emerald-800", bg: "bg-emerald-500" },
-  ok: { label: "Compatible", short: "Compatible", icon: "✓", cls: "text-emerald-700", bg: "bg-emerald-400" },
-  precaution: { label: "Compatible en alternant", short: "À alterner", icon: "⚠", cls: "text-amber-800", bg: "bg-amber-400" },
-  eviter: { label: "À ne pas associer", short: "À éviter", icon: "✕", cls: "text-rose-800", bg: "bg-rose-500" },
+export const LEVELS: Record<Level, { label: string; short: string; icon: LucideIcon; cls: string; bg: string }> = {
+  ideal: { label: "Duo gagnant", short: "Idéal ensemble", icon: HeartHandshake, cls: "text-emerald-800", bg: "bg-emerald-500" },
+  ok: { label: "Compatible", short: "Compatible", icon: Check, cls: "text-emerald-700", bg: "bg-emerald-400" },
+  precaution: { label: "Compatible en alternant", short: "À alterner", icon: TriangleAlert, cls: "text-amber-800", bg: "bg-amber-400" },
+  eviter: { label: "À ne pas associer", short: "À éviter", icon: Ban, cls: "text-rose-800", bg: "bg-rose-500" },
 };
 
 const RANK: Record<Level, number> = { eviter: 3, precaution: 2, ideal: 1, ok: 0 };

@@ -1,3 +1,4 @@
+import { Baby } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { INGREDIENTS, INGREDIENT_BY_SLUG } from "@/data/ingredients";
@@ -64,7 +65,7 @@ export default async function IngredientPage({ params }: { params: Promise<{ slu
         <div className="card space-y-4 p-5">
           <Scale label="Comédogénicité" value={i.comedogenic} />
           <Scale label="Potentiel irritant" value={i.irritancy} />
-          <div className="text-sm">🤰 {PREGNANCY[i.pregnancy]}</div>
+          <div className="flex items-center gap-1.5 text-sm"><Baby className="h-4 w-4" />{PREGNANCY[i.pregnancy]}</div>
           {i.benefits.length > 0 && (
             <div>
               <div className="label">Bénéfices</div>

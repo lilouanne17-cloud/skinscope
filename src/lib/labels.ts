@@ -30,17 +30,6 @@ export const CATEGORIES: Record<Category, string> = {
   masque: "Masque",
 };
 
-export const CATEGORY_ICON: Record<Category, string> = {
-  demaquillant: "🫧",
-  nettoyant: "🧼",
-  tonique: "💧",
-  exfoliant: "✨",
-  serum: "🧪",
-  "contour-yeux": "👁️",
-  hydratant: "🧴",
-  spf: "☀️",
-  masque: "🎭",
-};
 
 export const FLAGS: Record<Flag, string> = {
   parfum: "Parfum",

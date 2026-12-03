@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { PLAN_BY_ID, type PlanId } from "@/lib/plans";
 import { eur } from "@/lib/pricing";
@@ -22,7 +23,7 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
         </div>
         <ul className="mt-4 space-y-1.5 text-sm">
           {plan.features.map((f) => (
-            <li key={f} className="flex gap-2"><span className="text-emerald-600">✓</span>{f}</li>
+            <li key={f} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-emerald-600" />{f}</li>
           ))}
         </ul>
       </div>
@@ -31,7 +32,7 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
         <Link href="/produits?sort=pertinence" className="btn-primary w-full py-3.5!">Accéder à mon espace</Link>
       ) : (
         <div className="card space-y-3 p-6 text-center">
-          <p className="font-medium">Le paiement en ligne arrive très bientôt 🌸</p>
+          <p className="font-medium">Le paiement en ligne arrive très bientôt</p>
           <p className="text-sm text-stone-600">
             Votre diagnostic est enregistré. En attendant l&apos;ouverture des abonnements, profitez gratuitement de toutes les fonctionnalités.
           </p>

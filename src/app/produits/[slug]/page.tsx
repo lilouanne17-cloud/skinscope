@@ -35,7 +35,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       <section className="grid gap-6 md:grid-cols-[1fr_320px]">
         <div className="flex gap-5">
-          <ProductThumb category={p.category} className="h-32 w-32 shrink-0 text-5xl" />
+          <ProductThumb category={p.category} brand={p.brand} className="h-32 w-32 shrink-0 text-5xl" />
           <div>
             <div className="text-sm uppercase tracking-wide text-stone-500">{p.brand}</div>
             <h1 className="font-serif text-4xl leading-tight">{p.name}</h1>
@@ -93,7 +93,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               const aa = analyzeProduct(alt.product);
               return (
                 <Link key={alt.product.slug} href={`/produits/${alt.product.slug}`} className="card flex gap-4 p-4 hover:shadow-md">
-                  <ProductThumb category={alt.product.category} className="h-16 w-16 shrink-0" />
+                  <ProductThumb category={alt.product.category} brand={alt.product.brand} className="h-16 w-16 shrink-0" />
                   <div className="flex-1">
                     <div className="text-xs uppercase text-stone-500">{alt.product.brand}</div>
                     <div className="font-medium">{alt.product.name}</div>

@@ -11,6 +11,7 @@ const NAV = [
   { href: "/ingredients", label: "Les ingrédients" },
   { href: "/analyser", label: "Scanner & analyser" },
   { href: "/associer", label: "Associer mes produits" },
+  { href: "/suivi", label: "Mon suivi" },
   { href: "/tarifs", label: "Abonnements" },
 ];
 
@@ -24,7 +25,7 @@ export function Header() {
         <Link href="/" className="font-serif text-2xl tracking-tight">
           Skin<span className="text-blush-600">Scope</span>
         </Link>
-        <Link href="/decouvrir" className="text-sm text-stone-500 hover:text-ink">Passer →</Link>
+        <Link href="/decouvrir" className="text-sm text-stone-500 hover:text-ink">Passer</Link>
       </header>
     );
   }

@@ -1,3 +1,4 @@
+import { BookOpen, Microscope, ScanLine, Wallet } from "lucide-react";
 import Link from "next/link";
 import { PRODUCTS } from "@/data/products";
 import { INGREDIENTS } from "@/data/ingredients";
@@ -7,10 +8,10 @@ import { alternativesForProduct } from "@/lib/match";
 import { eur, pricePer100ml } from "@/lib/pricing";
 
 const FEATURES = [
-  { icon: "📚", title: "Annuaire de produits", text: "Filtrez par catégorie, type de peau, préoccupation, ingrédients à éviter… et budget.", href: "/produits" },
-  { icon: "🔬", title: "Composition décodée", text: "Chaque ingrédient INCI noté, expliqué, avec comédogénicité et potentiel irritant.", href: "/ingredients" },
-  { icon: "📋", title: "Analyseur INCI", text: "Collez la liste d'ingrédients de n'importe quel produit : score et alertes en une seconde.", href: "/analyser" },
-  { icon: "💶", title: "Routine sous budget", text: "On compose la meilleure routine pour votre peau sans dépasser votre budget (achat ou mensuel).", href: "/routine" },
+  { icon: BookOpen, title: "Annuaire de produits", text: "Filtrez par catégorie, type de peau, préoccupation, ingrédients à éviter… et budget.", href: "/produits" },
+  { icon: Microscope, title: "Composition décodée", text: "Chaque ingrédient INCI noté, expliqué, avec comédogénicité et potentiel irritant.", href: "/ingredients" },
+  { icon: ScanLine, title: "Analyseur INCI", text: "Collez la liste d'ingrédients de n'importe quel produit : score et alertes en une seconde.", href: "/analyser" },
+  { icon: Wallet, title: "Routine sous budget", text: "On compose la meilleure routine pour votre peau sans dépasser votre budget (achat ou mensuel).", href: "/routine" },
 ];
 
 export default function Home() {
@@ -70,7 +71,7 @@ export default function Home() {
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {FEATURES.map((f) => (
           <Link key={f.href} href={f.href} className="card p-5 transition hover:shadow-md">
-            <div className="text-2xl">{f.icon}</div>
+            <f.icon className="h-6 w-6 text-blush-600" strokeWidth={1.6} />
             <div className="mt-2 font-medium">{f.title}</div>
             <p className="mt-1 text-sm text-stone-600">{f.text}</p>
           </Link>
@@ -80,7 +81,7 @@ export default function Home() {
       <section>
         <div className="mb-4 flex items-end justify-between">
           <h2 className="font-serif text-3xl">Les compositions les mieux notées</h2>
-          <Link href="/produits?sort=score" className="text-sm text-blush-700 hover:underline">Tout voir →</Link>
+          <Link href="/produits?sort=score" className="text-sm text-blush-700 hover:underline">Tout voir</Link>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {top.map((p) => (

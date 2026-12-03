@@ -14,7 +14,7 @@ export function PersonalMatch({ slug }: { slug: string }) {
   if (!isSet) {
     return (
       <Link href="/profil" className="block rounded-xl bg-blush-100 p-3 text-sm text-blush-700 hover:bg-blush-200">
-        ✨ Renseignez votre profil peau pour voir si ce produit vous convient.
+        Renseignez votre profil peau pour voir si ce produit vous convient.
       </Link>
     );
   }
@@ -29,7 +29,7 @@ export function PersonalMatch({ slug }: { slug: string }) {
         <span className={`text-lg font-semibold ${scoreColor(m).text}`}>{m}%</span>
       </div>
       {covered.length > 0 && <p className="mt-1 text-xs text-stone-600">Cible : {covered.map((c) => CONCERNS[c]).join(", ")}</p>}
-      {profile.pregnant && a.pregnancy !== "ok" && <p className="mt-1 text-xs font-medium text-rose-700">⚠ Contient un ingrédient déconseillé/à surveiller pendant la grossesse.</p>}
+      {profile.pregnant && a.pregnancy !== "ok" && <p className="mt-1 text-xs font-medium text-rose-700">Attention : contient un ingrédient déconseillé/à surveiller pendant la grossesse.</p>}
       {overBudget && <p className="mt-1 text-xs font-medium text-amber-700">Au-dessus de votre budget ({profile.maxPrice} € max).</p>}
     </div>
   );

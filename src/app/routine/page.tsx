@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { loadTracking, saveTracking, today } from "@/lib/tracking";
 import { useProfile } from "@/components/ProfileProvider";
 import { ProductThumb, scoreColor } from "@/components/ui";
 import { CONCERNS, SKIN_TYPES } from "@/lib/labels";
@@ -11,6 +13,7 @@ import type { Concern, SkinType } from "@/lib/types";
 
 export default function RoutinePage() {
   const { profile } = useProfile();
+  const router = useRouter();
   const [skin, setSkin] = useState<SkinType | null>(null);
   const [concerns, setConcerns] = useState<Concern[] | null>(null);
   const [steps, setSteps] = useState<StepId[]>(ESSENTIAL_STEPS);
@@ -65,7 +68,7 @@ export default function RoutinePage() {
             </div>
           </div>
           <div>
-            <div className="label">💶 Budget</div>
+            <div className="label">Budget</div>
             <div className="mb-3 flex rounded-full bg-stone-100 p-1 text-xs">
               {(["achat", "mensuel"] as BudgetMode[]).map((m) => (
                 <button
@@ -84,7 +87,7 @@ export default function RoutinePage() {
             <input type="range" min={mode === "achat" ? 10 : 2} max={maxBudget} step={mode === "achat" ? 5 : 1} value={budget} onChange={(e) => setBudget(Number(e.target.value))} className="w-full accent-blush-600" />
           </div>
           <label className="flex items-center gap-2 text-xs text-stone-500">
-            {profile.pregnant ? "🤰 Mode grossesse actif (depuis votre profil)" : <Link href="/profil" className="hover:underline">Enceinte ? Activez-le dans votre profil.</Link>}
+            {profile.pregnant ? "Mode grossesse actif (depuis votre profil)" : <Link href="/profil" className="hover:underline">Enceinte ? Activez-le dans votre profil.</Link>}
           </label>
         </aside>
 
@@ -126,12 +129,25 @@ export default function RoutinePage() {
                 {Math.round(((mode === "achat" ? result.totalPrice : result.totalMonthly) / budget) * 100)} % du budget utilisé · routine la moins chère possible :{" "}
                 {eur(result.cheapest)}
               </p>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-blush-100/70 p-4">
+                <p className="text-sm text-stone-700">Cette routine vous plaît ? Adoptez-la pour suivre l&apos;évolution de votre peau.</p>
+                <button
+                  onClick={() => {
+                    const t = loadTracking();
+                    saveTracking({ ...t, routine: result.picks.map((p) => ({ slug: p.product.slug, step: p.step.label })), routineStart: today() });
+                    router.push("/suivi");
+                  }}
+                  className="btn-primary"
+                >
+                  Adopter cette routine
+                </button>
+              </div>
               <ol className="space-y-3">
                 {result.picks.map((pick, i) => (
                   <li key={pick.step.id}>
                     <Link href={`/produits/${pick.product.slug}`} className="card flex items-center gap-4 p-4 hover:shadow-md">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-sm text-white">{i + 1}</span>
-                      <ProductThumb category={pick.product.category} className="h-14 w-14 shrink-0 text-2xl" />
+                      <ProductThumb category={pick.product.category} brand={pick.product.brand} className="h-14 w-14 shrink-0 text-2xl" />
                       <div className="flex-1">
                         <div className="text-xs text-stone-500">{pick.step.label} · {pick.step.moment}</div>
                         <div className="font-medium">{pick.product.name}</div>

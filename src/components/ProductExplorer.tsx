@@ -155,12 +155,12 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
             </select>
           </div>
           {isSet && (
-            <button onClick={applyProfile} className="btn-ghost w-full py-1.5!">✨ Appliquer mon profil</button>
+            <button onClick={applyProfile} className="btn-ghost w-full py-1.5!">Appliquer mon profil</button>
           )}
         </div>
 
         <div className="card space-y-3 p-4">
-          <div className="label">💶 Budget</div>
+          <div className="label">Budget</div>
           <div className="flex rounded-full bg-stone-100 p-1 text-xs">
             {(Object.keys(BASIS_LABEL) as Basis[]).map((b) => (
               <button

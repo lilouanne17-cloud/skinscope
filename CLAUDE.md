@@ -18,7 +18,9 @@ routine optimisée sous budget.
 - `/decouvrir` = ancienne page d'accueil. `/abonnement` = récap de formule ; paiement NON branché (Stripe à faire).
 - `/analyser` : scan photo de la liste INCI (OCR Tesseract.js dans le navigateur, fichiers auto-hébergés dans public/ocr via scripts/copy-ocr.mjs, lancé en prebuild/predev) + correspondance approximative des noms mal lus.
 - `/associer` : jeu de cartes « Puis-je les utiliser ensemble ? » (2 produits via recherche, photo ou liste collée → retournement → verdict). Règles d'association par familles d'actifs dans src/lib/compat.ts ; bloc « Avec quoi l'associer ? » (components/Pairings.tsx) sur fiches produits et /analyser.
-- Onglets (ordre voulu par la propriétaire) : Trouver un produit, Créer ma routine, Les ingrédients, Scanner & analyser, Associer mes produits, Abonnements.
+- `/suivi` : suivi de la peau. Point peau tous les 14 jours (notes 1–5 par critère selon le profil, réaction, contexte, note, photo compressée), courbe d'évolution, bilan/conseils (src/lib/tracking.ts → advise), routine adoptée depuis /routine (« Adopter cette routine »). Données en localStorage uniquement (pas de compte) : à migrer vers une base avec comptes utilisateurs.
+- Onglets (ordre voulu par la propriétaire) : Trouver un produit, Créer ma routine, Les ingrédients, Scanner & analyser, Associer mes produits, Mon suivi, Abonnements.
+- Style : la propriétaire ne veut PAS d'emojis (effet « fait par l'IA »). Icônes = lucide-react ; visuels produits = illustrations SVG de flacons par catégorie/marque (components/ProductVisual.tsx), à remplacer par de vraies photos quand le catalogue sera réel.
 - Formules définies dans src/lib/plans.ts (Découverte 0 €, Premium 4,99 €/mois ou 39,99 €/an, Pro 29 €/mois).
 
 ## Conventions

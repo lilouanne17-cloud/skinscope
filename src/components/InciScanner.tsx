@@ -1,5 +1,7 @@
 "use client";
 
+import { Camera, Image as ImageIcon } from "lucide-react";
+
 import { useRef, useState } from "react";
 import { extractInci, prepareImage } from "@/lib/ocr";
 
@@ -73,8 +75,8 @@ export function InciScanner({ onText, compact = false }: { onText: (text: string
     return (
       <div>
         <div className="flex gap-2">
-          <button type="button" disabled={busy} onClick={() => camera.current?.click()} className="btn-primary flex-1 px-3! disabled:opacity-50">📷 Photo</button>
-          <button type="button" disabled={busy} onClick={() => gallery.current?.click()} className="btn-ghost flex-1 px-3! disabled:opacity-50">Galerie</button>
+          <button type="button" disabled={busy} onClick={() => camera.current?.click()} className="btn-primary flex-1 px-3! disabled:opacity-50"><Camera className="h-4 w-4" /> Photo</button>
+          <button type="button" disabled={busy} onClick={() => gallery.current?.click()} className="btn-ghost flex-1 px-3! disabled:opacity-50"><ImageIcon className="h-4 w-4" /> Galerie</button>
         </div>
         {inputs}
         {status}
@@ -90,10 +92,10 @@ export function InciScanner({ onText, compact = false }: { onText: (text: string
           <p className="text-sm text-stone-600">Prenez en photo la liste d&apos;ingrédients au dos de l&apos;emballage.</p>
         </div>
         <button type="button" disabled={busy} onClick={() => camera.current?.click()} className="btn-primary disabled:opacity-50">
-          📷 Prendre en photo
+          <Camera className="h-4 w-4" /> Prendre en photo
         </button>
         <button type="button" disabled={busy} onClick={() => gallery.current?.click()} className="btn-ghost disabled:opacity-50">
-          Choisir une photo
+          <ImageIcon className="h-4 w-4" /> Choisir une photo
         </button>
         {inputs}
       </div>
