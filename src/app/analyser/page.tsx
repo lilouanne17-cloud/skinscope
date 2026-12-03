@@ -9,6 +9,7 @@ import { SKIN_TYPES } from "@/lib/labels";
 import { AnalysisSummary, IngredientTable, ScoreBadge, scoreColor } from "@/components/ui";
 import { useProfile } from "@/components/ProfileProvider";
 import { InciScanner } from "@/components/InciScanner";
+import { Pairings } from "@/components/Pairings";
 
 const EXAMPLES = [
   {
@@ -82,6 +83,7 @@ export default function AnalyserPage() {
             <h2 className="mb-3 font-serif text-2xl">Ingrédient par ingrédient</h2>
             <IngredientTable a={a} />
           </section>
+          <Pairings side={{ analysis: a }} />
           <section>
             <h2 className="mb-1 font-serif text-2xl">Produits aux actifs similaires</h2>
             <p className="mb-3 text-sm text-stone-600">Classés par similarité de composition — comparez les prix.</p>

@@ -17,6 +17,8 @@ routine optimisée sous budget.
   formule recommandée selon les réponses. Inspiré du parcours d'entrée de Beauty Decoded, sans copier textes ni design.
 - `/decouvrir` = ancienne page d'accueil. `/abonnement` = récap de formule ; paiement NON branché (Stripe à faire).
 - `/analyser` : scan photo de la liste INCI (OCR Tesseract.js dans le navigateur, fichiers auto-hébergés dans public/ocr via scripts/copy-ocr.mjs, lancé en prebuild/predev) + correspondance approximative des noms mal lus.
+- `/associer` : jeu de cartes « Puis-je les utiliser ensemble ? » (2 produits via recherche, photo ou liste collée → retournement → verdict). Règles d’ssociation par familles d’ctifs dans src/lib/compat.ts ; bloc « Avec quoi l’ssocier ? » (components/Pairings.tsx) sur fiches produits et /analyser.
+- Onglets (ordre voulu par la propriétaire) : Trouver un produit, Créer ma routine, Les ingrédients, Scanner & analyser, Associer mes produits, Abonnements.
 - Formules définies dans src/lib/plans.ts (Découverte 0 €, Premium 4,99 €/mois ou 39,99 €/an, Pro 29 €/mois).
 
 ## Conventions

@@ -7,6 +7,8 @@ import { alternativesForProduct } from "@/lib/match";
 import { durationMonths, eur, monthlyCost, pricePer100ml, USAGE } from "@/lib/pricing";
 import { AnalysisSummary, IngredientTable, ProductThumb, ScoreBadge } from "@/components/ui";
 import { PersonalMatch } from "@/components/PersonalMatch";
+import { Pairings } from "@/components/Pairings";
+import { productSide } from "@/lib/compat";
 
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
@@ -79,6 +81,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <p className="mt-2 rounded-xl bg-white p-3 font-mono text-xs">{p.inci}</p>
         </details>
       </section>
+
+      <Pairings side={productSide(p)} slug={p.slug} />
 
       <section>
         <h2 className="mb-1 font-serif text-2xl">Alternatives moins chères</h2>

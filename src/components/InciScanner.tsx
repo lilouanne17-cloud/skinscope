@@ -5,7 +5,7 @@ import { extractInci, prepareImage } from "@/lib/ocr";
 
 type State = { kind: "idle" } | { kind: "reading"; progress: number; label: string } | { kind: "error"; message: string };
 
-export function InciScanner({ onText }: { onText: (text: string) => void }) {
+export function InciScanner({ onText, compact = false }: { onText: (text: string) => void; compact?: boolean }) {
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -47,6 +47,40 @@ export function InciScanner({ onText }: { onText: (text: string) => void }) {
   };
 
   const busy = state.kind === "reading";
+  const inputs = (
+    <>
+      <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { handle(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={gallery} type="file" accept="image/*" className="hidden" onChange={(e) => { handle(e.target.files?.[0]); e.target.value = ""; }} />
+    </>
+  );
+  const status = (
+    <>
+      {state.kind === "reading" && (
+        <div className="mt-3">
+          <div className="mb-1 flex justify-between text-xs text-stone-600">
+            <span>{state.label}</span>
+            <span>{Math.round(state.progress * 100)} %</span>
+          </div>
+          <div className="h-1.5 rounded-full bg-blush-100">
+            <div className="h-1.5 rounded-full bg-blush-600 transition-all" style={{ width: `${Math.max(5, state.progress * 100)}%` }} />
+          </div>
+        </div>
+      )}
+      {state.kind === "error" && <p className="mt-3 text-sm text-rose-700">{state.message}</p>}
+    </>
+  );
+  if (compact) {
+    return (
+      <div>
+        <div className="flex gap-2">
+          <button type="button" disabled={busy} onClick={() => camera.current?.click()} className="btn-primary flex-1 px-3! disabled:opacity-50">📷 Photo</button>
+          <button type="button" disabled={busy} onClick={() => gallery.current?.click()} className="btn-ghost flex-1 px-3! disabled:opacity-50">Galerie</button>
+        </div>
+        {inputs}
+        {status}
+      </div>
+    );
+  }
   return (
     <div className="rounded-2xl border-2 border-dashed border-blush-200 bg-blush-50 p-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -61,21 +95,9 @@ export function InciScanner({ onText }: { onText: (text: string) => void }) {
         <button type="button" disabled={busy} onClick={() => gallery.current?.click()} className="btn-ghost disabled:opacity-50">
           Choisir une photo
         </button>
-        <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { handle(e.target.files?.[0]); e.target.value = ""; }} />
-        <input ref={gallery} type="file" accept="image/*" className="hidden" onChange={(e) => { handle(e.target.files?.[0]); e.target.value = ""; }} />
+        {inputs}
       </div>
-      {state.kind === "reading" && (
-        <div className="mt-3">
-          <div className="mb-1 flex justify-between text-xs text-stone-600">
-            <span>{state.label}</span>
-            <span>{Math.round(state.progress * 100)} %</span>
-          </div>
-          <div className="h-1.5 rounded-full bg-blush-100">
-            <div className="h-1.5 rounded-full bg-blush-600 transition-all" style={{ width: `${Math.max(5, state.progress * 100)}%` }} />
-          </div>
-        </div>
-      )}
-      {state.kind === "error" && <p className="mt-3 text-sm text-rose-700">{state.message}</p>}
+      {status}
       <p className="mt-2 text-xs text-stone-500">
         Astuce : photo nette, bien éclairée, sans reflet, liste à plat. La photo est lue sur votre appareil et n&apos;est envoyée nulle part.
       </p>

@@ -29,7 +29,7 @@ export default function RoutinePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-serif text-4xl">Ma routine sous budget</h1>
+        <h1 className="font-serif text-4xl">Créer ma routine</h1>
         <p className="mt-1 text-stone-600">
           On sélectionne, pour chaque étape, le produit le plus adapté à votre peau — en garantissant que le total respecte votre budget.
         </p>
