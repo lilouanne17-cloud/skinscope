@@ -9,7 +9,7 @@ import { extractInci, prepareImage } from "@/lib/ocr";
 
 type State = { kind: "idle" } | { kind: "reading"; progress: number; label: string } | { kind: "error"; message: string };
 
-export function InciScanner({ onText, compact = false }: { onText: (text: string) => void; compact?: boolean }) {
+export function InciScanner({ onText, compact = false }: { onText: (text: string, photo?: string) => void; compact?: boolean }) {
   const camera = useRef<HTMLInputElement>(null);
   const gallery = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<State>({ kind: "idle" });
@@ -56,13 +56,14 @@ export function InciScanner({ onText, compact = false }: { onText: (text: string
       const inci = extractInci(data.text);
       if (inci.split(",").length < 3) {
         setState({ kind: "error", message: "Je n'ai pas réussi à lire la liste. Rapprochez-vous, évitez les reflets et cadrez uniquement les ingrédients." });
-        if (data.text.trim()) onText(data.text.trim());
+        if (data.text.trim()) onText(data.text.trim(), URL.createObjectURL(file));
         return;
       }
       recordScan();
       setLeft(scansLeft());
       setState({ kind: "idle" });
-      onText(inci);
+      // Copie de la photo pour l'appelant (ex. carte d'association), indépendante de l'aperçu interne
+      onText(inci, URL.createObjectURL(file));
     } catch {
       setState({ kind: "error", message: "La lecture a échoué. Vérifiez votre connexion internet puis réessayez." });
     }
