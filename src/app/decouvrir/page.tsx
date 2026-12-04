@@ -32,10 +32,10 @@ export default function Home() {
           </h1>
           <p className="mt-4 max-w-md text-stone-600">
             {PRODUCTS.length} produits et {INGREDIENTS.length} ingrédients analysés. Trouvez ce qui convient à votre type de peau, à vos
-            préoccupations — et à votre portefeuille.
+            préoccupations et à votre budget.
           </p>
           <form action="/produits" className="mt-6 flex max-w-md gap-2">
-            <input name="q" placeholder="Produit, marque ou ingrédient…" className="input rounded-full! px-4! py-3!" />
+            <input name="q" aria-label="Rechercher" placeholder="Produit, marque ou ingrédient…" className="input rounded-full! px-4! py-3!" />
             <button className="btn-primary">Chercher</button>
           </form>
           <div className="mt-4 flex flex-wrap gap-2 text-sm">

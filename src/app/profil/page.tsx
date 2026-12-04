@@ -59,7 +59,7 @@ export default function ProfilPage() {
         <div>
           <label className="label">Budget max par produit (€)</label>
           <input
-            type="number" min={0} className="input" placeholder="Aucun"
+            type="number" min={0} className="input" aria-label="Budget max par produit" placeholder="Aucun"
             value={draft.maxPrice ?? ""}
             onChange={(e) => setDraft({ ...draft, maxPrice: e.target.value === "" ? null : Number(e.target.value) })}
           />

@@ -173,7 +173,7 @@ function CardFront({ slot, onPick, onZoom }: { slot: Slot; onPick: (s: Slot) => 
               <span key={f} className="rounded-full bg-blush-100 px-2 py-0.5 text-[11px] font-medium text-blush-700">{FAMILY_LABEL[f]}</span>
             ))
           ) : (
-            <span className="text-xs text-stone-400">Pas d&apos;actif « sensible » détecté</span>
+            <span className="text-xs text-stone-500">Pas d&apos;actif « sensible » détecté</span>
           )}
         </div>
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-2 text-xs text-stone-500">
@@ -202,14 +202,14 @@ function CardFront({ slot, onPick, onZoom }: { slot: Slot; onPick: (s: Slot) => 
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="mb-3 flex rounded-full bg-stone-100 p-1 text-xs">
         {(["chercher", "photo", "coller"] as const).map((m) => (
-          <button key={m} onClick={() => setMode(m)} className={`flex-1 rounded-full py-1.5 ${mode === m ? "bg-white font-medium shadow-sm" : "text-stone-600"}`}>
+          <button key={m} onClick={() => setMode(m)} className={`flex-1 rounded-full py-2.5 ${mode === m ? "bg-white font-medium shadow-sm" : "text-stone-600"}`}>
             <span className="inline-flex items-center gap-1">{m === "chercher" ? <><Search className="h-3.5 w-3.5" /> Chercher</> : m === "photo" ? <><Camera className="h-3.5 w-3.5" /> Photo</> : <><ClipboardPaste className="h-3.5 w-3.5" /> Coller</>}</span>
           </button>
         ))}
       </div>
       {mode === "chercher" && (
         <>
-          <input className="input" autoFocus placeholder="Nom ou marque…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="input" autoFocus aria-label="Rechercher un produit" placeholder="Nom ou marque…" value={q} onChange={(e) => setQ(e.target.value)} />
           <ul className="mt-2 min-h-0 flex-1 overflow-auto">
             {results.map((p) => (
               <li key={p.slug}>
@@ -238,7 +238,7 @@ function CardFront({ slot, onPick, onZoom }: { slot: Slot; onPick: (s: Slot) => 
           </button>
         </div>
       )}
-      <Link href="/produits" className="mt-2 text-center text-xs text-stone-400 hover:underline">Voir le catalogue</Link>
+      <Link href="/produits" className="mt-1 py-2 text-center text-xs text-stone-500 hover:underline">Voir le catalogue</Link>
     </div>
   );
 }

@@ -28,14 +28,14 @@ export function IngredientExplorer() {
   return (
     <div className="mt-6 space-y-4">
       <div className="card grid gap-3 p-4 md:grid-cols-4">
-        <input className="input md:col-span-2" placeholder="Nom INCI, nom courant ou fonction…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input" value={rating} onChange={(e) => setRating(e.target.value as Rating)}>
+        <input className="input md:col-span-2" aria-label="Rechercher un ingrédient" placeholder="Nom INCI, nom courant ou fonction…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className="input" aria-label="Note" value={rating} onChange={(e) => setRating(e.target.value as Rating)}>
           <option value="">Toutes les notes</option>
           {Object.entries(RATINGS).map(([k, v]) => (
             <option key={k} value={k}>{v.label}</option>
           ))}
         </select>
-        <select className="input" value={concern} onChange={(e) => setConcern(e.target.value as Concern)}>
+        <select className="input" aria-label="Préoccupation" value={concern} onChange={(e) => setConcern(e.target.value as Concern)}>
           <option value="">Toutes préoccupations</option>
           {Object.entries(CONCERNS).map(([k, v]) => (
             <option key={k} value={k}>{v}</option>

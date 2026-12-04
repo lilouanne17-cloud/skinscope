@@ -34,7 +34,7 @@ export default function RoutinePage() {
       <div>
         <h1 className="font-serif text-4xl">Créer ma routine</h1>
         <p className="mt-1 text-stone-600">
-          On sélectionne, pour chaque étape, le produit le plus adapté à votre peau — en garantissant que le total respecte votre budget.
+          Pour chaque étape, on choisit le produit le plus adapté à votre peau, sans dépasser votre budget.
         </p>
       </div>
 
@@ -42,7 +42,7 @@ export default function RoutinePage() {
         <aside className="card space-y-5 p-5 lg:self-start">
           <div>
             <div className="label">Type de peau</div>
-            <select className="input" value={effSkin} onChange={(e) => setSkin(e.target.value as SkinType)}>
+            <select className="input" aria-label="Type de peau" value={effSkin} onChange={(e) => setSkin(e.target.value as SkinType)}>
               {Object.entries(SKIN_TYPES).map(([k, v]) => (
                 <option key={k} value={k}>{v}</option>
               ))}
@@ -62,7 +62,7 @@ export default function RoutinePage() {
               {STEPS.map((s) => (
                 <label key={s.id} className="flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={steps.includes(s.id)} onChange={() => toggleStep(s.id)} className="accent-blush-600" />
-                  {s.label} <span className="text-xs text-stone-400">· {s.moment}</span>
+                  {s.label} <span className="text-xs text-stone-500">· {s.moment}</span>
                 </label>
               ))}
             </div>
@@ -84,7 +84,7 @@ export default function RoutinePage() {
               <span className="text-3xl font-semibold">{eur(budget)}</span>
               <span className="text-xs text-stone-500">{mode === "achat" ? "au total" : "par mois"}</span>
             </div>
-            <input type="range" min={mode === "achat" ? 10 : 2} max={maxBudget} step={mode === "achat" ? 5 : 1} value={budget} onChange={(e) => setBudget(Number(e.target.value))} className="w-full accent-blush-600" />
+            <input type="range" min={mode === "achat" ? 10 : 2} max={maxBudget} step={mode === "achat" ? 5 : 1} value={budget} onChange={(e) => setBudget(Number(e.target.value))} aria-label="Budget" className="w-full accent-blush-600" />
           </div>
           <label className="flex items-center gap-2 text-xs text-stone-500">
             {profile.pregnant ? "Mode grossesse actif (depuis votre profil)" : <Link href="/profil" className="hover:underline">Enceinte ? Activez-le dans votre profil.</Link>}

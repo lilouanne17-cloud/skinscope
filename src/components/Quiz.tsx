@@ -224,7 +224,7 @@ export function Quiz() {
     <div className="mx-auto max-w-xl">
       <div className="mb-8">
         <div className="mb-2 flex items-center justify-between text-xs text-stone-500">
-          <button onClick={() => setIdx(Math.max(0, idx - 1))} className={idx === 0 ? "invisible" : "hover:text-ink"}>
+          <button onClick={() => setIdx(Math.max(0, idx - 1))} className={`-ml-2 px-2 py-3 ${idx === 0 ? "invisible" : "hover:text-ink"}`}>
             <ArrowLeft className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Retour
           </button>
           <span>
@@ -276,7 +276,7 @@ export function Quiz() {
 
       <div className="mt-10 flex flex-wrap justify-center gap-x-4 gap-y-1 text-center text-sm text-stone-500">
         {isSet && <Link href="/produits" className="hover:underline">Accéder directement à mon espace</Link>}
-        <Link href="/decouvrir" className="hover:underline">Découvrir SkinScope sans le questionnaire</Link>
+        <Link href="/decouvrir" className="inline-block py-2 hover:underline">Découvrir SkinScope sans le questionnaire</Link>
       </div>
     </div>
   );

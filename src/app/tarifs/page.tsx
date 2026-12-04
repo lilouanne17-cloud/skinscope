@@ -3,20 +3,23 @@ import Link from "next/link";
 import { PLANS } from "@/lib/plans";
 import { eur } from "@/lib/pricing";
 
-export const metadata = { title: "Abonnements — SkinScope" };
+export const metadata = {
+  title: "Abonnements",
+  description: "Découverte gratuite, Premium à 4,99 € par mois, Pro à 29 € par mois. Sans publicité ni lien sponsorisé : les notes ne sont pas à vendre.",
+};
 
 export default function TarifsPage() {
   return (
     <div className="space-y-8">
       <div className="text-center">
-        <h1 className="font-serif text-4xl">Des abonnements aussi transparents que nos analyses</h1>
+        <h1 className="font-serif text-4xl">Nos abonnements</h1>
         <p className="mt-2 text-stone-600">Sans publicité, sans liens sponsorisés : les scores ne sont pas à vendre.</p>
-        <Link href="/" className="mt-3 inline-block text-sm text-blush-700 hover:underline">Pas sûre ? Faites le questionnaire (2 min)</Link>
+        <Link href="/" className="mt-1 inline-block py-2 text-sm text-blush-700 hover:underline">Pas sûre ? Faites le questionnaire (2 min)</Link>
       </div>
       <div className="grid gap-5 md:grid-cols-3">
         {PLANS.map((p) => (
-          <div key={p.id} className={`card flex flex-col p-6 ${p.id === "premium" ? "ring-2 ring-blush-500" : ""}`}>
-            {p.id === "premium" && <span className="mb-2 self-start rounded-full bg-blush-100 px-2 py-0.5 text-xs font-medium text-blush-700">Le plus populaire</span>}
+          <div key={p.id} className={`card flex flex-col p-6 ${p.id === "premium" ? "order-first ring-2 ring-blush-500 md:order-none" : ""}`}>
+            {p.id === "premium" && <span className="mb-2 self-start rounded-full bg-blush-100 px-2 py-0.5 text-xs font-medium text-blush-700">Recommandé</span>}
             <div className="font-serif text-2xl">{p.name}</div>
             <p className="text-sm text-stone-500">{p.tagline}</p>
             <div className="mt-3">

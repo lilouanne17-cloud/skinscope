@@ -1,6 +1,9 @@
 import { ProductExplorer } from "@/components/ProductExplorer";
 
-export const metadata = { title: "Produits — SkinScope" };
+export const metadata = {
+  title: "Trouver un produit",
+  description: "Soins classés par note de composition, type de peau et prix au 100 ml. Filtrez par budget, sans parfum, grossesse ou préoccupation.",
+};
 
 export default async function ProduitsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;

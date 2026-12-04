@@ -25,7 +25,7 @@ export function Header() {
         <Link href="/" className="font-serif text-2xl tracking-tight">
           Skin<span className="text-blush-600">Scope</span>
         </Link>
-        <Link href="/decouvrir" className="text-sm text-stone-500 hover:text-ink">Passer</Link>
+        <Link href="/decouvrir" className="-mr-2 px-2 py-3 text-sm text-stone-500 hover:text-ink">Passer</Link>
       </header>
     );
   }

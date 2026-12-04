@@ -14,7 +14,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const i = INGREDIENT_BY_SLUG.get((await params).slug);
-  return { title: i ? `${i.name} (${i.inci}) — SkinScope` : "Ingrédient introuvable" };
+  if (!i) return { title: "Ingrédient introuvable" };
+  return { title: i.name === i.inci ? i.name : `${i.name} (${i.inci})`, description: i.description.slice(0, 155) };
 }
 
 function Scale({ value, label }: { value: number; label: string }) {
@@ -51,7 +52,7 @@ export default async function IngredientPage({ params }: { params: Promise<{ slu
             <RatingPill rating={i.rating} />
           </div>
           <p className="mt-1 font-mono text-sm text-stone-500">INCI : {i.inci}</p>
-          {i.aliases.length > 0 && <p className="text-xs text-stone-400">Aussi : {i.aliases.join(", ")}</p>}
+          {i.aliases.length > 0 && <p className="text-xs text-stone-500">Aussi : {i.aliases.join(", ")}</p>}
           <p className="mt-4 max-w-2xl text-lg text-stone-700">{i.description}</p>
           <div className="mt-4 flex flex-wrap gap-1.5">
             {i.functions.map((f) => (

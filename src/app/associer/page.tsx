@@ -1,6 +1,9 @@
 import { CardMatch } from "@/components/CardMatch";
 
-export const metadata = { title: "Associer mes produits — SkinScope" };
+export const metadata = {
+  title: "Associer mes produits",
+  description: "Rétinol et acides, vitamine C et niacinamide : vérifiez si deux soins s'utilisent ensemble, avec le verdict et le bon moment pour les appliquer.",
+};
 
 export default async function AssocierPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;

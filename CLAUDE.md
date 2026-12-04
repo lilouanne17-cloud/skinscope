@@ -24,6 +24,10 @@ routine optimisée sous budget.
 - Scans photo : FREE_SCANS = 2 offerts (src/lib/plans.ts), compteur en localStorage (src/lib/quota.ts), puis fenêtre d'abonnement (components/Paywall.tsx, grille partagée components/PlanPicker.tsx). Coller une liste reste gratuit. Remise à zéro pour tests : /analyser?reinitialiser-scans. activePlan() ne passera à premium qu'avec Stripe + comptes.
 - Formules définies dans src/lib/plans.ts (Découverte 0 €, Premium 4,99 €/mois ou 39,99 €/an, Pro 29 €/mois).
 
+## Audit qualité (4 déc. 2026, skills web-design-guidelines + anti-ai-slop)
+- Fait : titre + description uniques par page (template « %s | SkinScope » dans layout.tsx, layout.tsx par route pour les pages client), favicon app/icon.svg, image de partage app/opengraph-image.tsx, page /confidentialite (vraie : tout reste dans le navigateur, aucun pisteur), zones tactiles ≥ 44 px sur mobile (chips max-sm:min-h-11), filtres repliés sur mobile dans /produits, catégories en défilement horizontal, champs avec aria-label, gris trop clairs (stone-400) remplacés, « Le plus populaire » → « Recommandé » (pas d'utilisatrices réelles : ne pas afficher de fausse preuve sociale).
+- Reste (nécessite la propriétaire) : mentions légales (identité de l'éditrice, obligatoire en France), CGV avant Stripe, vrai catalogue + vraies photos (Open Beauty Facts) et prix sourcés.
+
 ## Conventions
 - Interface et textes en français. Explications à l'utilisatrice simples, non techniques, étape par étape.
 - Stack : Next.js 15 (App Router), React 19, TypeScript, Tailwind v4 (`@utility` dans globals.css, modificateur important en suffixe `!`).

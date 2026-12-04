@@ -1,6 +1,9 @@
 import { IngredientExplorer } from "@/components/IngredientExplorer";
 
-export const metadata = { title: "Dictionnaire des ingrédients — SkinScope" };
+export const metadata = {
+  title: "Dictionnaire des ingrédients",
+  description: "Les ingrédients cosmétiques expliqués simplement : à quoi ils servent, leur note, s'ils bouchent les pores, et s'ils conviennent pendant la grossesse.",
+};
 
 export default function IngredientsPage() {
   return (

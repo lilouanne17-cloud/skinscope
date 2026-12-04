@@ -30,7 +30,7 @@ body {
   @apply btn border border-stone-300 bg-white hover:border-stone-500;
 }
 @utility chip {
-  @apply inline-flex cursor-pointer select-none items-center gap-1 rounded-full border px-3 py-1 text-sm transition;
+  @apply inline-flex cursor-pointer select-none items-center gap-1 rounded-full border px-3 py-1 text-sm transition max-sm:min-h-11;
 }
 @utility chip-on {
   @apply chip border-ink bg-ink text-white;

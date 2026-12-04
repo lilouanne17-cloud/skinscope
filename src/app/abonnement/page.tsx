@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PLAN_BY_ID, type PlanId } from "@/lib/plans";
 import { eur } from "@/lib/pricing";
 
-export const metadata = { title: "Votre abonnement — SkinScope" };
+export const metadata = { title: "Votre abonnement", robots: { index: false } };
 
 export default async function AbonnementPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -13,6 +13,7 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
+      <h1 className="text-center font-serif text-3xl">Votre abonnement</h1>
       <div className="card p-6">
         <div className="label">Votre formule</div>
         <div className="flex items-baseline justify-between">
@@ -40,7 +41,7 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
         </div>
       )}
       <p className="text-center text-sm">
-        <Link href="/tarifs" className="text-stone-500 hover:underline">Comparer les formules</Link>
+        <Link href="/tarifs" className="inline-block py-2 text-stone-500 hover:underline">Comparer les formules</Link>
       </p>
     </div>
   );

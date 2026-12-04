@@ -39,13 +39,13 @@ export default function AnalyserPage() {
       <div>
         <h1 className="font-serif text-4xl">Analyser une composition</h1>
         <p className="mt-1 text-stone-600">
-          Scannez ou collez la liste d&apos;ingrédients (INCI) de n&apos;importe quel produit — même s&apos;il n&apos;est pas dans l&apos;annuaire.
+          Scannez ou collez la liste d&apos;ingrédients (INCI) de n&apos;importe quel produit, même s&apos;il n&apos;est pas dans l&apos;annuaire.
         </p>
       </div>
 
       <div className="card space-y-3 p-5">
         <InciScanner onText={(t) => { setText(t); setSubmitted(t); setFromPhoto(true); }} />
-        <div className="flex items-center gap-3 text-xs text-stone-400">
+        <div className="flex items-center gap-3 text-xs text-stone-500">
           <span className="h-px flex-1 bg-stone-200" /> ou collez la liste <span className="h-px flex-1 bg-stone-200" />
         </div>
         {fromPhoto && (
@@ -86,7 +86,7 @@ export default function AnalyserPage() {
           <Pairings side={{ analysis: a }} />
           <section>
             <h2 className="mb-1 font-serif text-2xl">Produits aux actifs similaires</h2>
-            <p className="mb-3 text-sm text-stone-600">Classés par similarité de composition — comparez les prix.</p>
+            <p className="mb-3 text-sm text-stone-600">Classés par similarité de composition, avec leur prix.</p>
             {alts.length ? (
               <div className="card divide-y divide-stone-100">
                 {alts.map((x) => (

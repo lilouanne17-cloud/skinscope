@@ -1,5 +1,6 @@
 "use client";
 
+import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { PRODUCTS } from "@/data/products";
 import { analyzeProduct, hasFlag, norm } from "@/lib/analyze";
@@ -126,19 +127,26 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
     setExcl([]); setPregnant(false); setMinScore(0); setSort("pertinence");
   };
 
+  const [showFilters, setShowFilters] = useState(false);
+  const activeFilters = [q, skin, concern, min, max, pregnant, minScore > 0, basis !== "prix"].filter(Boolean).length + excl.length;
+
   const toggle = (e: Exclusion) => setExcl((xs) => (xs.includes(e) ? xs.filter((x) => x !== e) : [...xs, e]));
 
   return (
     <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
-      <aside className="space-y-5 lg:sticky lg:top-20 lg:self-start">
+      <button onClick={() => setShowFilters((v) => !v)} className="btn-ghost lg:hidden" aria-expanded={showFilters}>
+        <SlidersHorizontal className="h-4 w-4" />
+        {showFilters ? "Masquer les filtres" : `Filtres${activeFilters ? ` (${activeFilters})` : ""}`}
+      </button>
+      <aside className={`space-y-5 lg:sticky lg:top-20 lg:self-start ${showFilters ? "" : "max-lg:hidden"}`}>
         <div className="card space-y-4 p-4">
           <div>
             <label className="label">Recherche</label>
-            <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ex. niacinamide, Basique…" />
+            <input className="input" aria-label="Rechercher un produit" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ex. niacinamide, Basique…" />
           </div>
           <div>
             <label className="label">Type de peau</label>
-            <select className="input" value={skin} onChange={(e) => setSkin(e.target.value as SkinType)}>
+            <select className="input" aria-label="Type de peau" value={skin} onChange={(e) => setSkin(e.target.value as SkinType)}>
               <option value="">Tous</option>
               {Object.entries(SKIN_TYPES).map(([k, v]) => (
                 <option key={k} value={k}>{v}</option>
@@ -147,7 +155,7 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
           </div>
           <div>
             <label className="label">Préoccupation</label>
-            <select className="input" value={concern} onChange={(e) => setConcern(e.target.value as Concern)}>
+            <select className="input" aria-label="Préoccupation" value={concern} onChange={(e) => setConcern(e.target.value as Concern)}>
               <option value="">Toutes</option>
               {Object.entries(CONCERNS).map(([k, v]) => (
                 <option key={k} value={k}>{v}</option>
@@ -166,21 +174,22 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
               <button
                 key={b}
                 onClick={() => setBasis(b)}
-                className={`flex-1 rounded-full px-2 py-1 ${basis === b ? "bg-white font-medium shadow-sm" : "text-stone-600"}`}
+                className={`flex-1 rounded-full px-2 py-1 max-sm:py-2.5 ${basis === b ? "bg-white font-medium shadow-sm" : "text-stone-600"}`}
               >
                 {b === "prix" ? "Produit" : b === "100ml" ? "/100 ml" : "/mois"}
               </button>
             ))}
           </div>
           <div className="flex items-center gap-2">
-            <input className="input" type="number" min={0} placeholder="Min €" value={min} onChange={(e) => setMin(e.target.value)} />
-            <span className="text-stone-400">–</span>
-            <input className="input" type="number" min={0} placeholder="Max €" value={max} onChange={(e) => setMax(e.target.value)} />
+            <input className="input" type="number" min={0} aria-label="Prix minimum" placeholder="Min €" value={min} onChange={(e) => setMin(e.target.value)} />
+            <span className="text-stone-500">–</span>
+            <input className="input" type="number" min={0} aria-label="Prix maximum" placeholder="Max €" value={max} onChange={(e) => setMax(e.target.value)} />
           </div>
           {basis === "prix" && (
             <input
               type="range" min={5} max={PRICE_MAX} step={1} value={max === "" ? PRICE_MAX : Number(max)}
               onChange={(e) => setMax(Number(e.target.value) >= PRICE_MAX ? "" : e.target.value)}
+              aria-label="Prix maximum"
               className="w-full accent-blush-600"
             />
           )}
@@ -212,14 +221,14 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
               <span>Score minimum</span>
               <span className="font-semibold">{minScore}</span>
             </div>
-            <input type="range" min={0} max={90} step={5} value={minScore} onChange={(e) => setMinScore(Number(e.target.value))} className="w-full accent-blush-600" />
+            <input type="range" min={0} max={90} step={5} value={minScore} onChange={(e) => setMinScore(Number(e.target.value))} aria-label="Note minimale" className="w-full accent-blush-600" />
           </div>
         </div>
         <button onClick={reset} className="text-sm text-stone-500 hover:underline">Réinitialiser les filtres</button>
       </aside>
 
-      <section>
-        <div className="mb-4 flex flex-wrap gap-1.5">
+      <section className="min-w-0">
+        <div className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0">
           <button onClick={() => setCat("")} className={cat === "" ? "chip-on" : "chip-off"}>Tout</button>
           {(Object.keys(CATEGORIES) as Category[]).map((c) => (
             <button key={c} onClick={() => setCat(c)} className={cat === c ? "chip-on" : "chip-off"}>{CATEGORIES[c]}</button>
@@ -232,7 +241,7 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
               <> · de {eur(Math.min(...results.map((r) => r.p.price)))} à {eur(Math.max(...results.map((r) => r.p.price)))}</>
             )}
           </p>
-          <select className="input w-auto!" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          <select className="input w-auto!" aria-label="Trier par" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
             <option value="pertinence">{personalized ? "Pertinence pour ma peau" : "Pertinence"}</option>
             <option value="score">Meilleur score composition</option>
             <option value="prix-asc">Prix croissant</option>

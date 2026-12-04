@@ -16,7 +16,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const p = PRODUCT_BY_SLUG.get((await params).slug);
-  return { title: p ? `${p.name} — ${p.brand} | SkinScope` : "Produit introuvable" };
+  if (!p) return { title: "Produit introuvable" };
+  const a = analyzeProduct(p);
+  return {
+    title: `${p.name}, ${p.brand}`,
+    description: `${p.name} de ${p.brand} : note de composition ${a.score}/100, ${a.items.length} ingrédients analysés, ${eur(p.price)}. Alternatives moins chères et produits à associer.`,
+  };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {

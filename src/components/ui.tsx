@@ -95,7 +95,7 @@ export function AnalysisSummary({ a }: { a: Analysis }) {
                 <Link href={`/ingredients/${h.ingredient!.slug}`} className="hover:underline">
                   {h.ingredient!.name}
                 </Link>
-                <span className="text-xs text-stone-400">#{h.position}</span>
+                <span className="text-xs text-stone-500">#{h.position}</span>
               </li>
             ))}
           </ul>
@@ -181,7 +181,7 @@ export function IngredientTable({ a }: { a: Analysis }) {
                   ) : (
                     <>
                       <div className="font-medium">{it.raw}</div>
-                      <div className="text-xs text-stone-400">Non référencé dans la base</div>
+                      <div className="text-xs text-stone-500">Non référencé dans la base</div>
                     </>
                   )}
                   {i && i.flags.length > 0 && (
