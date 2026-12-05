@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Peaussibilité : la skincare expliquée simplement";
+export const alt = "Peaussibility : la skincare expliquée simplement";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -17,7 +17,7 @@ export default function OgImage() {
               <path d="M7.4 14.6h9.2v2.8a2.1 2.1 0 0 1-2.1 2.1h-5a2.1 2.1 0 0 1-2.1-2.1z" fill="#fff" />
             </svg>
           </div>
-          <div style={{ display: "flex", fontSize: 72, color: "#2b2522" }}><span style={{ color: "#c2654f" }}>Peau</span>ssibilité</div>
+          <div style={{ display: "flex", fontSize: 72, color: "#2b2522" }}><span style={{ color: "#c2654f" }}>Peau</span>ssibility</div>
         </div>
         <div style={{ marginTop: 30, fontSize: 60, lineHeight: 1.15, color: "#c2654f", maxWidth: 900 }}>
           La skincare expliquée simplement.

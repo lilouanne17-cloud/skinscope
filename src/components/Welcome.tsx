@@ -75,7 +75,7 @@ export function Welcome({ onStart }: { onStart: () => void }) {
       <p className="mt-6 text-center text-xs text-stone-500">
         Photos et listes d&apos;ingrédients :{" "}
         <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Open Beauty Facts</a>{" "}
-        (CC BY-SA). Prix publics indicatifs. Peaussibilité n&apos;est lié à aucune des marques citées.
+        (CC BY-SA). Prix publics indicatifs. Peaussibility n&apos;est lié à aucune des marques citées.
       </p>
     </div>
   );

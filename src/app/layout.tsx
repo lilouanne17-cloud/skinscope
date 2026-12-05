@@ -8,10 +8,10 @@ import { Footer } from "@/components/Footer";
 import { ProfileProvider } from "@/components/ProfileProvider";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://peaussibilite.com"),
-  title: { default: "Peaussibilité : la skincare expliquée simplement", template: "%s | Peaussibilité" },
+  metadataBase: new URL("https://peaussibility.com"),
+  title: { default: "Peaussibility : la skincare expliquée simplement", template: "%s | Peaussibility" },
   description: "La skincare expliquée simplement, du premier sérum à la routine experte. Ingrédients décodés, alternatives moins chères et routine adaptée à votre peau et à votre budget.",
-  openGraph: { siteName: "Peaussibilité", locale: "fr_FR", type: "website" },
+  openGraph: { siteName: "Peaussibility", locale: "fr_FR", type: "website" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

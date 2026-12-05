@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { INGREDIENTS } from "@/data/ingredients";
 import { PRODUCTS } from "@/data/products";
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://peaussibilite.com";
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://peaussibility.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = ["", "/decouvrir", "/produits", "/ingredients", "/analyser", "/associer", "/routine", "/tarifs", "/confidentialite"];

@@ -20,11 +20,11 @@ export function BottleMark({ className = "h-5 w-5" }: { className?: string }) {
 /** Logo : pastille avec la fiole + nom. */
 export function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} className="group inline-flex items-center gap-2" aria-label="Peaussibilité, accueil">
+    <Link href={href} className="group inline-flex items-center gap-2" aria-label="Peaussibility, accueil">
       <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-blush-600 text-white shadow-sm transition group-hover:rotate-[-8deg]">
         <BottleMark className="h-5 w-5" />
       </span>
-      <span className="font-serif text-2xl tracking-tight"><span className="text-blush-600">Peau</span>ssibilité</span>
+      <span className="font-serif text-2xl tracking-tight"><span className="text-blush-600">Peau</span>ssibility</span>
     </Link>
   );
 }
