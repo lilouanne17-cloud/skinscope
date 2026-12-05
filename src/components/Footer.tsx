@@ -23,7 +23,7 @@ const COLS = [
     ],
   },
   {
-    title: "Fiole",
+    title: "Peausibilité",
     links: [
       { href: "/", label: "Faire mon diagnostic" },
       { href: "/tarifs", label: "Abonnements" },
@@ -62,12 +62,12 @@ export function Footer() {
       </div>
       <div className="border-t border-stone-200/80">
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-stone-500">
-          © {new Date().getFullYear()} Fiole · Photos et listes d&apos;ingrédients :{" "}
+          © {new Date().getFullYear()} Peausibilité · Photos et listes d&apos;ingrédients :{" "}
           <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
             Open Beauty Facts
           </a>{" "}
           (licences CC BY-SA et ODbL). Prix publics indicatifs. Les analyses sont informatives et ne remplacent pas l&apos;avis d&apos;un
-          dermatologue. Fiole n&apos;est lié à aucune des marques citées.
+          dermatologue. Peausibilité n&apos;est lié à aucune des marques citées.
         </p>
       </div>
     </footer>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 /** Petite fiole blanche (même dessin que l'icône d'onglet). */
-export function FioleMark({ className = "h-5 w-5" }: { className?: string }) {
+export function BottleMark({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} aria-hidden>
       <rect x="9.3" y="2.6" width="5.4" height="2.4" rx=".7" fill="currentColor" />
@@ -20,11 +20,11 @@ export function FioleMark({ className = "h-5 w-5" }: { className?: string }) {
 /** Logo : pastille avec la fiole + nom. */
 export function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} className="group inline-flex items-center gap-2" aria-label="Fiole, accueil">
+    <Link href={href} className="group inline-flex items-center gap-2" aria-label="Peausibilité, accueil">
       <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-blush-600 text-white shadow-sm transition group-hover:rotate-[-8deg]">
-        <FioleMark className="h-5 w-5" />
+        <BottleMark className="h-5 w-5" />
       </span>
-      <span className="font-serif text-2xl tracking-tight">Fiole</span>
+      <span className="font-serif text-2xl tracking-tight"><span className="text-blush-600">Peau</span>sibilité</span>
     </Link>
   );
 }

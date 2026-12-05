@@ -1,4 +1,4 @@
-# Fiole (ex-SkinScope) — notes de contexte
+# Peausibilité (ex-SkinScope, puis Fiole) — notes de contexte
 
 SaaS skincare en français, inspiré de Beauty Decoded et SkinSort : annuaire de produits,
 analyse de composition INCI, dictionnaire d'ingrédients, alternatives moins chères,
@@ -25,13 +25,13 @@ routine optimisée sous budget.
 - Formules définies dans src/lib/plans.ts (Découverte 0 €, Premium 4,99 €/mois ou 39,99 €/an, Pro 29 €/mois).
 
 ## Audit qualité (4 déc. 2026, skills web-design-guidelines + anti-ai-slop)
-- Fait : titre + description uniques par page (template « %s | Fiole » dans layout.tsx, layout.tsx par route pour les pages client), favicon app/icon.svg, image de partage app/opengraph-image.tsx, page /confidentialite (vraie : tout reste dans le navigateur, aucun pisteur), zones tactiles ≥ 44 px sur mobile (chips max-sm:min-h-11), filtres repliés sur mobile dans /produits, catégories en défilement horizontal, champs avec aria-label, gris trop clairs (stone-400) remplacés, « Le plus populaire » → « Recommandé » (pas d'utilisatrices réelles : ne pas afficher de fausse preuve sociale).
+- Fait : titre + description uniques par page (template « %s | Peausibilité » dans layout.tsx, layout.tsx par route pour les pages client), favicon app/icon.svg, image de partage app/opengraph-image.tsx, page /confidentialite (vraie : tout reste dans le navigateur, aucun pisteur), zones tactiles ≥ 44 px sur mobile (chips max-sm:min-h-11), filtres repliés sur mobile dans /produits, catégories en défilement horizontal, champs avec aria-label, gris trop clairs (stone-400) remplacés, « Le plus populaire » → « Recommandé » (pas d'utilisatrices réelles : ne pas afficher de fausse preuve sociale).
 - Analyse IA des photos de peau : prévue avec Premium (comptes + Stripe), nécessite consentement + mise à jour de /confidentialite (envoi à un serveur), affichage « ce que l'on observe », jamais un diagnostic.
 - Reste (nécessite la propriétaire) : mentions légales (identité de l'éditrice, obligatoire en France), CGV avant Stripe, vrai catalogue + vraies photos (Open Beauty Facts) et prix sourcés.
 
 ## Design (5 déc. 2026)
 - Polices auto-hébergées (@fontsource-variable) : Fraunces (titres, font-serif) et Inter (texte). Importées dans app/layout.tsx.
-- Logo = pastille avec une petite fiole (FioleMark) + nom « Fiole » (components/Logo.tsx). Menu avec icônes lucide (Header.tsx). Pied de page avec plan du site (components/Footer.tsx, masqué sur « / »).
+- Logo = pastille avec une petite fiole (BottleMark) + nom « Peausibilité » (components/Logo.tsx). Menu avec icônes lucide (Header.tsx). Pied de page avec plan du site (components/Footer.tsx, masqué sur « / »).
 - globals.css : cartes cliquables (a.card, button.card) qui se soulèvent au survol, apparition douce des pages (fade-up), contour clavier visible, animations coupées si « réduire les animations ».
 
 - Carrousel 3D (components/ProductCarousel3D.tsx) en haut de /decouvrir : 6 mieux notés (1 par catégorie), anneau CSS 3D, glisser avec inertie + ressort, flèches, clavier, lecture auto (pause au survol), halo à la couleur de la marque. Inspiration demandée : prompt Movento « 3D can carousel » (page non lue : movento.dev bloqué par le réseau de l'environnement, la propriétaire a refusé l'environnement dédié).
@@ -45,12 +45,12 @@ routine optimisée sous budget.
 - La version en ligne (main) est conservée telle quelle ; la refonte vit sur la branche `vitrine` (aperçu Vercel : skinscope-git-vitrine-la-8aa3.vercel.app).
 - Vrai catalogue : 45 produits réels (CeraVe, La Roche-Posay, Avène, Bioderma, The Ordinary, Garnier, Aroma-Zone, Clinique, COSRX, Beauty of Joseon…). Liste et prix dans scripts/catalogue/list.mjs ; `node scripts/catalogue/build.mjs` télécharge via curl les photos (public/produits/<slug>.webp + -s.webp) et les listes INCI depuis Open Beauty Facts et régénère src/data/products.ts. match.mjs aide à trouver les fiches (codes-barres).
 - Réseau : environnement cloud « skinscope » créé avec accès à world/fr/images/static.openbeautyfacts.org.
-- Prix = prix publics indicatifs (mention sur chaque fiche). Crédit « Photo et ingrédients : Open Beauty Facts, CC BY-SA » sur chaque fiche, en pied de page et en bas de l'accueil. Mention « Fiole n'est lié à aucune des marques citées ».
+- Prix = prix publics indicatifs (mention sur chaque fiche). Crédit « Photo et ingrédients : Open Beauty Facts, CC BY-SA » sur chaque fiche, en pied de page et en bas de l'accueil. Mention « Peausibilité n'est lié à aucune des marques citées ».
 - Produits écartés faute de photo ou de liste INCI lisible sur Open Beauty Facts : Klairs, SkinCeuticals C E Ferulic, Laneige, Kiehl's, Paula's Choice BHA, Avène Cleanance et SPF (liste illisible), etc. Garnier Super UV : liste nettoyée à la main (inciFix, texte parasite retiré, aucun ingrédient ajouté).
 - ProductVisual : vraie photo si `image`, sinon illustration SVG de repli. Accueil (Welcome.tsx) façon site vitrine : éventail de photos produits (parallaxe), bandeau d'ingrédients, « Comment ça marche » avec visuel collant, bande catalogue, chiffres réels animés, appel final. Carrousel 3D de /decouvrir = cartes photo. Utilitaires globals.css : .bleed, .reveal, .marquee, .no-scrollbar.
 
-## Nouveau nom : Fiole (5 déc. 2026, branche `vitrine`)
-- Nom choisi par la propriétaire : « Fiole ». Accroche : « La skincare expliquée simplement, du premier sérum à la routine experte. »
+## Nouveau nom : Peausibilité (5 déc. 2026, branche `vitrine`)
+- Nom final choisi par la propriétaire : « Peausibilité » (domaine visé : peausibilite.com). « Fiole » abandonné (fiole.com/.app pris). Logo : « Peau » en couleur blush + « sibilité », pastille avec la fiole (BottleMark). Accroche : « La skincare expliquée simplement, du premier sérum à la routine experte. »
 - Renommé partout dans l'interface (logo, icône d'onglet, image de partage, titres, pied de page, crédits).
 - Volontairement gardés : clés localStorage `skinscope-*` (sinon les données des utilisatrices seraient perdues), adresse skinscope.vercel.app (robots, sitemap, metadataBase) tant qu'aucun nom de domaine n'est acheté, nom du dépôt GitHub et du projet Vercel.
 

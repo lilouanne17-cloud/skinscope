@@ -1,9 +1,9 @@
 import { Quiz } from "@/components/Quiz";
 
 export const metadata = {
-  title: { absolute: "Fiole : votre diagnostic de peau en 7 questions" },
+  title: { absolute: "Peausibilité : votre diagnostic de peau en 7 questions" },
   description:
-    "Répondez à 7 questions sur votre peau : Fiole vous indique les ingrédients à rechercher, ceux à éviter, et une routine qui tient dans votre budget.",
+    "Répondez à 7 questions sur votre peau : Peausibilité vous indique les ingrédients à rechercher, ceux à éviter, et une routine qui tient dans votre budget.",
 };
 
 export default function Home() {
