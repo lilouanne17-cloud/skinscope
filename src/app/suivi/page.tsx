@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarCheck, Camera, Info, SlidersHorizontal, Trash2, TrendingUp, TriangleAlert, X } from "lucide-react";
 import { EvolutionChart } from "@/components/EvolutionChart";
+import { PhotoCapture } from "@/components/PhotoCapture";
+import { PhotoCompare } from "@/components/PhotoCompare";
 import { useProfile } from "@/components/ProfileProvider";
 import { ProductThumb, scoreColor } from "@/components/ui";
 import { PRODUCT_BY_SLUG } from "@/data/products";
@@ -40,26 +42,6 @@ const REACTIONS: { value: CheckIn["reaction"]; label: string }[] = [
   { value: "legere", label: "Légère (picotements, quelques rougeurs)" },
   { value: "forte", label: "Forte (brûlures, plaques, boutons inhabituels)" },
 ];
-
-async function compressPhoto(file: File): Promise<string> {
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((res, rej) => {
-      const i = new Image();
-      i.onload = () => res(i);
-      i.onerror = rej;
-      i.src = url;
-    });
-    const scale = Math.min(1, 480 / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(img.width * scale);
-    c.height = Math.round(img.height * scale);
-    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL("image/jpeg", 0.7);
-  } finally {
-    URL.revokeObjectURL(url);
-  }
-}
 
 export default function SuiviPage() {
   const { profile, isSet } = useProfile();
@@ -139,6 +121,7 @@ export default function SuiviPage() {
       {formOpen && (
         <CheckInForm
           metrics={metrics}
+          ghost={sorted.find((c) => c.photo)?.photo}
           onCancel={() => setFormOpen(false)}
           onSave={(c) => {
             if (update({ ...t, checkIns: [...t.checkIns.filter((x) => x.date !== c.date), c] })) setFormOpen(false);
@@ -171,7 +154,7 @@ export default function SuiviPage() {
         </section>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="card p-5">
           <h2 className="mb-3 font-serif text-2xl">Mon évolution</h2>
           {t.checkIns.length ? (
@@ -215,6 +198,13 @@ export default function SuiviPage() {
           )}
         </section>
       </div>
+
+      {sorted.length > 0 && (
+        <section className="card p-5">
+          <h2 className="mb-3 font-serif text-2xl">Avant / après</h2>
+          <PhotoCompare checkIns={t.checkIns} />
+        </section>
+      )}
 
       {sorted.length > 0 && (
         <section>
@@ -269,7 +259,8 @@ function confirmDelete(c: CheckIn) {
   }
 }
 
-function CheckInForm({ metrics, onSave, onCancel }: { metrics: Metric[]; onSave: (c: CheckIn) => void; onCancel: () => void }) {
+function CheckInForm({ metrics, ghost, onSave, onCancel }: { metrics: Metric[]; ghost?: string; onSave: (c: CheckIn) => void; onCancel: () => void }) {
+  const [camera, setCamera] = useState(false);
   const [ratings, setRatings] = useState<Partial<Record<Metric, number>>>({});
   const [reaction, setReaction] = useState<CheckIn["reaction"]>("aucune");
   const [context, setContext] = useState<Context[]>([]);
@@ -342,21 +333,16 @@ function CheckInForm({ metrics, onSave, onCancel }: { metrics: Metric[]; onSave:
           <textarea className="input min-h-20" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. : bouton sur le menton, peau plus douce depuis le nouveau sérum…" />
         </div>
         <div>
-          <label className="label">Photo (facultatif)</label>
-          <label className="flex h-20 w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-dashed border-stone-300 px-4 text-sm text-stone-600 hover:border-blush-500 sm:w-40">
-            {photo ? <img src={photo} alt="Aperçu" className="h-full w-full object-cover" /> : <><Camera className="h-4 w-4" /> Ajouter</>}
-            <input
-              type="file"
-              accept="image/*"
-              capture="user"
-              className="hidden"
-              onChange={async (e) => {
-                const f = e.target.files?.[0];
-                if (f) setPhoto(await compressPhoto(f));
-              }}
-            />
-          </label>
-          <p className="mt-1 text-xs text-stone-500">Même lumière à chaque fois.</p>
+          <div className="label">Photo (facultatif)</div>
+          <button
+            type="button"
+            onClick={() => setCamera(true)}
+            className="flex aspect-[3/4] w-28 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-stone-300 text-sm text-stone-600 hover:border-blush-500"
+          >
+            {photo ? <img src={photo} alt="Ma photo du jour" className="h-full w-full object-cover" /> : <span className="flex flex-col items-center gap-1"><Camera className="h-5 w-5" /> Prendre</span>}
+          </button>
+          {camera && <PhotoCapture ghost={ghost} onClose={() => setCamera(false)} onPhoto={(p) => { setPhoto(p); setCamera(false); }} />}
+          <p className="mt-1 text-xs text-stone-500">{ghost ? "Votre photo précédente s'affiche en transparence pour vous replacer pareil." : "Elle servira de point de départ pour votre avant/après."}</p>
         </div>
       </div>
 
