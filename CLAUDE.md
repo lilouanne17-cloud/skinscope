@@ -12,7 +12,7 @@ routine optimisée sous budget.
 - Un doublon de projet Vercel « skinscop » est à supprimer côté Vercel.
 
 ## Parcours
-- `/` = questionnaire (7 questions, + test de peau si « je ne sais pas ») → écran d'analyse → diagnostic
+- `/` = page d'accueil (components/Welcome.tsx : accroche, bouton « Commencer mon diagnostic », exemple de diagnostic réel tiré du catalogue, 3 étapes) puis questionnaire (Quiz.tsx, phase "intro" → "quiz" ; 7 questions, + test de peau si « je ne sais pas ») → écran d'analyse → diagnostic
   (ingrédients à rechercher/éviter, routine floutée sauf 1er produit) → choix de formule (mensuel/annuel),
   formule recommandée selon les réponses. Inspiré du parcours d'entrée de Beauty Decoded, sans copier textes ni design.
 - `/decouvrir` = ancienne page d'accueil. `/abonnement` = récap de formule ; paiement NON branché (Stripe à faire).
@@ -28,6 +28,11 @@ routine optimisée sous budget.
 - Fait : titre + description uniques par page (template « %s | SkinScope » dans layout.tsx, layout.tsx par route pour les pages client), favicon app/icon.svg, image de partage app/opengraph-image.tsx, page /confidentialite (vraie : tout reste dans le navigateur, aucun pisteur), zones tactiles ≥ 44 px sur mobile (chips max-sm:min-h-11), filtres repliés sur mobile dans /produits, catégories en défilement horizontal, champs avec aria-label, gris trop clairs (stone-400) remplacés, « Le plus populaire » → « Recommandé » (pas d'utilisatrices réelles : ne pas afficher de fausse preuve sociale).
 - Analyse IA des photos de peau : prévue avec Premium (comptes + Stripe), nécessite consentement + mise à jour de /confidentialite (envoi à un serveur), affichage « ce que l'on observe », jamais un diagnostic.
 - Reste (nécessite la propriétaire) : mentions légales (identité de l'éditrice, obligatoire en France), CGV avant Stripe, vrai catalogue + vraies photos (Open Beauty Facts) et prix sourcés.
+
+## Design (5 déc. 2026)
+- Polices auto-hébergées (@fontsource-variable) : Fraunces (titres, font-serif) et Inter (texte). Importées dans app/layout.tsx.
+- Logo = pastille « S » + nom (components/Logo.tsx). Menu avec icônes lucide (Header.tsx). Pied de page avec plan du site (components/Footer.tsx, masqué sur « / »).
+- globals.css : cartes cliquables (a.card, button.card) qui se soulèvent au survol, apparition douce des pages (fade-up), contour clavier visible, animations coupées si « réduire les animations ».
 
 ## Conventions
 - Interface et textes en français. Explications à l'utilisatrice simples, non techniques, étape par étape.

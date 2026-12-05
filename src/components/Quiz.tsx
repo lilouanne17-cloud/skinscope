@@ -15,6 +15,7 @@ import type { Concern, Profile, SkinType } from "@/lib/types";
 import { useProfile } from "./ProfileProvider";
 import { ProductThumb } from "./ui";
 import { PlanPicker } from "./PlanPicker";
+import { Welcome } from "./Welcome";
 
 type Goal = "routine" | "probleme" | "economiser" | "comprendre" | "pro";
 
@@ -142,7 +143,7 @@ export function Quiz() {
   const { setProfile, isSet } = useProfile();
   const [answers, setAnswers] = useState<Answers>({ concerns: [], special: [] });
   const [idx, setIdx] = useState(0);
-  const [phase, setPhase] = useState<"quiz" | "loading" | "result">("quiz");
+  const [phase, setPhase] = useState<"intro" | "quiz" | "loading" | "result">("intro");
   const [loadStep, setLoadStep] = useState(0);
 
   const steps = STEPS.filter((s) => !s.show || s.show(answers));
@@ -185,6 +186,17 @@ export function Quiz() {
       clearTimeout(done);
     };
   }, [phase]);
+
+  if (phase === "intro") {
+    return (
+      <Welcome
+        onStart={() => {
+          setPhase("quiz");
+          window.scrollTo({ top: 0 });
+        }}
+      />
+    );
+  }
 
   if (phase === "loading") {
     return (

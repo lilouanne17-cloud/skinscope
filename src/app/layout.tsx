@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/fraunces/full-italic.css";
+import "@fontsource-variable/inter";
 import "./globals.css";
 import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
 import { ProfileProvider } from "@/components/ProfileProvider";
 
 export const metadata: Metadata = {
@@ -18,16 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ProfileProvider>
           <Header />
           <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-          <footer className="mx-auto max-w-6xl px-4 pb-10 pt-6 text-xs text-stone-500">
-            <p>
-              SkinScope · Données de démonstration (marques fictives). Les analyses sont informatives et ne remplacent pas l&apos;avis d&apos;un
-              dermatologue.
-            </p>
-            <nav className="mt-2 flex gap-4">
-              <Link href="/confidentialite" className="py-2 underline-offset-2 hover:underline">Confidentialité</Link>
-              <Link href="/tarifs" className="py-2 underline-offset-2 hover:underline">Abonnements</Link>
-            </nav>
-          </footer>
+          <Footer />
         </ProfileProvider>
       </body>
     </html>
