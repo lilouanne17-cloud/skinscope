@@ -50,8 +50,8 @@ export function FlagPill({ flag }: { flag: Flag }) {
   return <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800 ring-1 ring-amber-200">{FLAGS[flag]}</span>;
 }
 
-export function ProductThumb({ category, brand, image, className = "" }: { category: Category; brand?: string; image?: string; className?: string }) {
-  return <ProductVisual category={category} brand={brand} image={image} className={className} />;
+export function ProductThumb({ category, brand, image, className = "", sizes }: { category: Category; brand?: string; image?: string; className?: string; sizes?: string }) {
+  return <ProductVisual category={category} brand={brand} image={image} className={className} sizes={sizes} />;
 }
 
 export function Meter({ value, label }: { value: number; label: string }) {

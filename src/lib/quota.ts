@@ -44,3 +44,19 @@ export function recordScan(): void {
     localStorage.setItem(SCANS_KEY, String(scansUsed() + 1));
   } catch {}
 }
+
+export function isPremium(): boolean {
+  return activePlan() !== "gratuit";
+}
+
+/**
+ * Aperçu pour la propriétaire, en attendant Stripe : ?apercu=premium débloque la version abonnée
+ * dans ce navigateur, ?apercu=gratuit revient à la version gratuite.
+ */
+export function applyPreviewFromUrl(): void {
+  try {
+    const v = new URLSearchParams(window.location.search).get("apercu");
+    if (v === "premium") localStorage.setItem(PLAN_KEY, "premium");
+    if (v === "gratuit") localStorage.removeItem(PLAN_KEY);
+  } catch {}
+}

@@ -90,7 +90,7 @@ export default function Home() {
           <h2 className="font-serif text-3xl">Les compositions les mieux notées</h2>
           <Link href="/produits?sort=score" className="text-sm text-blush-700 hover:underline">Tout voir</Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {top.map((p) => (
             <ProductCard key={p.slug} product={p} />
           ))}

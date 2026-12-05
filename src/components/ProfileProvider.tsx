@@ -10,18 +10,22 @@ interface Ctx {
   profile: Profile;
   setProfile: (p: Profile) => void;
   isSet: boolean;
+  /** Profil lu depuis le navigateur (faux pendant le tout premier affichage). */
+  ready: boolean;
 }
 
-const ProfileContext = createContext<Ctx>({ profile: EMPTY_PROFILE, setProfile: () => {}, isSet: false });
+const ProfileContext = createContext<Ctx>({ profile: EMPTY_PROFILE, setProfile: () => {}, isSet: false, ready: false });
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const [profile, setState] = useState<Profile>(EMPTY_PROFILE);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) setState({ ...EMPTY_PROFILE, ...JSON.parse(raw) });
     } catch {}
+    setReady(true);
   }, []);
 
   const setProfile = (p: Profile) => {
@@ -30,7 +34,7 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ProfileContext.Provider value={{ profile, setProfile, isSet: profile.skinType !== null }}>
+    <ProfileContext.Provider value={{ profile, setProfile, isSet: profile.skinType !== null, ready }}>
       {children}
     </ProfileContext.Provider>
   );

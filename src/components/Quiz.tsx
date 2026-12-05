@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, BriefcaseBusiness, Check, Lock, LockOpen, Microscope, PiggyBank, Sparkles, Target, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, Check, LockOpen, Microscope, PiggyBank, Sparkles, Target, X, type LucideIcon } from "lucide-react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -13,6 +13,7 @@ import { eur, monthlyCost } from "@/lib/pricing";
 import { buildRoutine, ESSENTIAL_STEPS } from "@/lib/routine";
 import type { Concern, Profile, SkinType } from "@/lib/types";
 import { useProfile } from "./ProfileProvider";
+import { LockedPick } from "./Locked";
 import { ProductThumb } from "./ui";
 import { PlanPicker } from "./PlanPicker";
 import { Welcome } from "./Welcome";
@@ -388,17 +389,20 @@ function Result({
             </div>
           </div>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
-            {routine.picks.map((p, i) => (
-              <div key={p.step.id} className="relative flex items-center gap-3 rounded-xl bg-stone-50 p-3">
-                <ProductThumb category={p.product.category} brand={p.product.brand} image={p.product.image} className="h-12 w-12 shrink-0 text-xl" />
-                <div className={i > 0 ? "select-none blur-[5px]" : ""}>
-                  <div className="text-xs text-stone-500">{p.step.label}</div>
-                  <div className="text-sm font-medium">{p.product.name}</div>
-                  <div className="text-xs text-stone-500">{eur(monthlyCost(p.product))}/mois</div>
+            {routine.picks.map((p, i) =>
+              i === 0 ? (
+                <div key={p.step.id} className="flex items-center gap-3 rounded-2xl bg-stone-50 p-3">
+                  <ProductThumb category={p.product.category} brand={p.product.brand} image={p.product.image} className="h-12 w-12 shrink-0 text-xl" />
+                  <div>
+                    <div className="text-xs text-stone-500">{p.step.label}</div>
+                    <div className="text-sm font-medium">{p.product.name}</div>
+                    <div className="text-xs text-stone-500">{eur(monthlyCost(p.product))}/mois</div>
+                  </div>
                 </div>
-                {i > 0 && <Lock className="absolute right-3 top-3 h-4 w-4 text-stone-500" />}
-              </div>
-            ))}
+              ) : (
+                <LockedPick key={p.step.id} step={p.step.label} compact />
+              ),
+            )}
           </div>
           <p className="mt-3 text-sm text-stone-600">
             <LockOpen className="mr-1 inline h-4 w-4 align-[-2px] text-blush-600" />Débloquez votre routine complète, ses alternatives et les alertes d&apos;ingrédients avec Premium.

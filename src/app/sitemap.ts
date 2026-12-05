@@ -5,7 +5,7 @@ import { PRODUCTS } from "@/data/products";
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.peaussibility.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", "/decouvrir", "/produits", "/ingredients", "/analyser", "/associer", "/routine", "/tarifs", "/confidentialite"];
+  const pages = ["", "/decouvrir", "/produits", "/ingredients", "/analyser", "/routine", "/tarifs", "/confidentialite"];
   return [
     ...pages.map((p) => ({ url: `${SITE}${p}`, priority: p === "" ? 1 : 0.8 })),
     ...PRODUCTS.map((p) => ({ url: `${SITE}/produits/${p.slug}`, priority: 0.6 })),

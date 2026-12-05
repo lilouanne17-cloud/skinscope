@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown, FlaskConical, Layers, LineChart, ScanLine, Search, Sparkles, type LucideIcon } from "lucide-react";
+import { Crown, FlaskConical, LineChart, ScanLine, Search, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { usePathname } from "next/navigation";
@@ -12,7 +12,6 @@ const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/routine", label: "Créer ma routine", icon: Sparkles },
   { href: "/ingredients", label: "Les ingrédients", icon: FlaskConical },
   { href: "/analyser", label: "Scanner & analyser", icon: ScanLine },
-  { href: "/associer", label: "Associer mes produits", icon: Layers },
   { href: "/suivi", label: "Mon suivi", icon: LineChart },
   { href: "/tarifs", label: "Abonnements", icon: Crown },
 ];

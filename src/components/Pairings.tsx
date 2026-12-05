@@ -1,4 +1,3 @@
-import { Layers } from "lucide-react";
 import Link from "next/link";
 import { LEVELS, pairings, type Side } from "@/lib/compat";
 import { CATEGORIES } from "@/lib/labels";
@@ -7,7 +6,6 @@ import { eur } from "@/lib/pricing";
 /** « Avec quoi l'associer ? » : duos gagnants et produits à ne pas mélanger. */
 export function Pairings({ side, slug }: { side: Side; slug?: string }) {
   const { ideal, avoid } = pairings(side, slug);
-  const testHref = slug ? `/associer?a=${slug}` : "/associer";
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
@@ -15,7 +13,6 @@ export function Pairings({ side, slug }: { side: Side; slug?: string }) {
           <h2 className="font-serif text-2xl">Avec quoi l&apos;associer ?</h2>
           <p className="text-sm text-stone-600">Selon les actifs de la composition.</p>
         </div>
-        <Link href={testHref} className="btn-ghost py-1.5!"><Layers className="h-4 w-4" /> Tester avec un autre produit</Link>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {[

@@ -1,15 +1,19 @@
 "use client";
 
-import { SlidersHorizontal } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Baby, Check, ChevronDown, Euro, LayoutGrid, Search, ShieldCheck, UserRound, X, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { PRODUCTS } from "@/data/products";
 import { analyzeProduct, hasFlag, norm } from "@/lib/analyze";
 import { CATEGORIES, CONCERNS, SKIN_TYPES } from "@/lib/labels";
 import { matchScore } from "@/lib/match";
 import { eur, monthlyCost, pricePer100ml } from "@/lib/pricing";
 import type { Category, Concern, Flag, SkinType } from "@/lib/types";
+import { ChoiceCard, ConcernPicker, SkinPicker } from "./choices";
 import { ProductCard } from "./ProductCard";
 import { useProfile } from "./ProfileProvider";
+import { ProductThumb } from "./ui";
 
 type Basis = "prix" | "100ml" | "mois";
 type Sort = "pertinence" | "score" | "prix-asc" | "prix-desc" | "prix100" | "mois";
@@ -101,6 +105,57 @@ function costFor(basis: Basis, p: (typeof PRODUCTS)[number]) {
   return basis === "prix" ? p.price : basis === "100ml" ? pricePer100ml(p) : monthlyCost(p);
 }
 
+const CAT_TIPS: Record<Category, string[]> = {
+  demaquillant: [
+    "Une eau micellaire suffit pour un maquillage léger ; une huile ou un baume retire mieux le maquillage waterproof et la crème solaire.",
+    "Si vous utilisez une huile, faites suivre d'un nettoyant doux : c'est le double nettoyage.",
+    "Peau sensible : préférez une formule sans parfum et rincez si votre peau picote.",
+  ],
+  nettoyant: [
+    "Un bon nettoyant laisse la peau confortable : si elle tiraille après le rinçage, il est trop décapant.",
+    "Peau grasse ou à imperfections : un gel doux, éventuellement avec un peu d'acide salicylique.",
+    "Peau sèche ou sensible : une crème ou un lait lavant, sans sulfates agressifs.",
+  ],
+  tonique: [
+    "Une lotion n'est pas indispensable : elle sert surtout à apporter un actif (exfoliant doux, hydratant).",
+    "Évitez les lotions très alcoolisées, qui assèchent la peau.",
+    "Appliquez-la après le nettoyant, avant le sérum.",
+  ],
+  exfoliant: [
+    "AHA (acide glycolique, lactique) pour l'éclat et le grain de peau ; BHA (acide salicylique) pour les pores et les imperfections.",
+    "Commencez 2 fois par semaine, le soir, puis augmentez si votre peau le tolère.",
+    "Les acides rendent la peau plus sensible au soleil : protection solaire obligatoire le lendemain.",
+  ],
+  serum: [
+    "Le sérum est l'étape qui traite : choisissez-le selon votre préoccupation principale.",
+    "Niacinamide pour les pores et les rougeurs, vitamine C le matin pour l'éclat, rétinoïdes le soir pour les rides.",
+    "Introduisez un seul nouvel actif à la fois, pour savoir lequel convient à votre peau.",
+  ],
+  "contour-yeux": [
+    "La peau du contour des yeux est fine : on applique une petite quantité en tapotant.",
+    "Caféine pour les poches, actifs hydratants pour les ridules.",
+    "Une bonne crème hydratante sans parfum peut aussi faire l'affaire.",
+  ],
+  hydratant: [
+    "Toutes les peaux ont besoin d'hydratation, même les peaux grasses : choisissez alors une texture gel légère.",
+    "Céramides et glycérine renforcent la barrière de la peau.",
+    "Le matin, l'hydratant passe avant la protection solaire.",
+  ],
+  spf: [
+    "SPF 30 minimum tous les jours, SPF 50 en été ou si vous utilisez des acides ou du rétinol.",
+    "Il en faut une bonne quantité : environ deux longueurs de doigt pour le visage et le cou.",
+    "Renouvelez l'application toutes les deux heures en extérieur.",
+  ],
+  masque: [
+    "Un masque est un plus, pas une étape quotidienne : 1 à 2 fois par semaine.",
+    "Argile pour les peaux grasses, masque hydratant pour les peaux sèches ou déshydratées.",
+    "Ne laissez pas sécher complètement un masque à l'argile, il pourrait irriter.",
+  ],
+};
+
+type Panel = "peau" | "besoin" | "budget" | "compo";
+const SCORE_STEPS = [0, 50, 65, 80];
+
 export function ProductExplorer({ initial }: { initial: Record<string, string | undefined> }) {
   const { profile, isSet } = useProfile();
   const [q, setQ] = useState(initial.q ?? "");
@@ -108,14 +163,29 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
   const [skin, setSkin] = useState<SkinType | "">((initial.peau as SkinType) ?? "");
   const [concern, setConcern] = useState<Concern | "">((initial.concern as Concern) ?? "");
   const [basis, setBasis] = useState<Basis>((initial.basis as Basis) ?? "prix");
-  const [min, setMin] = useState(initial.min ?? "");
   const [max, setMax] = useState(initial.max ?? "");
   const [excl, setExcl] = useState<Exclusion[]>(initial.sans ? (initial.sans.split(",") as Exclusion[]) : []);
   const [pregnant, setPregnant] = useState(initial.grossesse === "1");
   const [minScore, setMinScore] = useState(Number(initial.score ?? 0));
   const [sort, setSort] = useState<Sort>((initial.sort as Sort) ?? "pertinence");
+  const [open, setOpen] = useState<Panel | null>(null);
+  // Sur téléphone, le panneau s'ouvre en bas de l'écran (rendu à la racine de la page)
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const on = () => setMobile(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  useEffect(() => {
+    if (!open || !mobile) return;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, [open, mobile]);
+  const resultsRef = useRef<HTMLDivElement>(null);
 
-  // Synchronise les filtres dans l'URL (partageable)
+  // Filtres dans l'adresse de la page (lien partageable)
   useEffect(() => {
     const params = new URLSearchParams();
     if (q) params.set("q", q);
@@ -123,7 +193,6 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
     if (skin) params.set("peau", skin);
     if (concern) params.set("concern", concern);
     if (basis !== "prix") params.set("basis", basis);
-    if (min) params.set("min", min);
     if (max) params.set("max", max);
     if (excl.length) params.set("sans", excl.join(","));
     if (pregnant) params.set("grossesse", "1");
@@ -131,7 +200,14 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
     if (sort !== "pertinence") params.set("sort", sort);
     const qs = params.toString();
     window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
-  }, [q, cat, skin, concern, basis, min, max, excl, pregnant, minScore, sort]);
+  }, [q, cat, skin, concern, basis, max, excl, pregnant, minScore, sort]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   const applyProfile = () => {
     setSkin(profile.skinType ?? "");
@@ -155,29 +231,32 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
   );
   const personalized = isSet || !!skin || !!concern;
 
-  const results = useMemo(() => {
+  // Tous les filtres sauf la catégorie (pour compter les produits de chaque tuile)
+  const filtered = useMemo(() => {
     const nq = norm(q);
-    const lo = min === "" ? -Infinity : Number(min);
     const hi = max === "" ? Infinity : Number(max);
-    const list = PRODUCTS.filter((p) => {
+    return PRODUCTS.filter((p) => {
       const a = analyzeProduct(p);
       if (nq) {
         const hay = norm(`${p.name} ${p.brand} ${CATEGORIES[p.category]} ${p.inci} ${a.items.map((i) => i.ingredient?.name ?? "").join(" ")}`);
         if (!nq.split(" ").every((w) => hay.includes(w))) return false;
       }
-      if (cat && p.category !== cat) return false;
       if (skin && a.compat[skin] < 60) return false;
       if (concern && !a.concerns.includes(concern)) return false;
-      const c = costFor(basis, p);
-      if (c < lo || c > hi) return false;
+      if (costFor(basis, p) > hi) return false;
       for (const e of excl) {
         if (e === "comedogene" ? a.comedogenic.length > 0 : hasFlag(a, e)) return false;
       }
       if (pregnant && a.pregnancy === "eviter") return false;
       if (a.score < minScore) return false;
       return true;
-    }).map((p) => ({ p, a: analyzeProduct(p), m: personalized ? matchScore(p, effectiveProfile) : null }));
+    });
+  }, [q, skin, concern, basis, max, excl, pregnant, minScore]);
 
+  const results = useMemo(() => {
+    const list = filtered
+      .filter((p) => !cat || p.category === cat)
+      .map((p) => ({ p, a: analyzeProduct(p), m: personalized ? matchScore(p, effectiveProfile) : null }));
     const cmp: Record<Sort, (x: (typeof list)[number], y: (typeof list)[number]) => number> = {
       pertinence: (x, y) => (y.m ?? y.a.score) - (x.m ?? x.a.score),
       score: (x, y) => y.a.score - x.a.score,
@@ -187,128 +266,327 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
       mois: (x, y) => monthlyCost(x.p) - monthlyCost(y.p),
     };
     return list.sort(cmp[sort]);
-  }, [q, cat, skin, concern, basis, min, max, excl, pregnant, minScore, sort, personalized, effectiveProfile]);
+  }, [filtered, cat, sort, personalized, effectiveProfile]);
+
+  // Une photo par catégorie : le produit le mieux noté
+  const tiles = useMemo(
+    () =>
+      (Object.keys(CATEGORIES) as Category[]).map((c) => {
+        const inCat = PRODUCTS.filter((p) => p.category === c);
+        const cover = [...inCat].sort((x, y) => analyzeProduct(y).score - analyzeProduct(x).score)[0];
+        return { c, cover, count: filtered.filter((p) => p.category === c).length };
+      }),
+    [filtered],
+  );
 
   const reset = () => {
-    setQ(""); setCat(""); setSkin(""); setConcern(""); setBasis("prix"); setMin(""); setMax("");
+    setQ(""); setSkin(""); setConcern(""); setBasis("prix"); setMax("");
     setExcl([]); setPregnant(false); setMinScore(0); setSort("pertinence");
   };
 
-  const [showFilters, setShowFilters] = useState(false);
-  const activeFilters = [q, skin, concern, min, max, pregnant, minScore > 0, basis !== "prix"].filter(Boolean).length + excl.length;
-
   const toggle = (e: Exclusion) => setExcl((xs) => (xs.includes(e) ? xs.filter((x) => x !== e) : [...xs, e]));
+  const pickCat = (c: Category | "") => {
+    setCat(c);
+    if (window.innerWidth < 640) requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+
+  const active: { key: string; label: string; clear: () => void }[] = [
+    ...(q ? [{ key: "q", label: `« ${q} »`, clear: () => setQ("") }] : []),
+    ...(skin ? [{ key: "peau", label: `Peau ${SKIN_TYPES[skin].toLowerCase()}`, clear: () => setSkin("") }] : []),
+    ...(concern ? [{ key: "besoin", label: CONCERNS[concern], clear: () => setConcern("") }] : []),
+    ...(max ? [{ key: "budget", label: `Max ${eur(Number(max))} ${UNIT[basis]}`, clear: () => setMax("") }] : []),
+    ...excl.map((e) => ({ key: e, label: EXCLUSIONS.find((x) => x.id === e)!.label, clear: () => toggle(e) })),
+    ...(pregnant ? [{ key: "grossesse", label: "Compatible grossesse", clear: () => setPregnant(false) }] : []),
+    ...(minScore ? [{ key: "score", label: `Note ${minScore}+`, clear: () => setMinScore(0) }] : []),
+  ];
+  const compoCount = excl.length + (pregnant ? 1 : 0) + (minScore ? 1 : 0);
+
+  const pills: { id: Panel; label: string; value: string | null }[] = [
+    { id: "peau", label: "Type de peau", value: skin ? SKIN_TYPES[skin] : null },
+    { id: "besoin", label: "Besoin", value: concern ? CONCERNS[concern] : null },
+    { id: "budget", label: "Budget", value: max ? `max ${eur(Number(max))}` : null },
+    { id: "compo", label: "Composition", value: compoCount ? `${compoCount} critère${compoCount > 1 ? "s" : ""}` : null },
+  ];
+
+  const panelTitle: Record<Panel, string> = {
+    peau: "Votre type de peau",
+    besoin: "Votre besoin principal",
+    budget: "Votre budget",
+    compo: "Composition",
+  };
+
+  const panel = open && (
+<>
+                <div className="fixed inset-0 z-40 bg-ink/40 sm:bg-transparent" onClick={() => setOpen(null)} aria-hidden />
+                <div
+                  role="dialog"
+                  aria-label={panelTitle[open]}
+                  className="fade-up fixed inset-x-0 bottom-0 z-50 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-2 sm:w-[620px] sm:max-w-[calc(100vw-2rem)] sm:rounded-3xl sm:border sm:border-stone-200"
+                >
+                  <div className="mb-4 flex items-center justify-between">
+                    <h3 className="font-serif text-xl">{panelTitle[open]}</h3>
+                    <button onClick={() => setOpen(null)} aria-label="Fermer" className="rounded-full p-1.5 text-stone-500 hover:bg-stone-100">
+                      <X className="h-5 w-5" />
+                    </button>
+                  </div>
+  
+                  {open === "peau" && <SkinPicker allowAll value={skin} onChange={setSkin} cols="sm:grid-cols-2" />}
+                  {open === "besoin" && (
+                    <div className="space-y-2">
+                      <ChoiceCard compact selected={!concern} onClick={() => setConcern("")} title="Pas de besoin particulier" hint="Tous les produits" />
+                      <ConcernPicker value={concern ? [concern] : []} onToggle={(c) => setConcern(concern === c ? "" : c)} cols="sm:grid-cols-2" />
+                    </div>
+                  )}
+                  {open === "budget" && (
+                    <div className="space-y-4">
+                      <div className="flex rounded-full bg-stone-100 p-1 text-sm">
+                        {(Object.keys(BASIS_LABEL) as Basis[]).map((b) => (
+                          <button
+                            key={b}
+                            onClick={() => { setBasis(b); setMax(""); }}
+                            className={`flex-1 rounded-full px-2 py-2 ${basis === b ? "bg-white font-medium shadow-sm" : "text-stone-600"}`}
+                          >
+                            {BASIS_LABEL[b]}
+                          </button>
+                        ))}
+                      </div>
+                      <BudgetSlider basis={basis} max={max} onChange={setMax} />
+                      <p className="text-xs text-stone-500">
+                        {basis === "prix"
+                          ? "Le prix affiché en magasin."
+                          : basis === "100ml"
+                            ? "Pour comparer des flacons de tailles différentes."
+                            : "Ce que le produit vous coûte vraiment chaque mois, selon sa durée d'utilisation."}
+                      </p>
+                    </div>
+                  )}
+                  {open === "compo" && (
+                    <div className="space-y-5">
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {EXCLUSIONS.map((e) => (
+                          <ChoiceCard key={e.id} compact selected={excl.includes(e.id)} onClick={() => toggle(e.id)} title={e.label} />
+                        ))}
+                        <ChoiceCard compact selected={pregnant} onClick={() => setPregnant(!pregnant)} icon={Baby} title="Compatible grossesse" hint="Exclut les actifs déconseillés" />
+                      </div>
+                      <div>
+                        <div className="label">Note de composition minimale</div>
+                        <div className="flex rounded-full bg-stone-100 p-1 text-sm">
+                          {SCORE_STEPS.map((s) => (
+                            <button key={s} onClick={() => setMinScore(s)} className={`flex-1 rounded-full px-2 py-2 ${minScore === s ? "bg-white font-medium shadow-sm" : "text-stone-600"}`}>
+                              {s ? `${s}+` : "Toutes"}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+  
+                  <div className="sticky -bottom-5 -mx-5 -mb-5 mt-5 flex items-center justify-between gap-3 border-t border-stone-100 bg-white px-5 py-4">
+                    <button
+                      onClick={() => {
+                        if (open === "peau") setSkin("");
+                        if (open === "besoin") setConcern("");
+                        if (open === "budget") setMax("");
+                        if (open === "compo") { setExcl([]); setPregnant(false); setMinScore(0); }
+                      }}
+                      className="text-sm text-stone-600 underline-offset-2 hover:underline"
+                    >
+                      Effacer
+                    </button>
+                    <button onClick={() => setOpen(null)} className="btn-primary">
+                      Voir {results.length} produit{results.length > 1 ? "s" : ""}
+                    </button>
+                  </div>
+                </div>
+              </>
+  );
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[280px_1fr]">
-      <button onClick={() => setShowFilters((v) => !v)} className="btn-ghost lg:hidden" aria-expanded={showFilters}>
-        <SlidersHorizontal className="h-4 w-4" />
-        {showFilters ? "Masquer les filtres" : `Filtres${activeFilters ? ` (${activeFilters})` : ""}`}
-      </button>
-      <aside className={`space-y-5 lg:sticky lg:top-20 lg:self-start ${showFilters ? "" : "max-lg:hidden"}`}>
-        <div className="card space-y-4 p-4">
-          <div>
-            <label className="label">Recherche</label>
-            <input className="input" aria-label="Rechercher un produit" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ex. niacinamide, CeraVe…" />
-          </div>
-          <div>
-            <label className="label">Type de peau</label>
-            <select className="input" aria-label="Type de peau" value={skin} onChange={(e) => setSkin(e.target.value as SkinType)}>
-              <option value="">Tous</option>
-              {Object.entries(SKIN_TYPES).map(([k, v]) => (
-                <option key={k} value={k}>{v}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className="label">Préoccupation</label>
-            <select className="input" aria-label="Préoccupation" value={concern} onChange={(e) => setConcern(e.target.value as Concern)}>
-              <option value="">Toutes</option>
-              {Object.entries(CONCERNS).map(([k, v]) => (
-                <option key={k} value={k}>{v}</option>
-              ))}
-            </select>
-          </div>
-          {isSet && (
-            <button onClick={applyProfile} className="btn-ghost w-full py-1.5!">Appliquer mon profil</button>
-          )}
-        </div>
+    <div className="mt-8 space-y-10">
+      {/* Recherche */}
+      <div className="relative max-w-2xl">
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
+        <input
+          className="w-full rounded-full border border-stone-200 bg-white py-3.5 pl-12 pr-11 text-base shadow-sm outline-none transition focus:border-blush-500 focus:ring-4 focus:ring-blush-100"
+          aria-label="Rechercher un produit, une marque ou un ingrédient"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Un produit, une marque, un ingrédient…"
+        />
+        {q && (
+          <button onClick={() => setQ("")} aria-label="Effacer la recherche" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-stone-500 hover:bg-stone-100">
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
 
-        <div className="card space-y-3 p-4">
-          <div className="label">Budget</div>
-          <div className="flex rounded-full bg-stone-100 p-1 text-xs">
-            {(Object.keys(BASIS_LABEL) as Basis[]).map((b) => (
-              <button
-                key={b}
-                onClick={() => { setBasis(b); setMin(""); setMax(""); }}
-                className={`flex-1 rounded-full px-2 py-1 max-sm:py-2.5 ${basis === b ? "bg-white font-medium shadow-sm" : "text-stone-600"}`}
-              >
-                {b === "prix" ? "Produit" : b === "100ml" ? "/100 ml" : "/mois"}
-              </button>
-            ))}
-          </div>
-          <BudgetSlider basis={basis} max={max} onChange={(v) => { setMin(""); setMax(v); }} />
-        </div>
-
-        <div className="card space-y-3 p-4">
-          <div className="label">Composition</div>
-          <div className="flex flex-wrap gap-1.5">
-            {EXCLUSIONS.map((e) => (
-              <button key={e.id} onClick={() => toggle(e.id)} className={excl.includes(e.id) ? "chip-on text-xs!" : "chip-off text-xs!"}>
-                {e.label}
-              </button>
-            ))}
-          </div>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={pregnant} onChange={(e) => setPregnant(e.target.checked)} className="accent-blush-600" />
-            Compatible grossesse
-          </label>
-          <div>
-            <div className="flex justify-between text-xs text-stone-600">
-              <span>Score minimum</span>
-              <span className="font-semibold">{minScore}</span>
-            </div>
-            <input type="range" min={0} max={90} step={5} value={minScore} onChange={(e) => setMinScore(Number(e.target.value))} aria-label="Note minimale" className="w-full accent-blush-600" />
-          </div>
-        </div>
-        <button onClick={reset} className="text-sm text-stone-500 hover:underline">Réinitialiser les filtres</button>
-      </aside>
-
-      <section className="min-w-0">
-        <div className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&>*]:shrink-0">
-          <button onClick={() => setCat("")} className={cat === "" ? "chip-on" : "chip-off"}>Tout</button>
-          {(Object.keys(CATEGORIES) as Category[]).map((c) => (
-            <button key={c} onClick={() => setCat(c)} className={cat === c ? "chip-on" : "chip-off"}>{CATEGORIES[c]}</button>
+      {/* 1. Type de soin */}
+      <section>
+        <h2 className="mb-4 font-serif text-2xl">Quel soin cherchez-vous ?</h2>
+        <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
+          <CategoryTile selected={cat === ""} onClick={() => pickCat("")} label="Tous les soins" count={filtered.length}>
+            <span className="flex h-full w-full items-center justify-center bg-blush-100/70 text-blush-700">
+              <LayoutGrid className="h-8 w-8" strokeWidth={1.4} />
+            </span>
+          </CategoryTile>
+          {tiles.map(({ c, cover, count }) => (
+            <CategoryTile key={c} selected={cat === c} onClick={() => pickCat(c)} label={CATEGORIES[c]} count={count}>
+              {cover && <ProductThumb category={c} brand={cover.brand} image={cover.image} sizes="230px" className="h-full w-full rounded-none!" />}
+            </CategoryTile>
           ))}
         </div>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-stone-600">
-            <strong>{results.length}</strong> produit{results.length > 1 ? "s" : ""}
-            {results.length > 0 && (
-              <> · de {eur(Math.min(...results.map((r) => r.p.price)))} à {eur(Math.max(...results.map((r) => r.p.price)))}</>
-            )}
-          </p>
-          <select className="input w-auto!" aria-label="Trier par" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-            <option value="pertinence">{personalized ? "Pertinence pour ma peau" : "Pertinence"}</option>
-            <option value="score">Meilleur score composition</option>
-            <option value="prix-asc">Prix croissant</option>
-            <option value="prix-desc">Prix décroissant</option>
-            <option value="prix100">Prix au 100 ml</option>
-            <option value="mois">Coût mensuel</option>
-          </select>
+      </section>
+
+      {/* 2. Affiner */}
+      <section ref={resultsRef} className="scroll-mt-28">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-serif text-2xl">{cat ? CATEGORIES[cat] : "Tous les soins"}</h2>
+            <p className="mt-0.5 text-sm text-stone-600">
+              {results.length} produit{results.length > 1 ? "s" : ""}
+              {results.length > 0 && <> · de {eur(Math.min(...results.map((r) => r.p.price)))} à {eur(Math.max(...results.map((r) => r.p.price)))}</>}
+            </p>
+          </div>
+          <label className="relative inline-flex items-center gap-2 text-sm text-stone-600">
+            Trier par
+            <select
+              className="appearance-none rounded-full border border-stone-200 bg-white py-2 pl-3.5 pr-9 font-medium text-ink outline-none focus:border-blush-500"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as Sort)}
+            >
+              <option value="pertinence">{personalized ? "Le plus adapté à ma peau" : "Pertinence"}</option>
+              <option value="score">Meilleure composition</option>
+              <option value="prix-asc">Prix croissant</option>
+              <option value="prix-desc">Prix décroissant</option>
+              <option value="prix100">Prix au 100 ml</option>
+              <option value="mois">Coût par mois</option>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-stone-500" />
+          </label>
         </div>
-        {results.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {results.map(({ p, m }) => (
-              <ProductCard key={p.slug} product={p} match={m} />
+
+        <div className="relative mt-4">
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            {isSet && !skin && (
+              <button onClick={applyProfile} className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-sm font-medium text-white max-sm:min-h-11">
+                <UserRound className="h-4 w-4" /> Pour ma peau
+              </button>
+            )}
+            {pills.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => setOpen(open === p.id ? null : p.id)}
+                aria-expanded={open === p.id}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm transition max-sm:min-h-11 ${
+                  p.value ? "border-ink bg-white font-medium text-ink shadow-[0_0_0_1px_var(--color-ink)]" : "border-stone-200 bg-white text-stone-700 hover:border-stone-400"
+                }`}
+              >
+                {p.value ?? p.label}
+                <ChevronDown className={`h-4 w-4 text-stone-500 transition ${open === p.id ? "rotate-180" : ""}`} />
+              </button>
             ))}
           </div>
-        ) : (
-          <div className="card p-10 text-center text-stone-500">
-            Aucun produit ne correspond. Essayez d&apos;élargir votre budget ou de retirer un filtre.
+
+          {open && (mobile ? createPortal(panel, document.body) : panel)}
+        </div>
+
+        {active.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {active.map((f) => (
+              <button key={f.key} onClick={f.clear} className="inline-flex items-center gap-1 rounded-full bg-blush-100/80 px-3 py-1 text-xs font-medium text-blush-700 hover:bg-blush-200">
+                {f.label} <X className="h-3 w-3" />
+              </button>
+            ))}
+            <button onClick={reset} className="px-1 text-xs text-stone-600 underline-offset-2 hover:underline">Tout effacer</button>
           </div>
         )}
+
+        {/* 3. Résultats */}
+        <div className="mt-6">
+          {results.length ? (
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {results.map(({ p, m }) => (
+                <ProductCard key={p.slug} product={p} match={m} />
+              ))}
+            </div>
+          ) : (
+            <div className="card p-10 text-center">
+              <p className="font-medium">Aucun produit ne correspond.</p>
+              <p className="mt-1 text-sm text-stone-600">Essayez d&apos;élargir votre budget ou de retirer un critère.</p>
+              <button onClick={reset} className="btn-ghost mt-4">Retirer tous les filtres</button>
+            </div>
+          )}
+        </div>
       </section>
+
+      {/* 4. Informations utiles */}
+      <section className="grid gap-4 border-t border-stone-200 pt-10 lg:grid-cols-[1.1fr_1fr]">
+        {cat ? (
+          <div className="card p-6">
+            <h2 className="font-serif text-2xl">Bien choisir : {CATEGORIES[cat].toLowerCase()}</h2>
+            <ul className="mt-4 space-y-3">
+              {CAT_TIPS[cat].map((t) => (
+                <li key={t} className="flex gap-3 text-sm leading-relaxed text-stone-700">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-blush-600" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <div className="card p-6">
+            <h2 className="font-serif text-2xl">Par où commencer ?</h2>
+            <p className="mt-2 text-sm leading-relaxed text-stone-700">
+              Une routine de base tient en trois gestes : un <button onClick={() => pickCat("nettoyant")} className="font-medium underline underline-offset-2">nettoyant</button> doux, un{" "}
+              <button onClick={() => pickCat("hydratant")} className="font-medium underline underline-offset-2">hydratant</button> adapté à votre peau et une{" "}
+              <button onClick={() => pickCat("spf")} className="font-medium underline underline-offset-2">protection solaire</button> le matin. Le sérum vient ensuite, pour traiter une préoccupation précise.
+            </p>
+            <Link href="/routine" className="btn-primary mt-5">Composer ma routine</Link>
+          </div>
+        )}
+        <div className="card divide-y divide-stone-100 p-6">
+          <h2 className="pb-3 font-serif text-2xl">Comment lire une fiche</h2>
+          <InfoRow icon={ShieldCheck} title="La note sur 100">
+            Calculée à partir de chaque ingrédient de la liste INCI : actifs reconnus, parfums et allergènes, potentiel irritant ou comédogène.
+          </InfoRow>
+          <InfoRow icon={UserRound} title="« % pour vous »">
+            La compatibilité avec votre type de peau et vos besoins, si vous avez rempli votre profil.
+          </InfoRow>
+          <InfoRow icon={Euro} title="Prix au 100 ml et par mois">
+            Pour comparer des flacons de tailles différentes et savoir ce qu&apos;un produit coûte vraiment à l&apos;usage.
+          </InfoRow>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function CategoryTile({ selected, onClick, label, count, children }: { selected: boolean; onClick: () => void; label: string; count: number; children: ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      aria-pressed={selected}
+      className={`group w-[7.5rem] shrink-0 snap-start overflow-hidden rounded-2xl border bg-white text-left transition sm:w-auto ${
+        selected ? "border-ink shadow-[0_0_0_1px_var(--color-ink)]" : "border-stone-200 hover:-translate-y-0.5 hover:border-stone-400 hover:shadow-md"
+      }`}
+    >
+      <span className="block aspect-[4/3] overflow-hidden">{children}</span>
+      <span className="block px-3 py-2.5">
+        <span className="block text-sm font-medium leading-tight">{label}</span>
+        <span className="text-xs text-stone-500">{count} produit{count > 1 ? "s" : ""}</span>
+      </span>
+    </button>
+  );
+}
+
+function InfoRow({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: ReactNode }) {
+  return (
+    <div className="flex gap-3 py-3 last:pb-0">
+      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-blush-600" strokeWidth={1.7} />
+      <div>
+        <div className="text-sm font-medium">{title}</div>
+        <p className="mt-0.5 text-sm leading-relaxed text-stone-600">{children}</p>
+      </div>
     </div>
   );
 }
