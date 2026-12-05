@@ -5,11 +5,10 @@ analyse de composition INCI, dictionnaire d'ingrédients, alternatives moins ch�
 routine optimisée sous budget.
 
 ## État (3 déc. 2026)
-- En ligne : https://skinscope.vercel.app (Vercel, compte Hobby, déploiement auto à chaque push sur `main`).
+- En ligne : https://www.peaussibility.com (domaine acheté sur Vercel ; skinscope.vercel.app marche aussi). Vercel, compte Hobby (passer en Pro avant de vendre), déploiement auto à chaque push sur `main`. Double authentification activée sur GitHub et Vercel.
 - Dépôt : github.com/lilouanne17-cloud/skinscope.
-- Catalogue : vrais produits sur la branche `vitrine` (voir plus bas) ; main a encore les 42 produits fictifs jusqu'à validation.
+- Version vitrine + vrai catalogue + nom Peaussibility mis en ligne sur `main` le 5 déc. 2026. Méthode : travailler sur une branche (aperçu Vercel), mettre sur main seulement quand la propriétaire dit « mets-la en ligne ».
 - Google Search Console pas encore configuré (sitemap.xml et robots.txt déjà en place ; il faudra ajouter la balise de vérification Google dans src/app/layout.tsx → metadata.verification.google).
-- Un doublon de projet Vercel « skinscop » est à supprimer côté Vercel.
 
 ## Parcours
 - `/` = page d'accueil (components/Welcome.tsx : accroche, bouton « Commencer mon diagnostic », exemple de diagnostic réel tiré du catalogue, 3 étapes) puis questionnaire (Quiz.tsx, phase "intro" → "quiz" ; 7 questions, + test de peau si « je ne sais pas ») → écran d'analyse → diagnostic
@@ -41,7 +40,7 @@ routine optimisée sous budget.
 - /routine : bandeau « Adopter cette routine » placé sous la liste des produits suggérés.
 - /suivi, point peau : « Une remarque » et « Photo » côte à côte, deux cases de même hauteur (h-60), empilées sur téléphone. Le point peau ne s'affiche qu'après « Faire mon point peau » (en haut) : il défile maintenant jusqu'à l'écran. Section Avant / après vide = tuile « + Ma première photo » qui ouvre le point peau avec l'appareil photo guidé. Pointillés des tuiles dessinés en SVG (plus de pixels parasites dans les coins).
 
-## Version vitrine + vrai catalogue (branche `vitrine`, 5 déc. 2026, en attente de validation)
+## Version vitrine + vrai catalogue (5 déc. 2026, en ligne)
 - La version en ligne (main) est conservée telle quelle ; la refonte vit sur la branche `vitrine` (aperçu Vercel : skinscope-git-vitrine-la-8aa3.vercel.app).
 - Vrai catalogue : 45 produits réels (CeraVe, La Roche-Posay, Avène, Bioderma, The Ordinary, Garnier, Aroma-Zone, Clinique, COSRX, Beauty of Joseon…). Liste et prix dans scripts/catalogue/list.mjs ; `node scripts/catalogue/build.mjs` télécharge via curl les photos (public/produits/<slug>.webp + -s.webp) et les listes INCI depuis Open Beauty Facts et régénère src/data/products.ts. match.mjs aide à trouver les fiches (codes-barres).
 - Réseau : environnement cloud « skinscope » créé avec accès à world/fr/images/static.openbeautyfacts.org.
