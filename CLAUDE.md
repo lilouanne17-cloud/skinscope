@@ -50,7 +50,7 @@ routine optimisée sous budget.
 - ProductVisual : vraie photo si `image`, sinon illustration SVG de repli. Accueil (Welcome.tsx) façon site vitrine : éventail de photos produits (parallaxe), bandeau d'ingrédients, « Comment ça marche » avec visuel collant, bande catalogue, chiffres réels animés, appel final. Carrousel 3D de /decouvrir = cartes photo. Utilitaires globals.css : .bleed, .reveal, .marquee, .no-scrollbar.
 
 ## Nouveau nom : Peaussibilité (5 déc. 2026, branche `vitrine`)
-- Nom final choisi par la propriétaire : « Peaussibilité » (domaine acheté par la propriétaire sur Vercel : peaussibilite.com, avec deux s ; le nom s'écrit donc « Peaussibilité »). « Fiole » abandonné (fiole.com/.app pris). Logo : « Peau » en couleur blush + « sibilité », pastille avec la fiole (BottleMark). Accroche : « La skincare expliquée simplement, du premier sérum à la routine experte. »
+- Nom final choisi par la propriétaire : « Peaussibilité » (domaine acheté par la propriétaire sur Vercel : peaussibilite.com, avec deux s ; le nom s'écrit donc « Peaussibilité »). « Fiole » abandonné (fiole.com/.app pris). Logo : « Peau » en couleur blush + « ssibilité », pastille avec la fiole (BottleMark). Accroche : « La skincare expliquée simplement, du premier sérum à la routine experte. »
 - Renommé partout dans l'interface (logo, icône d'onglet, image de partage, titres, pied de page, crédits).
 - Volontairement gardés : clés localStorage `skinscope-*` (sinon les données des utilisatrices seraient perdues), adresse du site = https://peaussibilite.com dans robots.ts, sitemap.ts, layout.tsx (metadataBase) et /confidentialite ; nom du dépôt GitHub et du projet Vercel.
 
