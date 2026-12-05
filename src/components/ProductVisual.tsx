@@ -26,27 +26,44 @@ const SHAPE: Record<Category, Shape> = {
   "contour-yeux": "eyetube",
 };
 
-/** Illustration de flacon selon la catégorie et la marque (remplace les photos tant que le catalogue est fictif). */
+/** Couleurs par marque, pour l'illustration de repli quand un produit n'a pas de photo. */
 export function brandStyle(brand?: string) {
   return (brand && BRAND_STYLE[brand]) || DEFAULT_STYLE;
 }
 
-/** Rendu studio du flacon (public/packshots, généré par scripts/packshots). */
-export function packshotSrc(category: Category, brand?: string) {
-  if (!brand || !BRAND_STYLE[brand]) return null;
-  const b = brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  return `/packshots/${b}-${category}.webp`;
-}
-
-export function ProductVisual({ category, brand, className = "", bare = false, sizes = "120px" }: { category: Category; brand?: string; className?: string; bare?: boolean; sizes?: string }) {
+/**
+ * Visuel produit : la vraie photo (Open Beauty Facts) si elle existe,
+ * sinon une illustration de flacon selon la catégorie.
+ */
+export function ProductVisual({
+  category,
+  brand,
+  image,
+  className = "",
+  bare = false,
+  sizes = "120px",
+}: {
+  category: Category;
+  brand?: string;
+  image?: string;
+  className?: string;
+  bare?: boolean;
+  sizes?: string;
+}) {
   const s = (brand && BRAND_STYLE[brand]) || DEFAULT_STYLE;
-  const src = packshotSrc(category, brand);
-  if (src) {
-    const img = <img src={src} srcSet={`${src.replace(".webp", "-s.webp")} 320w, ${src} 900w`} sizes={sizes} alt="" loading="lazy" decoding="async" draggable={false} className={bare ? `object-contain ${className}` : "h-full w-full object-contain"} />;
-    if (bare) return img;
+  if (image) {
     return (
-      <div className={`overflow-hidden rounded-xl ${className}`} style={{ background: `linear-gradient(135deg, ${s.bg[0]}, ${s.bg[1]})` }}>
-        {img}
+      <div className={`overflow-hidden bg-white ${bare ? "rounded-2xl" : "rounded-xl"} ${className}`}>
+        <img
+          src={image}
+          srcSet={`${image.replace(".webp", "-s.webp")} 240w, ${image} 720w`}
+          sizes={sizes}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="h-full w-full object-cover"
+        />
       </div>
     );
   }

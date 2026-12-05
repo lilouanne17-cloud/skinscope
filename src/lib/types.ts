@@ -70,6 +70,10 @@ export interface Product {
   description: string;
   /** Liste INCI brute, telle qu'imprimée sur l'emballage */
   inci: string;
+  /** Photo du produit (public/produits) */
+  image?: string;
+  /** Fiche Open Beauty Facts d'où viennent la photo et la liste INCI */
+  source?: string;
 }
 
 export interface Profile {

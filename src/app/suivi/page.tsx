@@ -191,7 +191,7 @@ export default function SuiviPage() {
                   return (
                     <li key={r.slug}>
                       <Link href={`/produits/${p.slug}`} className="flex items-center gap-3 rounded-xl p-1.5 hover:bg-stone-50">
-                        <ProductThumb category={p.category} brand={p.brand} className="h-11 w-11 shrink-0" />
+                        <ProductThumb category={p.category} brand={p.brand} image={p.image} className="h-11 w-11 shrink-0" />
                         <div>
                           <div className="text-xs text-stone-500">{r.step}</div>
                           <div className="text-sm font-medium leading-tight">{p.name}</div>

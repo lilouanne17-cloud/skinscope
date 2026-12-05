@@ -6,22 +6,22 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { INGREDIENTS } from "@/data/ingredients";
 import { PRODUCT_BY_SLUG, PRODUCTS } from "@/data/products";
 import { analyzeProduct } from "@/lib/analyze";
-import { CATEGORIES } from "@/lib/labels";
+import { CATEGORIES, RATINGS } from "@/lib/labels";
 import { alternativesForProduct } from "@/lib/match";
 import { eur, pricePer100ml } from "@/lib/pricing";
 import type { Product } from "@/lib/types";
-import { brandStyle, ProductVisual } from "./ProductVisual";
+import { ProductVisual } from "./ProductVisual";
 import { scoreColor } from "./ui";
 
 const P = (s: string) => PRODUCT_BY_SLUG.get(s)!;
 
-// Mise en scène du haut de page : 5 flacons, le sérum ambré au centre
+// Mise en scène du haut de page : 5 vraies photos posées en éventail
 const STAGE = [
-  { p: P("kori-fluide-invisible-spf50"), x: -36, y: 10, s: 0.74, depth: 0.5, delay: -1.5 },
-  { p: P("basique-gel-nettoyant-ceramides"), x: -18, y: 2, s: 0.9, depth: 0.8, delay: -3 },
-  { p: P("atelier-seve-hydra-concentre"), x: 0, y: 0, s: 1.12, depth: 1.2, delay: 0 },
-  { p: P("ondine-creme-prestige"), x: 18, y: 8, s: 0.86, depth: 0.8, delay: -4.5 },
-  { p: P("kori-lotion-pha-cica"), x: 36, y: 4, s: 0.78, depth: 0.5, delay: -2.2 },
+  { p: P("neutrogena-hydro-boost"), x: -40, y: 12, r: -12, depth: 0.5, delay: -1.5 },
+  { p: P("cerave-creme-hydratante"), x: -20, y: 4, r: -6, depth: 0.8, delay: -3 },
+  { p: P("vichy-mineral-89"), x: 0, y: 0, r: 0, depth: 1.2, delay: 0 },
+  { p: P("clinique-moisture-surge"), x: 20, y: 4, r: 6, depth: 0.8, delay: -4.5 },
+  { p: P("garnier-vitamine-c-serum"), x: 40, y: 12, r: 12, depth: 0.5, delay: -2.2 },
 ];
 
 const SCORED = PRODUCTS.map((p) => ({ p, score: analyzeProduct(p).score }));
@@ -38,8 +38,9 @@ const STRIP = (() => {
 const DUPE = PRODUCTS.map((p) => ({ p, alt: alternativesForProduct(p)[0] }))
   .filter((x) => x.alt)
   .sort((x, y) => y.alt.savingPct * y.alt.similarity - x.alt.savingPct * x.alt.similarity)[0];
-const DECODED = P("basique-niacinamide-10-zinc");
-const DECODED_SCORE = analyzeProduct(DECODED).score;
+const DECODED = P("aroma-zone-niacinamide");
+const DECODED_ANALYSIS = analyzeProduct(DECODED);
+const DECODED_SCORE = DECODED_ANALYSIS.score;
 const MARQUEE = INGREDIENTS.filter((i) => i.active && (i.rating === "excellent" || i.rating === "bon"))
   .map((i) => i.name.replace(/\s*\(.*\)/, ""))
   .slice(0, 16);
@@ -71,6 +72,11 @@ export function Welcome({ onStart }: { onStart: () => void }) {
       <Catalogue />
       <Figures />
       <FinalCta onStart={onStart} />
+      <p className="mt-6 text-center text-xs text-stone-500">
+        Photos et listes d&apos;ingrédients :{" "}
+        <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Open Beauty Facts</a>{" "}
+        (CC BY-SA). Prix publics indicatifs. SkinScope n&apos;est lié à aucune des marques citées.
+      </p>
     </div>
   );
 }
@@ -128,53 +134,55 @@ function Hero({ onStart }: { onStart: () => void }) {
         </ul>
       </div>
 
-      {/* Les flacons, posés comme sur une table de studio */}
-      <div className="relative mx-auto mt-2 h-[270px] max-w-5xl sm:-mt-10 sm:h-[420px]">
-        {STAGE.map(({ p, x, y, s, depth, delay }, i) => (
+      {/* Les produits, en éventail de photos */}
+      <div className="relative mx-auto mt-12 h-[330px] max-w-5xl sm:mt-4 sm:h-[400px]">
+        {STAGE.map(({ p, x, y, r, depth, delay }, i) => (
           <Link
             key={p.slug}
             href={`/produits/${p.slug}`}
             aria-label={p.name}
-            className={`group absolute bottom-0 left-1/2 w-[48%] sm:w-[30%] ${i === 0 || i === 4 ? "max-sm:hidden" : ""}`}
+            className={`group absolute left-1/2 top-0 w-[44%] sm:w-[19%] ${i === 0 || i === 4 ? "max-sm:hidden" : ""}`}
             style={{
-              transform: `translate(calc(-50% + ${x * (narrow ? 1.7 : 2.5)}%), ${y}%) translate3d(${m.x * depth * -26}px, ${m.y * depth * -14 + scrollY * depth * -0.06}px, 0) scale(${s})`,
-              transformOrigin: "50% 100%",
+              transform: `translate(calc(-50% + ${x * (narrow ? 1.5 : 3.05)}%), ${y}%) translate3d(${m.x * depth * -26}px, ${m.y * depth * -14 + (narrow ? 0 : scrollY * depth * -0.06)}px, 0) rotate(${r}deg)`,
               zIndex: Math.round(depth * 10),
               transition: "transform .5s cubic-bezier(.2,.7,.2,1)",
             }}
           >
             <div className="float" style={{ animationDelay: `${delay}s`, animationDuration: "7s" }}>
-              <ProductVisual
-                bare
-                category={p.category}
-                brand={p.brand}
-                sizes="(min-width: 640px) 360px, 240px"
-                className="aspect-square w-full transition duration-500 group-hover:-translate-y-2 group-hover:scale-[1.03]"
-              />
+              <div className="rounded-[1.4rem] bg-white p-1.5 shadow-[0_24px_50px_-20px_rgba(43,37,34,.45)] ring-1 ring-stone-200/70 transition duration-500 group-hover:-translate-y-3 group-hover:rotate-[-2deg] group-hover:shadow-[0_34px_60px_-20px_rgba(43,37,34,.5)]">
+                <ProductVisual
+                  category={p.category}
+                  brand={p.brand}
+                  image={p.image}
+                  sizes="(min-width: 640px) 260px, 200px"
+                  className="aspect-[4/5] w-full rounded-[1.1rem]!"
+                />
+                <div className="px-2 pb-1.5 pt-2 text-left">
+                  <div className="truncate text-[11px] uppercase tracking-wide text-stone-500">{p.brand}</div>
+                  <div className="truncate text-sm font-medium">{eur(p.price)}</div>
+                </div>
+              </div>
             </div>
-            <span className="pointer-events-none absolute -top-2 left-1/2 hidden -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-medium text-ink opacity-0 shadow-md ring-1 ring-stone-200 transition duration-300 group-hover:-top-5 group-hover:opacity-100 sm:block">
-              {p.brand} · {eur(p.price)}
-            </span>
           </Link>
         ))}
 
         {/* Étiquettes flottantes */}
-        <Tag className="left-[2%] top-[22%] [animation-delay:-1s] max-sm:hidden" m={m} depth={1.6}>
+        <Tag className="left-[0%] top-[4%] lg:left-[-6%] [animation-delay:-1s] max-sm:hidden" m={m} depth={1.6}>
           <ScoreRing score={DECODED_SCORE} />
           <div className="text-left">
             <div className="text-xs text-stone-500">Composition</div>
-            <div className="text-sm font-medium">{DECODED.name.split(" ").slice(0, 2).join(" ")}</div>
+            <div className="text-sm font-medium">{DECODED.brand} · Sérum niacinamide</div>
           </div>
         </Tag>
         {DUPE && (
-          <Tag className="right-[2%] top-[2%] scale-90 [animation-delay:-3s] sm:scale-100 sm:right-[2%] sm:top-[24%]" m={m} depth={1.8}>
+          <Tag className="right-[0%] top-[78%] scale-90 [animation-delay:-3s] sm:scale-100 sm:right-[0%] sm:top-[8%]" m={m} depth={1.8}>
             <div className="text-left">
               <div className="text-xs text-stone-500">Alternative trouvée</div>
               <div className="text-sm font-semibold text-emerald-700">−{DUPE.alt.savingPct} % au 100 ml</div>
             </div>
           </Tag>
         )}
-        <Tag className="bottom-[4%] right-[3%] bg-ink! text-white ring-0! [animation-delay:-4s] max-sm:hidden sm:right-[8%]" m={m} depth={2}>
+        <Tag className="bottom-[2%] left-[2%] bg-ink! text-white ring-0! [animation-delay:-4s] max-sm:hidden sm:right-[8%]" m={m} depth={2}>
           <div className="text-left">
             <div className="text-xs opacity-70">Compatibilité</div>
             <div className="text-sm font-medium">Niacinamide + BHA · Duo gagnant</div>
@@ -316,16 +324,14 @@ function VisualQuiz() {
 }
 
 function VisualDecode() {
-  const rows = [
-    { n: "Niacinamide", t: "Régule le sébum, unifie le teint", c: "bg-emerald-500" },
-    { n: "Zinc PCA", t: "Apaise les imperfections", c: "bg-emerald-500" },
-    { n: "Glycérine", t: "Hydrate", c: "bg-emerald-400" },
-    { n: "Phénoxyéthanol", t: "Conservateur, bien toléré", c: "bg-amber-400" },
-  ];
+  const rows = DECODED_ANALYSIS.items
+    .filter((it) => it.ingredient)
+    .slice(0, 4)
+    .map((it) => ({ n: it.ingredient!.name, t: it.ingredient!.functions.slice(0, 2).join(", "), c: RATINGS[it.ingredient!.rating].dot }));
   return (
     <div className="w-full max-w-sm">
       <div className="flex items-center gap-4">
-        <ProductVisual category={DECODED.category} brand={DECODED.brand} className="h-24 w-24 shrink-0 rounded-2xl!" />
+        <ProductVisual category={DECODED.category} brand={DECODED.brand} image={DECODED.image} className="h-24 w-24 shrink-0 rounded-2xl!" />
         <div className="min-w-0">
           <div className="text-xs uppercase tracking-wide text-stone-500">{DECODED.brand}</div>
           <div className="font-medium leading-tight">{DECODED.name}</div>
@@ -362,7 +368,7 @@ function VisualBudget() {
         {pair.map(([p, k], i) => (
           <div key={p.slug} className={`rounded-2xl bg-white p-3 shadow-sm ring-1 ${i ? "ring-emerald-300" : "ring-stone-200"}`}>
             <div className="text-xs text-stone-500">{k}</div>
-            <ProductVisual category={p.category} brand={p.brand} className="mt-2 aspect-square w-full rounded-xl!" sizes="200px" />
+            <ProductVisual category={p.category} brand={p.brand} image={p.image} className="mt-2 aspect-square w-full rounded-xl!" sizes="200px" />
             <div className="mt-2 truncate text-xs uppercase tracking-wide text-stone-500">{p.brand}</div>
             <div className="text-xl font-semibold">{eur(p.price)}</div>
             <div className="text-xs text-stone-500">{eur(pricePer100ml(p))} / 100 ml</div>
@@ -394,16 +400,15 @@ function Catalogue() {
       <div className="bleed mt-8">
         <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-6 sm:scroll-px-[max(1rem,calc(50vw-36rem+1rem))] sm:px-[max(1rem,calc(50vw-36rem+1rem))]">
           {STRIP.map(({ p, score }) => {
-            const st = brandStyle(p.brand);
             return (
               <Link key={p.slug} href={`/produits/${p.slug}`} className="group w-[68vw] max-w-[270px] shrink-0 snap-start">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[1.6rem]" style={{ background: `linear-gradient(160deg, ${st.bg[0]}, ${st.bg[1]})` }}>
+                <div className="relative aspect-[4/5] overflow-hidden rounded-[1.6rem] bg-white ring-1 ring-stone-200/80">
                   <ProductVisual
-                    bare
                     category={p.category}
                     brand={p.brand}
+                    image={p.image}
                     sizes="270px"
-                    className="absolute inset-0 h-full w-full p-4 transition duration-700 ease-out group-hover:-translate-y-2 group-hover:scale-105"
+                    className="absolute inset-0 h-full w-full rounded-none! transition duration-700 ease-out group-hover:scale-105"
                   />
                   <span className={`absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold backdrop-blur ${scoreColor(score).text}`}>{score}/100</span>
                 </div>
@@ -482,15 +487,15 @@ function FinalCta({ onStart }: { onStart: () => void }) {
             Commencer mon diagnostic <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
           </button>
         </div>
-        <div className="relative mx-auto hidden h-64 w-full max-w-sm md:block">
+        <div className="relative mx-auto hidden h-72 w-full max-w-sm md:block">
           {[STAGE[1].p, STAGE[2].p, STAGE[3].p].map((p, i) => (
             <div
               key={p.slug}
-              className="absolute bottom-0 w-[58%]"
-              style={{ left: `${[-4, 21, 46][i]}%`, zIndex: i === 1 ? 2 : 1, transform: `scale(${i === 1 ? 1.08 : 0.88})`, transformOrigin: "50% 100%" }}
+              className="absolute top-1/2 w-[42%]"
+              style={{ left: `${[2, 29, 56][i]}%`, zIndex: i === 1 ? 2 : 1, transform: `translateY(-50%) rotate(${[-8, 0, 8][i]}deg) scale(${i === 1 ? 1.06 : 0.92})` }}
             >
-              <div className="float drop-shadow-[0_30px_30px_rgba(0,0,0,.35)]" style={{ animationDelay: `${-i * 1.7}s`, animationDuration: "7s" }}>
-                <ProductVisual bare category={p.category} brand={p.brand} sizes="240px" className="aspect-square w-full" />
+              <div className="float rounded-[1.2rem] bg-white p-1.5 shadow-[0_30px_50px_-20px_rgba(0,0,0,.6)]" style={{ animationDelay: `${-i * 1.7}s`, animationDuration: "7s" }}>
+                <ProductVisual category={p.category} brand={p.brand} image={p.image} sizes="240px" className="aspect-[4/5] w-full rounded-[0.9rem]!" />
               </div>
             </div>
           ))}

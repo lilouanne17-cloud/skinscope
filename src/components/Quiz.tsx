@@ -390,7 +390,7 @@ function Result({
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             {routine.picks.map((p, i) => (
               <div key={p.step.id} className="relative flex items-center gap-3 rounded-xl bg-stone-50 p-3">
-                <ProductThumb category={p.product.category} brand={p.product.brand} className="h-12 w-12 shrink-0 text-xl" />
+                <ProductThumb category={p.product.category} brand={p.product.brand} image={p.product.image} className="h-12 w-12 shrink-0 text-xl" />
                 <div className={i > 0 ? "select-none blur-[5px]" : ""}>
                   <div className="text-xs text-stone-500">{p.step.label}</div>
                   <div className="text-sm font-medium">{p.product.name}</div>

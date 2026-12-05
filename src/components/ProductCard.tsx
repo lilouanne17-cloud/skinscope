@@ -10,7 +10,7 @@ export function ProductCard({ product: p, match }: { product: Product; match?: n
   return (
     <Link href={`/produits/${p.slug}`} className="card group flex flex-col p-4 transition hover:-translate-y-0.5 hover:shadow-md">
       <div className="flex gap-3">
-        <ProductThumb category={p.category} brand={p.brand} className="h-16 w-16 shrink-0" />
+        <ProductThumb category={p.category} brand={p.brand} image={p.image} className="h-16 w-16 shrink-0" />
         <div className="min-w-0 flex-1">
           <div className="text-xs uppercase tracking-wide text-stone-500">{p.brand}</div>
           <div className="font-medium leading-snug group-hover:underline">{p.name}</div>

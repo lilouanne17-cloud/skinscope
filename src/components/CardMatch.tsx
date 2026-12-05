@@ -150,7 +150,7 @@ function CardFront({ slot, onPick, onZoom }: { slot: Slot; onPick: (s: Slot) => 
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
           {p ? (
-            <ProductThumb category={p.category} brand={p.brand} className="h-14 w-14 shrink-0 text-3xl sm:h-16 sm:w-16" />
+            <ProductThumb category={p.category} brand={p.brand} image={p.image} className="h-14 w-14 shrink-0 text-3xl sm:h-16 sm:w-16" />
           ) : photo ? (
             <button type="button" onClick={onZoom} aria-label="Agrandir ma photo" className="relative shrink-0">
               <img src={photo} alt="Photo de l'emballage" className="h-14 w-14 rounded-xl object-cover ring-1 ring-stone-200 sm:h-16 sm:w-16" />

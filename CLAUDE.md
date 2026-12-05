@@ -7,7 +7,7 @@ routine optimisée sous budget.
 ## État (3 déc. 2026)
 - En ligne : https://skinscope.vercel.app (Vercel, compte Hobby, déploiement auto à chaque push sur `main`).
 - Dépôt : github.com/lilouanne17-cloud/skinscope.
-- Catalogue = 42 produits de marques FICTIVES (src/data/products.ts) → à remplacer par de vrais produits avant le référencement Google.
+- Catalogue : vrais produits sur la branche `vitrine` (voir plus bas) ; main a encore les 42 produits fictifs jusqu'à validation.
 - Google Search Console pas encore configuré (sitemap.xml et robots.txt déjà en place ; il faudra ajouter la balise de vérification Google dans src/app/layout.tsx → metadata.verification.google).
 - Un doublon de projet Vercel « skinscop » est à supprimer côté Vercel.
 
@@ -41,10 +41,13 @@ routine optimisée sous budget.
 - /routine : bandeau « Adopter cette routine » placé sous la liste des produits suggérés.
 - /suivi, point peau : « Une remarque » et « Photo » côte à côte, deux cases de même hauteur (h-60), empilées sur téléphone. Le point peau ne s'affiche qu'après « Faire mon point peau » (en haut) : il défile maintenant jusqu'à l'écran. Section Avant / après vide = tuile « + Ma première photo » qui ouvre le point peau avec l'appareil photo guidé. Pointillés des tuiles dessinés en SVG (plus de pixels parasites dans les coins).
 
-## Version vitrine (branche `vitrine`, 5 déc. 2026, en attente de validation)
-- La version en ligne (main) est conservée telle quelle ; la refonte vit sur la branche `vitrine` (aperçu Vercel).
-- Visuels produits = rendus studio 3D (three.js) dans public/packshots/<marque>-<categorie>.webp (+ -s.webp 320 px). Générés par scripts/packshots (scene.js = flacons, matières, étiquettes ; render.mjs = rendu dans Chromium). Commande : `npx esbuild scripts/packshots/scene.js --bundle --format=iife --outfile=/tmp/scene.js && node scripts/packshots/render.mjs /tmp/scene.js`. ProductVisual les utilise automatiquement (repli SVG si marque inconnue). À remplacer par de vraies photos avec le vrai catalogue.
-- Welcome.tsx refait façon site vitrine : grand titre, flacons en scène (parallaxe souris + défilement, étiquettes flottantes), bandeau d'ingrédients défilant, « Comment ça marche » avec visuel collant qui change au défilement (3 étapes), bande catalogue horizontale, chiffres réels animés, appel final sur fond sombre. Utilitaires globals.css : .bleed (pleine largeur), .reveal (apparition au défilement), .marquee, .no-scrollbar.
+## Version vitrine + vrai catalogue (branche `vitrine`, 5 déc. 2026, en attente de validation)
+- La version en ligne (main) est conservée telle quelle ; la refonte vit sur la branche `vitrine` (aperçu Vercel : skinscope-git-vitrine-la-8aa3.vercel.app).
+- Vrai catalogue : 45 produits réels (CeraVe, La Roche-Posay, Avène, Bioderma, The Ordinary, Garnier, Aroma-Zone, Clinique, COSRX, Beauty of Joseon…). Liste et prix dans scripts/catalogue/list.mjs ; `node scripts/catalogue/build.mjs` télécharge via curl les photos (public/produits/<slug>.webp + -s.webp) et les listes INCI depuis Open Beauty Facts et régénère src/data/products.ts. match.mjs aide à trouver les fiches (codes-barres).
+- Réseau : environnement cloud « skinscope » créé avec accès à world/fr/images/static.openbeautyfacts.org.
+- Prix = prix publics indicatifs (mention sur chaque fiche). Crédit « Photo et ingrédients : Open Beauty Facts, CC BY-SA » sur chaque fiche, en pied de page et en bas de l'accueil. Mention « SkinScope n'est lié à aucune des marques citées ».
+- Produits écartés faute de photo ou de liste INCI lisible sur Open Beauty Facts : Klairs, SkinCeuticals C E Ferulic, Laneige, Kiehl's, Paula's Choice BHA, Avène Cleanance et SPF (liste illisible), etc. Garnier Super UV : liste nettoyée à la main (inciFix, texte parasite retiré, aucun ingrédient ajouté).
+- ProductVisual : vraie photo si `image`, sinon illustration SVG de repli. Accueil (Welcome.tsx) façon site vitrine : éventail de photos produits (parallaxe), bandeau d'ingrédients, « Comment ça marche » avec visuel collant, bande catalogue, chiffres réels animés, appel final. Carrousel 3D de /decouvrir = cartes photo. Utilitaires globals.css : .bleed, .reveal, .marquee, .no-scrollbar.
 
 ## Conventions
 - Interface et textes en français. Explications à l'utilisatrice simples, non techniques, étape par étape.

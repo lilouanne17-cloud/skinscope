@@ -209,7 +209,7 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
         <div className="card space-y-4 p-4">
           <div>
             <label className="label">Recherche</label>
-            <input className="input" aria-label="Rechercher un produit" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ex. niacinamide, Basique…" />
+            <input className="input" aria-label="Rechercher un produit" value={q} onChange={(e) => setQ(e.target.value)} placeholder="ex. niacinamide, CeraVe…" />
           </div>
           <div>
             <label className="label">Type de peau</label>

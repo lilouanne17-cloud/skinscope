@@ -32,7 +32,7 @@ npm run build && npm start
 
 ```
 src/data/ingredients.ts   base d'ingrédients (note, comédogénicité, irritation, flags, bénéfices…)
-src/data/products.ts      catalogue de démonstration (marques FICTIVES)
+src/data/products.ts      catalogue réel (généré par scripts/catalogue/build.mjs depuis Open Beauty Facts)
 src/lib/analyze.ts        parsing INCI + scoring (pondéré par position dans la liste)
 src/lib/match.ts          pertinence profil, similarité (actifs clés), alternatives
 src/lib/routine.ts        optimiseur de routine sous budget
@@ -48,4 +48,4 @@ src/lib/pricing.ts        prix/100 ml, coût mensuel (doses moyennes par catégo
 - Remplacer `src/data/*` par une vraie base (Postgres + Prisma/Drizzle) et un back-office d'import des INCI.
 - Faire valider la base d'ingrédients par un·e professionnel·le (dermatologue / formulateur).
 - Comptes utilisateurs (Auth.js / Clerk), paiement Stripe pour Premium, photos produits.
-- Les produits sont fictifs : ne pas publier de vraies marques sans données vérifiées.
+- Photos et listes INCI : Open Beauty Facts (photos CC BY-SA, données ODbL), crédit affiché sur chaque fiche et en pied de page. Prix = prix publics indicatifs.

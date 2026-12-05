@@ -39,8 +39,18 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       </nav>
 
       <section className="grid gap-6 md:grid-cols-[1fr_320px]">
-        <div className="flex gap-5">
-          <ProductThumb category={p.category} brand={p.brand} className="h-32 w-32 shrink-0 text-5xl" />
+        <div className="flex flex-col gap-5 sm:flex-row">
+          <figure className="shrink-0">
+            <ProductThumb category={p.category} brand={p.brand} image={p.image} className="h-44 w-44 text-5xl shadow-sm ring-1 ring-stone-200 sm:h-40 sm:w-40" />
+            {p.source && (
+              <figcaption className="mt-1.5 text-[11px] leading-tight text-stone-500">
+                Photo et ingrédients :{" "}
+                <a href={p.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">Open Beauty Facts</a>
+                <br />
+                licence CC BY-SA
+              </figcaption>
+            )}
+          </figure>
           <div>
             <div className="text-sm uppercase tracking-wide text-stone-500">{p.brand}</div>
             <h1 className="font-serif text-4xl leading-tight">{p.name}</h1>
@@ -59,6 +69,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <span className="text-3xl font-semibold">{eur(p.price)}</span>
             <span className="text-sm text-stone-500">{p.volume} ml</span>
           </div>
+          <p className="-mt-2 text-xs text-stone-500">Prix public indicatif, il peut varier selon le magasin.</p>
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div className="rounded-xl bg-stone-50 p-3">
               <dt className="text-xs text-stone-500">Prix au 100 ml</dt>
@@ -98,7 +109,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               const aa = analyzeProduct(alt.product);
               return (
                 <Link key={alt.product.slug} href={`/produits/${alt.product.slug}`} className="card flex gap-4 p-4 hover:shadow-md">
-                  <ProductThumb category={alt.product.category} brand={alt.product.brand} className="h-16 w-16 shrink-0" />
+                  <ProductThumb category={alt.product.category} brand={alt.product.brand} image={alt.product.image} className="h-16 w-16 shrink-0" />
                   <div className="flex-1">
                     <div className="text-xs uppercase text-stone-500">{alt.product.brand}</div>
                     <div className="font-medium">{alt.product.name}</div>

@@ -134,7 +134,7 @@ export default function RoutinePage() {
                   <li key={pick.step.id}>
                     <Link href={`/produits/${pick.product.slug}`} className="card flex items-center gap-4 p-4 hover:shadow-md">
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-sm text-white">{i + 1}</span>
-                      <ProductThumb category={pick.product.category} brand={pick.product.brand} className="h-14 w-14 shrink-0 text-2xl" />
+                      <ProductThumb category={pick.product.category} brand={pick.product.brand} image={pick.product.image} className="h-14 w-14 shrink-0 text-2xl" />
                       <div className="flex-1">
                         <div className="text-xs text-stone-500">{pick.step.label} · {pick.step.moment}</div>
                         <div className="font-medium">{pick.product.name}</div>

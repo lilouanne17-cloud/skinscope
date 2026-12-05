@@ -185,13 +185,15 @@ export function ProductCarousel3D({ items }: { items: Item[] }) {
                   zIndex: Math.round((front + 1) * 50),
                 }}
               >
-                <ProductVisual
-                  bare
-                  sizes="(min-width: 640px) 440px, 360px"
-                  category={it.product.category}
-                  brand={it.product.brand}
-                  className="pointer-events-none h-full w-full drop-shadow-[0_18px_22px_rgba(43,37,34,0.16)]"
-                />
+                <div className="pointer-events-none h-full w-full rounded-[1.3rem] bg-white p-1.5 shadow-[0_22px_40px_-18px_rgba(43,37,34,.45)] ring-1 ring-stone-200/70">
+                  <ProductVisual
+                    category={it.product.category}
+                    brand={it.product.brand}
+                    image={it.product.image}
+                    sizes="(min-width: 640px) 220px, 180px"
+                    className="h-full w-full rounded-[1rem]!"
+                  />
+                </div>
               </button>
             );
           })}
