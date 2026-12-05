@@ -1,4 +1,4 @@
-# SkinScope — décodez votre skincare
+# Fiole — décodez votre skincare
 
 SaaS skincare (Next.js 15, React 19, TypeScript, Tailwind v4) : annuaire de produits, analyse de composition INCI,
 dictionnaire d'ingrédients, alternatives moins chères et routine optimisée sous contrainte de budget.

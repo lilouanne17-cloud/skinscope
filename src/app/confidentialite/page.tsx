@@ -1,6 +1,6 @@
 export const metadata = {
   title: "Confidentialité",
-  description: "Ce que SkinScope fait de vos données : profil, suivi de peau et photos restent sur votre appareil.",
+  description: "Ce que Fiole fait de vos données : profil, suivi de peau et photos restent sur votre appareil.",
 };
 
 export default function ConfidentialitePage() {
@@ -29,7 +29,7 @@ export default function ConfidentialitePage() {
       <section className="space-y-2">
         <h2 className="font-serif text-2xl text-ink">Pas de publicité, pas de pisteurs</h2>
         <p>
-          SkinScope n&apos;utilise ni cookie publicitaire, ni outil de mesure d&apos;audience, ni lien sponsorisé. Le site est hébergé par
+          Fiole n&apos;utilise ni cookie publicitaire, ni outil de mesure d&apos;audience, ni lien sponsorisé. Le site est hébergé par
           Vercel, qui conserve comme tout hébergeur des journaux techniques (adresse IP, pages demandées) pour assurer le service.
         </p>
       </section>

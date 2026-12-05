@@ -9,9 +9,9 @@ import { ProfileProvider } from "@/components/ProfileProvider";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://skinscope.vercel.app"),
-  title: { default: "SkinScope : décodez votre skincare", template: "%s | SkinScope" },
-  description: "Annuaire de soins, analyse des listes d'ingrédients (INCI), alternatives moins chères et routines calculées selon votre budget.",
-  openGraph: { siteName: "SkinScope", locale: "fr_FR", type: "website" },
+  title: { default: "Fiole : la skincare expliquée simplement", template: "%s | Fiole" },
+  description: "La skincare expliquée simplement, du premier sérum à la routine experte. Ingrédients décodés, alternatives moins chères et routine adaptée à votre peau et à votre budget.",
+  openGraph: { siteName: "Fiole", locale: "fr_FR", type: "website" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
