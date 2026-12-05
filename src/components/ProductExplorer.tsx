@@ -28,7 +28,74 @@ const EXCLUSIONS: { id: Exclusion; label: string }[] = [
 ];
 
 const BASIS_LABEL: Record<Basis, string> = { prix: "Prix du produit", "100ml": "Prix au 100 ml", mois: "Coût par mois" };
-const PRICE_MAX = Math.ceil(Math.max(...PRODUCTS.map((p) => p.price)) / 10) * 10;
+const UNIT: Record<Basis, string> = { prix: "par produit", "100ml": "au 100 ml", mois: "par mois" };
+const BINS = 18;
+
+/** Bornes et pas de la barre selon la base choisie (prix, prix au 100 ml, coût par mois). */
+function rangeFor(basis: Basis) {
+  const values = PRODUCTS.map((p) => costFor(basis, p));
+  const step = basis === "mois" ? 0.5 : 1;
+  const lo = Math.max(step, Math.floor(Math.min(...values)));
+  const hi = Math.ceil(Math.max(...values) / step) * step;
+  return { values, lo, hi, step };
+}
+
+/** Une seule barre : on fait glisser le budget maximum. L'histogramme montre où se situent les produits. */
+function BudgetSlider({ basis, max, onChange }: { basis: Basis; max: string; onChange: (v: string) => void }) {
+  const { values, lo, hi, step } = useMemo(() => rangeFor(basis), [basis]);
+  // Échelle « racine carrée » : plus de précision sur les petits budgets, où se trouvent la plupart des produits.
+  const toT = (v: number) => Math.sqrt(Math.max(0, (v - lo) / (hi - lo)));
+  const fromT = (t: number) => Math.round((lo + (hi - lo) * t * t) / step) * step;
+  const value = max === "" ? hi : Math.min(hi, Math.max(lo, Number(max)));
+  const all = value >= hi;
+  const kept = values.filter((v) => v <= value).length;
+  const bins = useMemo(() => {
+    const b = Array.from({ length: BINS }, () => 0);
+    for (const v of values) b[Math.min(BINS - 1, Math.floor(toT(v) * BINS))]++;
+    return b;
+  }, [values]); // eslint-disable-line react-hooks/exhaustive-deps
+  const peak = Math.max(...bins);
+  const pct = toT(value) * 100;
+
+  return (
+    <div>
+      <div className="flex items-baseline justify-between">
+        <span key={basis} className="fade-up text-3xl font-semibold tabular-nums">{all ? "Tous" : eur(value)}</span>
+        <span className="text-xs text-stone-500">{all ? "les prix" : `max ${UNIT[basis]}`}</span>
+      </div>
+      <div className="mt-3 flex h-12 items-end gap-[3px]" aria-hidden>
+        {bins.map((c, i) => {
+          const on = ((i + 0.5) / BINS) * 100 <= pct + 100 / BINS / 2;
+          return (
+            <span
+              key={i}
+              className={`flex-1 rounded-t-[3px] transition-colors duration-200 ${on ? "bg-blush-500" : "bg-stone-200"}`}
+              style={{ height: c ? `${18 + (c / peak) * 82}%` : "6%" }}
+            />
+          );
+        })}
+      </div>
+      <input
+        type="range"
+        min={0}
+        max={1000}
+        value={Math.round(toT(value) * 1000)}
+        onChange={(e) => {
+          const v = fromT(Number(e.target.value) / 1000);
+          onChange(v >= hi ? "" : String(Math.max(lo, v)));
+        }}
+        aria-label={`Budget maximum ${UNIT[basis]}`}
+        aria-valuetext={all ? "Tous les prix" : eur(value)}
+        className="-mt-1 w-full accent-blush-600"
+      />
+      <div className="flex justify-between text-xs text-stone-500">
+        <span>{eur(lo)}</span>
+        <span className="font-medium text-ink">{kept} dans ce budget</span>
+        <span>{eur(hi)}</span>
+      </div>
+    </div>
+  );
+}
 
 function costFor(basis: Basis, p: (typeof PRODUCTS)[number]) {
   return basis === "prix" ? p.price : basis === "100ml" ? pricePer100ml(p) : monthlyCost(p);
@@ -173,34 +240,14 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
             {(Object.keys(BASIS_LABEL) as Basis[]).map((b) => (
               <button
                 key={b}
-                onClick={() => setBasis(b)}
+                onClick={() => { setBasis(b); setMin(""); setMax(""); }}
                 className={`flex-1 rounded-full px-2 py-1 max-sm:py-2.5 ${basis === b ? "bg-white font-medium shadow-sm" : "text-stone-600"}`}
               >
                 {b === "prix" ? "Produit" : b === "100ml" ? "/100 ml" : "/mois"}
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2">
-            <input className="input" type="number" min={0} aria-label="Prix minimum" placeholder="Min €" value={min} onChange={(e) => setMin(e.target.value)} />
-            <span className="text-stone-500">–</span>
-            <input className="input" type="number" min={0} aria-label="Prix maximum" placeholder="Max €" value={max} onChange={(e) => setMax(e.target.value)} />
-          </div>
-          {basis === "prix" && (
-            <input
-              type="range" min={5} max={PRICE_MAX} step={1} value={max === "" ? PRICE_MAX : Number(max)}
-              onChange={(e) => setMax(Number(e.target.value) >= PRICE_MAX ? "" : e.target.value)}
-              aria-label="Prix maximum"
-              className="w-full accent-blush-600"
-            />
-          )}
-          <div className="flex flex-wrap gap-1">
-            {[10, 20, 30, 50].map((v) => (
-              <button key={v} onClick={() => { setBasis("prix"); setMin(""); setMax(String(v)); }} className={max === String(v) && basis === "prix" ? "chip-on text-xs!" : "chip-off text-xs!"}>
-                ≤ {v} €
-              </button>
-            ))}
-          </div>
-          <p className="text-xs text-stone-500">Filtre sur : {BASIS_LABEL[basis].toLowerCase()}.</p>
+          <BudgetSlider basis={basis} max={max} onChange={(v) => { setMin(""); setMax(v); }} />
         </div>
 
         <div className="card space-y-3 p-4">

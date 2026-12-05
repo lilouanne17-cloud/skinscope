@@ -37,6 +37,9 @@ routine optimisée sous budget.
 - Carrousel 3D (components/ProductCarousel3D.tsx) en haut de /decouvrir : 6 mieux notés (1 par catégorie), anneau CSS 3D, glisser avec inertie + ressort, flèches, clavier, lecture auto (pause au survol), halo à la couleur de la marque. Inspiration demandée : prompt Movento « 3D can carousel » (page non lue : movento.dev bloqué par le réseau de l'environnement, la propriétaire a refusé l'environnement dédié).
 - Tuiles « + » pour ajouter une photo (components/AddPhotoTile.tsx) : /analyser, cartes /associer, point peau /suivi. Un seul bouton (le téléphone propose appareil photo ou galerie), onde au survol, progression pendant la lecture, « Changer » sur l'aperçu. onOpen sert au quota de scans (fenêtre d'abonnement) et à l'appareil photo guidé.
 
+- /produits, filtre Budget : une seule barre (BudgetSlider dans ProductExplorer.tsx) pour produit, /100 ml ou /mois, échelle racine carrée (précision sur les petits prix), histogramme des produits qui s'allume en direct, « N dans ce budget ». Plus de champs min/max ni de raccourcis ≤ 10 €.
+- /routine : bandeau « Adopter cette routine » placé sous la liste des produits suggérés.
+
 ## Conventions
 - Interface et textes en français. Explications à l'utilisatrice simples, non techniques, étape par étape.
 - Stack : Next.js 15 (App Router), React 19, TypeScript, Tailwind v4 (`@utility` dans globals.css, modificateur important en suffixe `!`).

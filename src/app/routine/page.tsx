@@ -129,19 +129,6 @@ export default function RoutinePage() {
                 {Math.round(((mode === "achat" ? result.totalPrice : result.totalMonthly) / budget) * 100)} % du budget utilisé · routine la moins chère possible :{" "}
                 {eur(result.cheapest)}
               </p>
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-blush-100/70 p-4">
-                <p className="text-sm text-stone-700">Cette routine vous plaît ? Adoptez-la pour suivre l&apos;évolution de votre peau.</p>
-                <button
-                  onClick={() => {
-                    const t = loadTracking();
-                    saveTracking({ ...t, routine: result.picks.map((p) => ({ slug: p.product.slug, step: p.step.label })), routineStart: today() });
-                    router.push("/suivi");
-                  }}
-                  className="btn-primary"
-                >
-                  Adopter cette routine
-                </button>
-              </div>
               <ol className="space-y-3">
                 {result.picks.map((pick, i) => (
                   <li key={pick.step.id}>
@@ -162,6 +149,19 @@ export default function RoutinePage() {
                   </li>
                 ))}
               </ol>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-blush-100/70 p-4">
+                <p className="text-sm text-stone-700">Cette routine vous plaît ? Adoptez-la pour suivre l&apos;évolution de votre peau.</p>
+                <button
+                  onClick={() => {
+                    const t = loadTracking();
+                    saveTracking({ ...t, routine: result.picks.map((p) => ({ slug: p.product.slug, step: p.step.label })), routineStart: today() });
+                    router.push("/suivi");
+                  }}
+                  className="btn-primary"
+                >
+                  Adopter cette routine
+                </button>
+              </div>
             </div>
           )}
         </section>
