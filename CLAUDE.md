@@ -52,7 +52,7 @@ routine optimisée sous budget.
 ## Nouveau nom : Peaussibility (5 déc. 2026, branche `vitrine`)
 - Nom final choisi par la propriétaire : « Peaussibility » (domaine acheté sur Vercel : peaussibility.com, renouvellement auto le 5 déc. ; le nom s'écrit donc « Peaussibility », à l'anglaise). « Fiole » abandonné (fiole.com/.app pris). Logo : « Peau » en couleur blush + « ssibility », pastille avec la fiole (BottleMark). Accroche : « La skincare expliquée simplement, du premier sérum à la routine experte. »
 - Renommé partout dans l'interface (logo, icône d'onglet, image de partage, titres, pied de page, crédits).
-- Volontairement gardés : clés localStorage `skinscope-*` (sinon les données des utilisatrices seraient perdues), adresse du site = https://peaussibility.com dans robots.ts, sitemap.ts, layout.tsx (metadataBase) et /confidentialite ; nom du dépôt GitHub et du projet Vercel.
+- Volontairement gardés : clés localStorage `skinscope-*` (sinon les données des utilisatrices seraient perdues), adresse du site = https://www.peaussibility.com (peaussibility.com redirige en 308 vers www, réglé dans Vercel) dans robots.ts, sitemap.ts, layout.tsx (metadataBase) et /confidentialite ; nom du dépôt GitHub et du projet Vercel.
 
 ## Conventions
 - Interface et textes en français. Explications à l'utilisatrice simples, non techniques, étape par étape.

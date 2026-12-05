@@ -8,7 +8,7 @@ import { Footer } from "@/components/Footer";
 import { ProfileProvider } from "@/components/ProfileProvider";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://peaussibility.com"),
+  metadataBase: new URL("https://www.peaussibility.com"),
   title: { default: "Peaussibility : la skincare expliquée simplement", template: "%s | Peaussibility" },
   description: "La skincare expliquée simplement, du premier sérum à la routine experte. Ingrédients décodés, alternatives moins chères et routine adaptée à votre peau et à votre budget.",
   openGraph: { siteName: "Peaussibility", locale: "fr_FR", type: "website" },
