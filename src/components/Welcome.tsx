@@ -111,10 +111,7 @@ function Hero({ onStart }: { onStart: () => void }) {
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-blush-50 to-transparent" />
 
       <div className="relative mx-auto max-w-6xl px-4 pt-10 text-center sm:pt-14">
-        <p className="fade-up mx-auto inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-medium text-blush-700 shadow-sm ring-1 ring-blush-200 backdrop-blur">
-          <span className="h-1.5 w-1.5 rounded-full bg-blush-600" /> Diagnostic de peau gratuit
-        </p>
-        <h1 className="fade-up mx-auto mt-6 max-w-5xl font-serif text-[2.6rem] leading-[1.03] tracking-tight [animation-delay:.08s] sm:text-6xl lg:text-[4.5rem]">
+        <h1 className="fade-up mx-auto max-w-5xl font-serif text-[2.6rem] leading-[1.03] tracking-tight [animation-delay:.08s] sm:text-6xl lg:text-[4.5rem]">
           Une routine pensée pour votre peau, <em className="text-blush-600">et pour votre budget.</em>
         </h1>
         <p className="fade-up mx-auto mt-5 max-w-xl text-lg leading-relaxed text-stone-600 [animation-delay:.16s]">

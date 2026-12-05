@@ -29,9 +29,6 @@ export default function Home() {
     <div className="space-y-16">
       <section className="grid grid-cols-1 items-center gap-10 pt-6 md:grid-cols-2">
         <div>
-          <p className="mb-3 inline-block rounded-full bg-blush-100 px-3 py-1 text-xs font-medium text-blush-700">
-            La skincare, sans le marketing
-          </p>
           <h1 className="font-serif text-5xl leading-tight tracking-tight">
             Décodez ce que vous mettez <em className="text-blush-600">sur votre peau</em>.
           </h1>
