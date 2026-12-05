@@ -187,6 +187,7 @@ export function ProductCarousel3D({ items }: { items: Item[] }) {
               >
                 <ProductVisual
                   bare
+                  sizes="(min-width: 640px) 440px, 360px"
                   category={it.product.category}
                   brand={it.product.brand}
                   className="pointer-events-none h-full w-full drop-shadow-[0_18px_22px_rgba(43,37,34,0.16)]"

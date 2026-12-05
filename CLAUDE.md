@@ -41,6 +41,11 @@ routine optimisée sous budget.
 - /routine : bandeau « Adopter cette routine » placé sous la liste des produits suggérés.
 - /suivi, point peau : « Une remarque » et « Photo » côte à côte, deux cases de même hauteur (h-60), empilées sur téléphone. Le point peau ne s'affiche qu'après « Faire mon point peau » (en haut) : il défile maintenant jusqu'à l'écran. Section Avant / après vide = tuile « + Ma première photo » qui ouvre le point peau avec l'appareil photo guidé. Pointillés des tuiles dessinés en SVG (plus de pixels parasites dans les coins).
 
+## Version vitrine (branche `vitrine`, 5 déc. 2026, en attente de validation)
+- La version en ligne (main) est conservée telle quelle ; la refonte vit sur la branche `vitrine` (aperçu Vercel).
+- Visuels produits = rendus studio 3D (three.js) dans public/packshots/<marque>-<categorie>.webp (+ -s.webp 320 px). Générés par scripts/packshots (scene.js = flacons, matières, étiquettes ; render.mjs = rendu dans Chromium). Commande : `npx esbuild scripts/packshots/scene.js --bundle --format=iife --outfile=/tmp/scene.js && node scripts/packshots/render.mjs /tmp/scene.js`. ProductVisual les utilise automatiquement (repli SVG si marque inconnue). À remplacer par de vraies photos avec le vrai catalogue.
+- Welcome.tsx refait façon site vitrine : grand titre, flacons en scène (parallaxe souris + défilement, étiquettes flottantes), bandeau d'ingrédients défilant, « Comment ça marche » avec visuel collant qui change au défilement (3 étapes), bande catalogue horizontale, chiffres réels animés, appel final sur fond sombre. Utilitaires globals.css : .bleed (pleine largeur), .reveal (apparition au défilement), .marquee, .no-scrollbar.
+
 ## Conventions
 - Interface et textes en français. Explications à l'utilisatrice simples, non techniques, étape par étape.
 - Stack : Next.js 15 (App Router), React 19, TypeScript, Tailwind v4 (`@utility` dans globals.css, modificateur important en suffixe `!`).

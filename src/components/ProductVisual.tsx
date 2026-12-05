@@ -31,8 +31,25 @@ export function brandStyle(brand?: string) {
   return (brand && BRAND_STYLE[brand]) || DEFAULT_STYLE;
 }
 
-export function ProductVisual({ category, brand, className = "", bare = false }: { category: Category; brand?: string; className?: string; bare?: boolean }) {
+/** Rendu studio du flacon (public/packshots, généré par scripts/packshots). */
+export function packshotSrc(category: Category, brand?: string) {
+  if (!brand || !BRAND_STYLE[brand]) return null;
+  const b = brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `/packshots/${b}-${category}.webp`;
+}
+
+export function ProductVisual({ category, brand, className = "", bare = false, sizes = "120px" }: { category: Category; brand?: string; className?: string; bare?: boolean; sizes?: string }) {
   const s = (brand && BRAND_STYLE[brand]) || DEFAULT_STYLE;
+  const src = packshotSrc(category, brand);
+  if (src) {
+    const img = <img src={src} srcSet={`${src.replace(".webp", "-s.webp")} 320w, ${src} 900w`} sizes={sizes} alt="" loading="lazy" decoding="async" draggable={false} className={bare ? `object-contain ${className}` : "h-full w-full object-contain"} />;
+    if (bare) return img;
+    return (
+      <div className={`overflow-hidden rounded-xl ${className}`} style={{ background: `linear-gradient(135deg, ${s.bg[0]}, ${s.bg[1]})` }}>
+        {img}
+      </div>
+    );
+  }
   const id = `g-${category}-${(brand ?? "x").replace(/\W/g, "")}`;
   const initial = (brand ?? "S").replace(/[^A-Za-zÀ-ÿ]/g, "").slice(0, 1).toUpperCase();
   const stroke = "rgba(43,37,34,.12)";

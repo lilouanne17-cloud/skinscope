@@ -26,6 +26,41 @@ body {
   letter-spacing: -0.015em;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Section pleine largeur à l'intérieur du conteneur centré */
+.bleed {
+  margin-inline: calc(50% - 50vw);
+}
+
+/* Apparition au défilement */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Bandeau défilant */
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+.marquee {
+  animation: marquee 45s linear infinite;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 ::selection {
   background: var(--color-blush-200);
 }
@@ -68,6 +103,7 @@ main > * {
   animation: float 6s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
