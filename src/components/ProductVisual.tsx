@@ -27,14 +27,18 @@ const SHAPE: Record<Category, Shape> = {
 };
 
 /** Illustration de flacon selon la catégorie et la marque (remplace les photos tant que le catalogue est fictif). */
-export function ProductVisual({ category, brand, className = "" }: { category: Category; brand?: string; className?: string }) {
+export function brandStyle(brand?: string) {
+  return (brand && BRAND_STYLE[brand]) || DEFAULT_STYLE;
+}
+
+export function ProductVisual({ category, brand, className = "", bare = false }: { category: Category; brand?: string; className?: string; bare?: boolean }) {
   const s = (brand && BRAND_STYLE[brand]) || DEFAULT_STYLE;
   const id = `g-${category}-${(brand ?? "x").replace(/\W/g, "")}`;
   const initial = (brand ?? "S").replace(/[^A-Za-zÀ-ÿ]/g, "").slice(0, 1).toUpperCase();
   const stroke = "rgba(43,37,34,.12)";
 
   return (
-    <div className={`overflow-hidden rounded-xl ${className}`}>
+    <div className={bare ? className : `overflow-hidden rounded-xl ${className}`}>
       <svg viewBox="0 0 100 100" className="h-full w-full" role="img" aria-label="Illustration du produit">
         <defs>
           <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
@@ -47,7 +51,7 @@ export function ProductVisual({ category, brand, className = "" }: { category: C
             <stop offset=".45" stopColor="#fff" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <rect width="100" height="100" fill={`url(#${id}-bg)`} />
+        {!bare && <rect width="100" height="100" fill={`url(#${id}-bg)`} />}
         <ellipse cx="50" cy="88" rx="26" ry="4" fill="#000" opacity=".07" />
 
         {SHAPE[category] === "dropper" && (

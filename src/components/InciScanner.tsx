@@ -1,17 +1,15 @@
 "use client";
 
-import { Camera, Image as ImageIcon } from "lucide-react";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { recordScan, resetScans, scansLeft } from "@/lib/quota";
 import { Paywall } from "./Paywall";
+import { AddPhotoTile } from "./AddPhotoTile";
 import { extractInci, prepareImage } from "@/lib/ocr";
 
 type State = { kind: "idle" } | { kind: "reading"; progress: number; label: string } | { kind: "error"; message: string };
 
 export function InciScanner({ onText, compact = false }: { onText: (text: string, photo?: string) => void; compact?: boolean }) {
-  const camera = useRef<HTMLInputElement>(null);
-  const gallery = useRef<HTMLInputElement>(null);
   const [state, setState] = useState<State>({ kind: "idle" });
   const [preview, setPreview] = useState<string | null>(null);
   const [left, setLeft] = useState<number>(Infinity);
@@ -21,15 +19,6 @@ export function InciScanner({ onText, compact = false }: { onText: (text: string
     if (new URLSearchParams(window.location.search).has("reinitialiser-scans")) resetScans();
     setLeft(scansLeft());
   }, []);
-
-  /** Ouvre l'appareil photo ou la galerie, sauf si les scans offerts sont épuisés. */
-  const open = (input: React.RefObject<HTMLInputElement | null>) => {
-    if (scansLeft() <= 0) {
-      setPaywall(true);
-      return;
-    }
-    input.current?.click();
-  };
 
   const handle = async (file?: File) => {
     if (!file) return;
@@ -70,12 +59,15 @@ export function InciScanner({ onText, compact = false }: { onText: (text: string
   };
 
   const busy = state.kind === "reading";
-  const inputs = (
-    <>
-      <input ref={camera} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { handle(e.target.files?.[0]); e.target.value = ""; }} />
-      <input ref={gallery} type="file" accept="image/*" className="hidden" onChange={(e) => { handle(e.target.files?.[0]); e.target.value = ""; }} />
-    </>
-  );
+  const progress = state.kind === "reading" ? state.progress : undefined;
+  /** Scans offerts épuisés : on montre les abonnements au lieu d'ouvrir le sélecteur. */
+  const guard = () => {
+    if (scansLeft() <= 0) {
+      setPaywall(true);
+      return true;
+    }
+    return false;
+  };
   const quota =
     left === Infinity ? null : (
       <p className={`mt-2 text-xs ${left === 0 ? "font-medium text-blush-700" : "text-stone-500"}`}>
@@ -85,54 +77,42 @@ export function InciScanner({ onText, compact = false }: { onText: (text: string
   const status = (
     <>
       {paywall && <Paywall onClose={() => setPaywall(false)} />}
-      {state.kind === "reading" && (
-        <div className="mt-3">
-          <div className="mb-1 flex justify-between text-xs text-stone-600">
-            <span>{state.label}</span>
-            <span>{Math.round(state.progress * 100)} %</span>
-          </div>
-          <div className="h-1.5 rounded-full bg-blush-100">
-            <div className="h-1.5 rounded-full bg-blush-600 transition-all" style={{ width: `${Math.max(5, state.progress * 100)}%` }} />
-          </div>
-        </div>
-      )}
-      {state.kind === "error" && <p className="mt-3 text-sm text-rose-700">{state.message}</p>}
+      {state.kind === "reading" && <p className="mt-2 text-xs text-stone-600">{state.label}</p>}
+      {state.kind === "error" && <p className="mt-2 text-sm text-rose-700">{state.message}</p>}
     </>
   );
   if (compact) {
     return (
       <div>
-        <div className="flex gap-2">
-          <button type="button" disabled={busy} onClick={() => open(camera)} className="btn-primary flex-1 px-3! disabled:opacity-50"><Camera className="h-4 w-4" /> Photo</button>
-          <button type="button" disabled={busy} onClick={() => open(gallery)} className="btn-ghost flex-1 px-3! disabled:opacity-50"><ImageIcon className="h-4 w-4" /> Galerie</button>
-        </div>
-        {inputs}
+        <AddPhotoTile label="Ajouter une photo" hint="Liste d'ingrédients" preview={preview} busy={busy} progress={progress} onOpen={guard} onFile={handle} />
         {quota}
         {status}
       </div>
     );
   }
   return (
-    <div className="rounded-2xl border-2 border-dashed border-blush-200 bg-blush-50 p-4">
-      <div className="flex flex-wrap items-center gap-3">
-        {preview && <img src={preview} alt="Photo de l'emballage" className="h-16 w-16 rounded-lg object-cover" />}
-        <div className="min-w-48 flex-1">
+    <div className="rounded-2xl border border-blush-200 bg-blush-50 p-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <AddPhotoTile
+          label="Ajouter une photo"
+          hint="Appareil photo ou galerie"
+          preview={preview}
+          busy={busy}
+          progress={progress}
+          onOpen={guard}
+          onFile={handle}
+          className="sm:w-48! sm:shrink-0"
+        />
+        <div className="min-w-0 flex-1">
           <div className="font-medium">Scanner un produit</div>
-          <p className="text-sm text-stone-600">Prenez en photo la liste d&apos;ingrédients au dos de l&apos;emballage.</p>
+          <p className="text-sm text-stone-600">Prenez en photo la liste d&apos;ingrédients au dos de l&apos;emballage : on la lit pour vous.</p>
+          <p className="mt-2 text-xs text-stone-500">
+            Photo nette, bien éclairée, sans reflet, liste à plat. La photo est lue sur votre appareil et n&apos;est envoyée nulle part.
+          </p>
+          {quota}
+          {status}
         </div>
-        <button type="button" disabled={busy} onClick={() => open(camera)} className="btn-primary disabled:opacity-50">
-          <Camera className="h-4 w-4" /> Prendre en photo
-        </button>
-        <button type="button" disabled={busy} onClick={() => open(gallery)} className="btn-ghost disabled:opacity-50">
-          <ImageIcon className="h-4 w-4" /> Choisir une photo
-        </button>
-        {inputs}
       </div>
-      {quota}
-      {status}
-      <p className="mt-2 text-xs text-stone-500">
-        Astuce : photo nette, bien éclairée, sans reflet, liste à plat. La photo est lue sur votre appareil et n&apos;est envoyée nulle part.
-      </p>
     </div>
   );
 }

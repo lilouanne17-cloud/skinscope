@@ -224,9 +224,7 @@ function CardFront({ slot, onPick, onZoom }: { slot: Slot; onPick: (s: Slot) => 
         </>
       )}
       {mode === "photo" && (
-        <div className="flex flex-1 flex-col justify-center gap-3 text-center">
-          <Camera className="mx-auto h-12 w-12 text-blush-600" strokeWidth={1.3} />
-          <p className="text-sm text-stone-600">Photographiez la liste d&apos;ingrédients au dos du produit.</p>
+        <div className="flex flex-1 flex-col justify-center text-center">
           <InciScanner compact onText={(t, photo) => onPick({ kind: "inci", name: "Produit scanné", inci: t, photo })} />
         </div>
       )}

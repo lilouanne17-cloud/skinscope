@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarCheck, Camera, Info, SlidersHorizontal, Trash2, TrendingUp, TriangleAlert, X } from "lucide-react";
+import { CalendarCheck, Info, SlidersHorizontal, Trash2, TrendingUp, TriangleAlert, X } from "lucide-react";
 import { EvolutionChart } from "@/components/EvolutionChart";
 import { PhotoCapture } from "@/components/PhotoCapture";
+import { AddPhotoTile } from "@/components/AddPhotoTile";
 import { PhotoCompare } from "@/components/PhotoCompare";
 import { useProfile } from "@/components/ProfileProvider";
 import { ProductThumb, scoreColor } from "@/components/ui";
@@ -334,13 +335,17 @@ function CheckInForm({ metrics, ghost, onSave, onCancel }: { metrics: Metric[]; 
         </div>
         <div>
           <div className="label">Photo (facultatif)</div>
-          <button
-            type="button"
-            onClick={() => setCamera(true)}
-            className="flex aspect-[3/4] w-28 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-stone-300 text-sm text-stone-600 hover:border-blush-500"
-          >
-            {photo ? <img src={photo} alt="Ma photo du jour" className="h-full w-full object-cover" /> : <span className="flex flex-col items-center gap-1"><Camera className="h-5 w-5" /> Prendre</span>}
-          </button>
+          <AddPhotoTile
+            label="Ma photo du jour"
+            hint="Guidée, 10 s"
+            preview={photo}
+            aspect="aspect-[3/4]"
+            className="w-36!"
+            onOpen={() => {
+              setCamera(true);
+              return true;
+            }}
+          />
           {camera && <PhotoCapture ghost={ghost} onClose={() => setCamera(false)} onPhoto={(p) => { setPhoto(p); setCamera(false); }} />}
           <p className="mt-1 text-xs text-stone-500">{ghost ? "Votre photo précédente s'affiche en transparence pour vous replacer pareil." : "Elle servira de point de départ pour votre avant/après."}</p>
         </div>

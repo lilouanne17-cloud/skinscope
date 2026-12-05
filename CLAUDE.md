@@ -34,6 +34,9 @@ routine optimisée sous budget.
 - Logo = pastille « S » + nom (components/Logo.tsx). Menu avec icônes lucide (Header.tsx). Pied de page avec plan du site (components/Footer.tsx, masqué sur « / »).
 - globals.css : cartes cliquables (a.card, button.card) qui se soulèvent au survol, apparition douce des pages (fade-up), contour clavier visible, animations coupées si « réduire les animations ».
 
+- Carrousel 3D (components/ProductCarousel3D.tsx) en haut de /decouvrir : 6 mieux notés (1 par catégorie), anneau CSS 3D, glisser avec inertie + ressort, flèches, clavier, lecture auto (pause au survol), halo à la couleur de la marque. Inspiration demandée : prompt Movento « 3D can carousel » (page non lue : movento.dev bloqué par le réseau de l'environnement, la propriétaire a refusé l'environnement dédié).
+- Tuiles « + » pour ajouter une photo (components/AddPhotoTile.tsx) : /analyser, cartes /associer, point peau /suivi. Un seul bouton (le téléphone propose appareil photo ou galerie), onde au survol, progression pendant la lecture, « Changer » sur l'aperçu. onOpen sert au quota de scans (fenêtre d'abonnement) et à l'appareil photo guidé.
+
 ## Conventions
 - Interface et textes en français. Explications à l'utilisatrice simples, non techniques, étape par étape.
 - Stack : Next.js 15 (App Router), React 19, TypeScript, Tailwind v4 (`@utility` dans globals.css, modificateur important en suffixe `!`).
