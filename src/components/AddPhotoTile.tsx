@@ -43,10 +43,16 @@ export function AddPhotoTile({
       onClick={open}
       aria-label={preview ? `${label} : changer la photo` : label}
       aria-busy={busy}
-      className={`group relative isolate flex w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed text-center transition duration-300 ${aspect} ${
-        preview ? "border-transparent" : "border-blush-200 bg-white/70 hover:border-blush-500 hover:bg-blush-50 active:scale-[.98]"
+      className={`group relative isolate flex w-full flex-col items-center justify-center overflow-hidden rounded-2xl text-center transition duration-300 ${aspect} ${
+        preview ? "" : "bg-white/70 hover:bg-blush-50 active:scale-[.98]"
       } ${className}`}
     >
+      {/* Pointillés dessinés en SVG : plus nets que border-dashed dans les coins arrondis */}
+      {!preview && (
+        <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full text-blush-200 transition-colors duration-300 group-hover:text-blush-500">
+          <rect x="1" y="1" rx="15" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="7 6" style={{ width: "calc(100% - 2px)", height: "calc(100% - 2px)" }} />
+        </svg>
+      )}
       {preview ? (
         <>
           <img src={preview} alt="" className="photo-pop absolute inset-0 -z-10 h-full w-full object-cover" />

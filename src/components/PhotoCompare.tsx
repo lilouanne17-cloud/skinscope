@@ -2,10 +2,11 @@
 
 import { ChevronsLeftRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { AddPhotoTile } from "./AddPhotoTile";
 import { daysBetween, formatDate, globalScore, type CheckIn } from "@/lib/tracking";
 
 /** Avant / après : deux photos superposées, un curseur à glisser pour passer de l'une à l'autre. */
-export function PhotoCompare({ checkIns }: { checkIns: CheckIn[] }) {
+export function PhotoCompare({ checkIns, onAdd }: { checkIns: CheckIn[]; onAdd?: () => void }) {
   const shots = [...checkIns].filter((c) => c.photo).sort((a, b) => a.date.localeCompare(b.date));
   const n = shots.length;
   const [before, setBefore] = useState(0);
@@ -23,9 +24,18 @@ export function PhotoCompare({ checkIns }: { checkIns: CheckIn[] }) {
 
   if (n === 0) {
     return (
-      <p className="text-sm text-stone-600">
-        Ajoutez une photo à votre prochain point peau : vous pourrez comparer votre peau d&apos;un point à l&apos;autre.
-      </p>
+      <div className="flex flex-col items-center gap-4 sm:flex-row">
+        {onAdd && (
+          <AddPhotoTile label="Ma première photo" hint="Guidée, 10 s" aspect="aspect-[3/4]" className="w-40! shrink-0" onOpen={() => { onAdd(); return true; }} />
+        )}
+        <div className="text-sm text-stone-600">
+          <p className="font-medium text-ink">Pas encore de photo.</p>
+          <p className="mt-1">
+            Prenez une photo de votre visage aujourd&apos;hui, puis une autre au prochain point peau : les deux s&apos;afficheront ici, côte à côte,
+            avec un curseur pour comparer.
+          </p>
+        </div>
+      </div>
     );
   }
 
@@ -36,6 +46,9 @@ export function PhotoCompare({ checkIns }: { checkIns: CheckIn[] }) {
     return (
       <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
         <img src={A.photo} alt={`Photo du ${formatDate(A.date)}`} className="aspect-[3/4] w-40 rounded-xl object-cover" />
+        {onAdd && (
+          <AddPhotoTile label="Photo d'après" hint="Au prochain point" aspect="aspect-[3/4]" className="w-40! shrink-0" onOpen={() => { onAdd(); return true; }} />
+        )}
         <p className="text-sm text-stone-600">
           Première photo enregistrée le {formatDate(A.date, { day: "numeric", month: "long" })}. Au prochain point peau, reprenez-en une au même
           endroit et avec la même lumière : l&apos;avant/après apparaîtra ici.

@@ -39,7 +39,7 @@ routine optimisée sous budget.
 
 - /produits, filtre Budget : une seule barre (BudgetSlider dans ProductExplorer.tsx) pour produit, /100 ml ou /mois, échelle racine carrée (précision sur les petits prix), histogramme des produits qui s'allume en direct, « N dans ce budget ». Plus de champs min/max ni de raccourcis ≤ 10 €.
 - /routine : bandeau « Adopter cette routine » placé sous la liste des produits suggérés.
-- /suivi, point peau : « Une remarque » et « Photo » côte à côte, deux cases de même hauteur (h-60), empilées sur téléphone.
+- /suivi, point peau : « Une remarque » et « Photo » côte à côte, deux cases de même hauteur (h-60), empilées sur téléphone. Le point peau ne s'affiche qu'après « Faire mon point peau » (en haut) : il défile maintenant jusqu'à l'écran. Section Avant / après vide = tuile « + Ma première photo » qui ouvre le point peau avec l'appareil photo guidé. Pointillés des tuiles dessinés en SVG (plus de pixels parasites dans les coins).
 
 ## Conventions
 - Interface et textes en français. Explications à l'utilisatrice simples, non techniques, étape par étape.

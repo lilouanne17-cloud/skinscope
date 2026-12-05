@@ -48,7 +48,14 @@ export default function SuiviPage() {
   const { profile, isSet } = useProfile();
   const [t, setT] = useState<Tracking>(EMPTY_TRACKING);
   const [loaded, setLoaded] = useState(false);
-  const [formOpen, setFormOpen] = useState(false);
+  const [formOpen, setFormOpenState] = useState(false);
+  const [startCamera, setStartCamera] = useState(false);
+  // Ouvre le point peau et le fait défiler jusqu'à l'écran (sinon il s'ouvre hors de vue)
+  const setFormOpen = (open: boolean, camera = false) => {
+    setStartCamera(camera);
+    setFormOpenState(open);
+    if (open) requestAnimationFrame(() => document.getElementById("point-peau")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
   const [warning, setWarning] = useState("");
 
   useEffect(() => {
@@ -121,6 +128,7 @@ export default function SuiviPage() {
 
       {formOpen && (
         <CheckInForm
+          startCamera={startCamera}
           metrics={metrics}
           ghost={sorted.find((c) => c.photo)?.photo}
           onCancel={() => setFormOpen(false)}
@@ -203,7 +211,7 @@ export default function SuiviPage() {
       {sorted.length > 0 && (
         <section className="card p-5">
           <h2 className="mb-3 font-serif text-2xl">Avant / après</h2>
-          <PhotoCompare checkIns={t.checkIns} />
+          <PhotoCompare checkIns={t.checkIns} onAdd={formOpen ? undefined : () => setFormOpen(true, true)} />
         </section>
       )}
 
@@ -260,8 +268,8 @@ function confirmDelete(c: CheckIn) {
   }
 }
 
-function CheckInForm({ metrics, ghost, onSave, onCancel }: { metrics: Metric[]; ghost?: string; onSave: (c: CheckIn) => void; onCancel: () => void }) {
-  const [camera, setCamera] = useState(false);
+function CheckInForm({ metrics, ghost, startCamera, onSave, onCancel }: { metrics: Metric[]; ghost?: string; startCamera?: boolean; onSave: (c: CheckIn) => void; onCancel: () => void }) {
+  const [camera, setCamera] = useState(!!startCamera);
   const [ratings, setRatings] = useState<Partial<Record<Metric, number>>>({});
   const [reaction, setReaction] = useState<CheckIn["reaction"]>("aucune");
   const [context, setContext] = useState<Context[]>([]);
@@ -270,7 +278,7 @@ function CheckInForm({ metrics, ghost, onSave, onCancel }: { metrics: Metric[]; 
   const complete = metrics.every((m) => ratings[m] != null);
 
   return (
-    <section className="card space-y-6 p-5 sm:p-6">
+    <section id="point-peau" className="card scroll-mt-28 space-y-6 p-5 sm:p-6">
       <div className="flex items-start justify-between">
         <div>
           <h2 className="font-serif text-2xl">Mon point peau du {formatDate(today(), { day: "numeric", month: "long" })}</h2>
