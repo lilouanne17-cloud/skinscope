@@ -328,19 +328,19 @@ function CheckInForm({ metrics, ghost, onSave, onCancel }: { metrics: Metric[]; 
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
-        <div>
-          <label className="label">Une remarque (facultatif)</label>
-          <textarea className="input min-h-20" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. : bouton sur le menton, peau plus douce depuis le nouveau sérum…" />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col">
+          <label htmlFor="note" className="label">Une remarque (facultatif)</label>
+          <textarea id="note" className="input h-60 resize-none rounded-2xl! p-4! leading-relaxed" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. : bouton sur le menton, peau plus douce depuis le nouveau sérum…" />
+          <p className="mt-1 text-xs text-stone-500">Ce que vous avez remarqué depuis le dernier point.</p>
         </div>
-        <div>
+        <div className="flex flex-col">
           <div className="label">Photo (facultatif)</div>
           <AddPhotoTile
             label="Ma photo du jour"
             hint="Guidée, 10 s"
             preview={photo}
-            aspect="aspect-[3/4]"
-            className="w-36!"
+            aspect="h-60"
             onOpen={() => {
               setCamera(true);
               return true;
