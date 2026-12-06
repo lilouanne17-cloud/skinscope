@@ -1,9 +1,10 @@
 "use client";
 
-import { Crown, FlaskConical, LineChart, ScanLine, Search, Sparkles, type LucideIcon } from "lucide-react";
+import { Crown, FlaskConical, LineChart, ScanLine, Search, Sparkles, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { usePathname } from "next/navigation";
+import { useAccount } from "./AccountProvider";
 import { useProfile } from "./ProfileProvider";
 import { SKIN_TYPES } from "@/lib/labels";
 
@@ -19,6 +20,7 @@ const NAV: { href: string; label: string; icon: LucideIcon }[] = [
 export function Header() {
   const path = usePathname();
   const { profile, isSet } = useProfile();
+  const account = useAccount();
   if (path === "/") {
     // Pendant le questionnaire : en-tête minimal pour ne pas distraire.
     return (
@@ -33,9 +35,30 @@ export function Header() {
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex items-center justify-between gap-4 pt-3">
           <Logo />
-          <Link href="/profil" className={isSet ? "btn-ghost py-1.5!" : "btn-primary py-1.5!"}>
-            {isSet ? `Peau ${SKIN_TYPES[profile.skinType!].toLowerCase()}` : "Mon profil peau"}
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link href="/profil" className={`whitespace-nowrap ${isSet ? "btn-ghost py-1.5!" : "btn-primary py-1.5!"}`}>
+              {isSet ? (
+                `Peau ${SKIN_TYPES[profile.skinType!].toLowerCase()}`
+              ) : (
+                <>
+                  <span className="sm:hidden">Mon profil</span>
+                  <span className="max-sm:hidden">Mon profil peau</span>
+                </>
+              )}
+            </Link>
+            {account.enabled && (
+              <Link
+                href={account.user ? "/compte" : "/connexion"}
+                aria-label={account.user ? "Mon compte" : "Se connecter"}
+                className={`relative flex h-10 w-10 items-center justify-center rounded-full border bg-white transition ${
+                  path.startsWith("/compte") || path.startsWith("/connexion") ? "border-ink" : "border-stone-300 hover:border-stone-500"
+                }`}
+              >
+                <UserRound className="h-5 w-5" strokeWidth={1.7} />
+                {account.user && <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />}
+              </Link>
+            )}
+          </div>
         </div>
         <nav className="-mx-4 flex gap-1 overflow-x-auto px-4 py-2 text-sm [scrollbar-width:none]">
           {NAV.map((n) => {

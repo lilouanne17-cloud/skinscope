@@ -12,7 +12,7 @@ import { ProductThumb, scoreColor } from "@/components/ui";
 import { CONCERNS, SKIN_TYPES } from "@/lib/labels";
 import { PLAN_BY_ID } from "@/lib/plans";
 import { eur, monthlyCost } from "@/lib/pricing";
-import { applyPreviewFromUrl, isPremium } from "@/lib/quota";
+import { useAccount } from "@/components/AccountProvider";
 import { buildRoutine, ESSENTIAL_STEPS, STEPS, type BudgetMode, type StepId } from "@/lib/routine";
 import type { Concern, SkinType } from "@/lib/types";
 
@@ -35,12 +35,7 @@ export default function RoutinePage() {
   const [budget, setBudget] = useState(60);
   // null = assistant pas encore commencé ; un nombre = étape de l'assistant ; "resultat" = routine affichée
   const [view, setView] = useState<number | "resultat" | null>(null);
-  const [premium, setPremium] = useState(false);
-
-  useEffect(() => {
-    applyPreviewFromUrl();
-    setPremium(isPremium());
-  }, []);
+  const premium = useAccount().plan !== "gratuit";
   useEffect(() => {
     if (ready && view === null) setView(isSet ? "resultat" : 0);
   }, [ready, isSet, view]);

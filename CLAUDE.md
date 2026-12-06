@@ -61,6 +61,15 @@ routine optimisée sous budget.
 - Diagnostic (Quiz.tsx) : produits 2 à 4 de la routine remplacés par LockedPick (plus de photo devinable).
 - Aperçu abonnée pour la propriétaire en attendant Stripe : /routine?apercu=premium (et ?apercu=gratuit pour revenir), via lib/quota.ts applyPreviewFromUrl. Protection seulement côté navigateur : la vraie protection viendra avec comptes + Stripe (données de routine servies par le serveur).
 
+## Comptes + paiement (6 déc. 2026, branche `comptes`, aperçu skinscope-git-comptes-la-8aa3.vercel.app)
+- Comptes : Supabase (auth e-mail + mot de passe, @supabase/ssr). Clés lues dans src/lib/supabase/env.ts (NEXT_PUBLIC_SUPABASE_URL / _ANON_KEY, SUPABASE_SERVICE_ROLE_KEY), à ajouter via l'intégration Supabase de Vercel. Sans clés, le site marche comme avant (pas de bouton compte, « ouvre bientôt »).
+- Table `accounts` (supabase/schema.sql, à coller une fois dans le SQL Editor) : profil peau, client Stripe, formule. Lecture de sa ligne seulement (RLS), écritures par le serveur (clé service).
+- Paiement : Stripe, seule variable STRIPE_SECRET_KEY (mode test). Produits et prix créés automatiquement au premier achat d'après lib/plans.ts (lookup_key peaussibility_<plan>_<cycle>, TTC). Espace client Stripe (portail) créé automatiquement. Pas de webhook : l'état est relu chez Stripe (lib/billing/stripe.ts syncPlan) au retour du paiement, sur /compte, et si l'info a plus d'une heure (planOf).
+- Pages : /connexion (connexion, inscription, mot de passe oublié), /mot-de-passe, /compte (formule, gérer via Stripe, profil, déconnexion, suppression du compte), /auth/callback. API : /api/compte, /api/compte/abonnement, /api/compte/supprimer, /api/profil, /api/paiement/session, /api/paiement/portail. middleware.ts rafraîchit la session.
+- components/AccountProvider.tsx (useAccount : user, plan, refresh, signOut) ; le profil peau se synchronise avec le compte (ProfileProvider). /routine débloquée selon la formule du compte (plus de ?apercu=premium). PayButton sur /abonnement.
+- /confidentialite mise à jour (compte, Supabase UE, Stripe, suppression).
+- À faire par la propriétaire : intégration Supabase dans Vercel (région UE), coller schema.sql, Supabase > Authentication > URL Configuration (Site URL https://www.peaussibility.com, Redirect URLs https://www.peaussibility.com/** et https://skinscope-git-*-la-8aa3.vercel.app/**), compte Stripe en test + STRIPE_SECRET_KEY dans Vercel. Avant le mode réel : CGV + mentions légales (SIRET), Vercel Pro, e-mails d'inscription via un vrai service (limite d'envoi de Supabase gratuit).
+
 ## Conventions
 - Interface et textes en français. Explications à l'utilisatrice simples, non techniques, étape par étape.
 - Stack : Next.js 15 (App Router), React 19, TypeScript, Tailwind v4 (`@utility` dans globals.css, modificateur important en suffixe `!`).

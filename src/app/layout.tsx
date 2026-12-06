@@ -5,6 +5,7 @@ import "@fontsource-variable/inter";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { AccountProvider } from "@/components/AccountProvider";
 import { ProfileProvider } from "@/components/ProfileProvider";
 
 export const metadata: Metadata = {
@@ -18,11 +19,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr">
       <body className="min-h-screen antialiased">
+        <AccountProvider>
         <ProfileProvider>
           <Header />
           <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
           <Footer />
         </ProfileProvider>
+        </AccountProvider>
       </body>
     </html>
   );

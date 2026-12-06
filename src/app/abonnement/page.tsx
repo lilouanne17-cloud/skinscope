@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { PLAN_BY_ID, type PlanId } from "@/lib/plans";
 import { eur } from "@/lib/pricing";
+import { PayButton } from "@/components/PayButton";
 
 export const metadata = { title: "Votre abonnement", robots: { index: false } };
 
@@ -32,13 +33,23 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
       {free ? (
         <Link href="/produits?sort=pertinence" className="btn-primary w-full py-3.5!">Accéder à mon espace</Link>
       ) : (
-        <div className="card space-y-3 p-6 text-center">
-          <p className="font-medium">Le paiement en ligne arrive très bientôt</p>
-          <p className="text-sm text-stone-600">
-            Votre diagnostic est enregistré. En attendant l&apos;ouverture des abonnements, profitez gratuitement de toutes les fonctionnalités.
-          </p>
-          <Link href="/routine" className="btn-primary w-full py-3.5!">Voir ma routine complète</Link>
-        </div>
+        <>
+          {plan.yearly && (
+            <div className="flex rounded-full bg-stone-100 p-1 text-sm">
+              <Link href={`/abonnement?plan=${plan.id}&cycle=mensuel`} className={`flex-1 rounded-full px-3 py-2 text-center ${!annual ? "bg-white font-medium shadow-sm" : "text-stone-600"}`}>
+                Mensuel
+              </Link>
+              <Link href={`/abonnement?plan=${plan.id}&cycle=annuel`} className={`flex-1 rounded-full px-3 py-2 text-center ${annual ? "bg-white font-medium shadow-sm" : "text-stone-600"}`}>
+                Annuel · {Math.round((1 - plan.yearly / (plan.monthly * 12)) * 100)} % d&apos;économie
+              </Link>
+            </div>
+          )}
+          <PayButton
+            plan={plan.id as "premium" | "pro"}
+            cycle={annual ? "annuel" : "mensuel"}
+            label={`Payer ${annual ? `${eur(plan.yearly!)} par an` : `${eur(plan.monthly)} par mois`}`}
+          />
+        </>
       )}
       <p className="text-center text-sm">
         <Link href="/tarifs" className="inline-block py-2 text-stone-500 hover:underline">Comparer les formules</Link>
