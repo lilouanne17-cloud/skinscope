@@ -53,7 +53,7 @@ routine optimisée sous budget.
 - Renommé partout dans l'interface (logo, icône d'onglet, image de partage, titres, pied de page, crédits).
 - Volontairement gardés : clés localStorage `skinscope-*` (sinon les données des utilisatrices seraient perdues), adresse du site = https://www.peaussibility.com (peaussibility.com redirige en 308 vers www, réglé dans Vercel) dans robots.ts, sitemap.ts, layout.tsx (metadataBase) et /confidentialite ; nom du dépôt GitHub et du projet Vercel.
 
-## Refonte recherche + routine payante (6 déc. 2026, branche `vitrine`)
+## Refonte recherche + routine payante (6 déc. 2026, en ligne)
 - Demande : plus épuré, pro, « pas comme une recherche sur Temu », type de peau / préoccupations en cases à sélectionner, pas tout gratuit.
 - components/choices.tsx : ChoiceCard (case avec icône, titre, explication, coche), SkinPicker, ConcernPicker, textes SKIN_INFO / CONCERN_INFO. Utilisés sur /produits, /routine, /profil.
 - /produits (ProductExplorer.tsx) : recherche en grand, puis « Quel soin cherchez-vous ? » = tuiles photo par catégorie (photo du produit le mieux noté, nombre de produits), puis pastilles Type de peau / Besoin / Budget / Composition qui ouvrent un panneau de cases (bas de l'écran sur téléphone, rendu par createPortal car les ancêtres animés cassent position:fixed), filtres actifs en étiquettes supprimables, grille de cartes photo (ProductCard), puis « Bien choisir » (conseils par catégorie CAT_TIPS) et « Comment lire une fiche ».
