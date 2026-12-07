@@ -31,7 +31,15 @@ function ConnexionForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(params.get("erreur") === "lien" ? "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau." : "");
+  const erreur = params.get("erreur");
+  const [error, setError] = useState(
+    erreur === "lien"
+      ? "Ce lien a expiré ou a déjà servi. Connectez-vous, ou demandez un nouveau lien."
+      : erreur === "reset"
+        ? "Ce lien ne fonctionne pas ici. Redemandez-le, puis ouvrez-le dans le même navigateur que ce site."
+        : "",
+  );
+  const confirmed = params.get("confirme") === "1";
   const [sent, setSent] = useState<null | "confirmation" | "oubli">(null);
 
   useEffect(() => {
@@ -144,6 +152,9 @@ function ConnexionForm() {
             />
             {mode === "inscription" && <p className="mt-1 text-xs text-stone-500">8 caractères minimum.</p>}
           </div>
+        )}
+        {confirmed && !error && (
+          <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-900">Votre adresse est confirmée. Connectez-vous pour continuer.</p>
         )}
         {error && <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800">{error}</p>}
         <button type="submit" disabled={busy} className="btn-primary w-full py-3.5! disabled:opacity-60">
