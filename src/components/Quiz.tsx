@@ -17,6 +17,7 @@ import { LockedPick } from "./Locked";
 import { ProductThumb } from "./ui";
 import { PlanPicker } from "./PlanPicker";
 import { Welcome } from "./Welcome";
+import { haptic } from "@/lib/haptic";
 
 type Goal = "routine" | "probleme" | "economiser" | "comprendre";
 
@@ -179,6 +180,16 @@ export function Quiz() {
   useEffect(() => {
     document.documentElement.dataset.hero = "dark";
     return () => void delete document.documentElement.dataset.hero;
+  }, []);
+
+  // Légère vibration à chaque bouton ou lien touché sur l'accueil et dans le questionnaire
+  useEffect(() => {
+    const on = (e: MouseEvent) => {
+      const el = (e.target as Element | null)?.closest?.("button, a, [role=button]");
+      if (el && !(el as HTMLButtonElement).disabled) haptic();
+    };
+    document.addEventListener("click", on, true);
+    return () => document.removeEventListener("click", on, true);
   }, []);
 
   useEffect(() => {
