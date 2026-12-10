@@ -10,6 +10,7 @@ import { AnalysisSummary, IngredientTable, ScoreBadge, scoreColor } from "@/comp
 import { useProfile } from "@/components/ProfileProvider";
 import { InciScanner } from "@/components/InciScanner";
 import { Pairings } from "@/components/Pairings";
+import { PageHero } from "@/components/DarkBand";
 
 const EXAMPLES = [
   {
@@ -36,12 +37,10 @@ export default function AnalyserPage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="font-serif text-4xl">Analyser une composition</h1>
-        <p className="mt-1 text-stone-600">
-          Scannez ou collez la liste d&apos;ingrédients (INCI) de n&apos;importe quel produit, même s&apos;il n&apos;est pas dans l&apos;annuaire.
-        </p>
-      </div>
+      <PageHero
+        title="Analyser une composition"
+        text="Scannez ou collez la liste d'ingrédients (INCI) de n'importe quel produit, même s'il n'est pas dans l'annuaire."
+      />
 
       <div className="card space-y-3 p-5">
         <InciScanner onText={(t) => { setText(t); setSubmitted(t); setFromPhoto(true); }} />

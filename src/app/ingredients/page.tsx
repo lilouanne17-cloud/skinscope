@@ -1,4 +1,5 @@
 import { IngredientExplorer } from "@/components/IngredientExplorer";
+import { PageHero } from "@/components/DarkBand";
 
 export const metadata = {
   title: "Dictionnaire des ingrédients",
@@ -7,9 +8,8 @@ export const metadata = {
 
 export default function IngredientsPage() {
   return (
-    <div>
-      <h1 className="font-serif text-4xl">Dictionnaire des ingrédients</h1>
-      <p className="mt-1 text-stone-600">Rôle, note, comédogénicité et potentiel irritant de chaque ingrédient INCI.</p>
+    <div className="space-y-10">
+      <PageHero title="Dictionnaire des ingrédients" text="Rôle, note, comédogénicité et potentiel irritant de chaque ingrédient INCI." />
       <IngredientExplorer />
     </div>
   );

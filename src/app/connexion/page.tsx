@@ -7,6 +7,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAccount } from "@/components/AccountProvider";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { PageHero } from "@/components/DarkBand";
 
 type Mode = "connexion" | "inscription" | "oubli";
 
@@ -176,10 +177,7 @@ function ConnexionForm() {
 export default function ConnexionPage() {
   return (
     <div className="mx-auto max-w-md space-y-6">
-      <div className="text-center">
-        <h1 className="font-serif text-4xl">Mon compte</h1>
-        <p className="mt-2 text-stone-600">Retrouvez votre profil et votre routine sur tous vos appareils.</p>
-      </div>
+      <PageHero center width="max-w-md" title="Mon compte" text="Retrouvez votre profil et votre routine sur tous vos appareils." />
       <Suspense>
         <ConnexionForm />
       </Suspense>

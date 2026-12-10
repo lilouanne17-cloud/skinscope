@@ -30,6 +30,7 @@ import {
   type Metric,
   type Tracking,
 } from "@/lib/tracking";
+import { PageHero } from "@/components/DarkBand";
 
 const ADVICE_STYLE: Record<Advice["kind"], { icon: typeof Info; cls: string }> = {
   alerte: { icon: TriangleAlert, cls: "border-rose-200 bg-rose-50 text-rose-900" },
@@ -84,32 +85,31 @@ export default function SuiviPage() {
 
   if (!isSet) {
     return (
-      <div className="mx-auto max-w-lg py-10 text-center">
-        <CalendarCheck className="mx-auto h-12 w-12 text-blush-600" strokeWidth={1.4} />
-        <h1 className="mt-4 font-serif text-4xl">Mon suivi peau</h1>
-        <p className="mt-2 text-stone-600">Pour suivre l&apos;évolution de votre peau, commencez par votre diagnostic : il ne prend que 2 minutes.</p>
-        <Link href="/" className="btn-primary mt-6">Faire mon diagnostic</Link>
-      </div>
+      <PageHero center width="max-w-lg" title="Mon suivi peau" text="Pour suivre l'évolution de votre peau, commencez par votre diagnostic : il ne prend que 2 minutes.">
+        <CalendarCheck className="mx-auto mt-6 h-10 w-10 text-blush-200" strokeWidth={1.4} />
+        <Link href="/" className="btn mt-6 bg-white text-noir hover:bg-blush-100">Faire mon diagnostic</Link>
+      </PageHero>
     );
   }
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-serif text-4xl">Mon suivi peau</h1>
-          <p className="mt-1 text-stone-600">
+      <PageHero
+        title="Mon suivi peau"
+        text={
+          <>
             Peau {SKIN_TYPES[profile.skinType!].toLowerCase()}
             {profile.concerns.length > 0 && <> · {profile.concerns.map((c) => CONCERNS[c].toLowerCase()).join(", ")}</>}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/" className="btn-ghost py-2!">Réévaluer mon profil</Link>
+          </>
+        }
+      >
+        <div className="fade-up mt-6 flex flex-wrap gap-2 [animation-delay:.16s]">
           {!formOpen && (
-            <button onClick={() => setFormOpen(true)} className="btn-primary py-2!">Faire mon point peau</button>
+            <button onClick={() => setFormOpen(true)} className="btn bg-white py-2.5! text-noir hover:bg-blush-100">Faire mon point peau</button>
           )}
+          <Link href="/" className="btn py-2.5! text-white ring-1 ring-white/25 hover:bg-white/10">Réévaluer mon profil</Link>
         </div>
-      </div>
+      </PageHero>
 
       {warning && <p className="rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{warning}</p>}
 

@@ -7,6 +7,7 @@ import { analyzeProduct } from "@/lib/analyze";
 import { CONCERNS, FLAGS, PREGNANCY, SKIN_TYPES } from "@/lib/labels";
 import { eur } from "@/lib/pricing";
 import { RatingPill, ScoreBadge } from "@/components/ui";
+import { DarkBand } from "@/components/DarkBand";
 
 export function generateStaticParams() {
   return INGREDIENTS.map((i) => ({ slug: i.slug }));
@@ -42,28 +43,29 @@ export default async function IngredientPage({ params }: { params: Promise<{ slu
 
   return (
     <div className="space-y-8">
-      <nav className="text-sm text-stone-500">
+      <DarkBand width="max-w-6xl">
+      <nav className="text-sm text-white/50">
         <Link href="/ingredients" className="hover:underline">Ingrédients</Link> › {i.name}
       </nav>
-      <section className="grid gap-6 md:grid-cols-[1fr_300px]">
+      <section className="mt-6 grid gap-6 md:grid-cols-[1fr_300px]">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-serif text-4xl">{i.name}</h1>
+            <h1 className="font-serif text-4xl tracking-tight sm:text-5xl">{i.name}</h1>
             <RatingPill rating={i.rating} />
           </div>
-          <p className="mt-1 font-mono text-sm text-stone-500">INCI : {i.inci}</p>
-          {i.aliases.length > 0 && <p className="text-xs text-stone-500">Aussi : {i.aliases.join(", ")}</p>}
-          <p className="mt-4 max-w-2xl text-lg text-stone-700">{i.description}</p>
+          <p className="mt-2 font-mono text-sm text-white/50">INCI : {i.inci}</p>
+          {i.aliases.length > 0 && <p className="text-xs text-white/45">Aussi : {i.aliases.join(", ")}</p>}
+          <p className="mt-4 max-w-2xl text-lg text-white/75">{i.description}</p>
           <div className="mt-4 flex flex-wrap gap-1.5">
             {i.functions.map((f) => (
-              <span key={f} className="rounded-full bg-white px-2.5 py-1 text-xs ring-1 ring-stone-200">{f}</span>
+              <span key={f} className="rounded-full bg-white/10 px-2.5 py-1 text-xs text-white/80 ring-1 ring-white/15">{f}</span>
             ))}
             {i.flags.map((f) => (
               <span key={f} className="rounded-full bg-amber-50 px-2.5 py-1 text-xs text-amber-800 ring-1 ring-amber-200">{FLAGS[f]}</span>
             ))}
           </div>
         </div>
-        <div className="card space-y-4 p-5">
+        <div className="card space-y-4 p-5 text-ink">
           <Scale label="Comédogénicité" value={i.comedogenic} />
           <Scale label="Potentiel irritant" value={i.irritancy} />
           <div className="flex items-center gap-1.5 text-sm"><Baby className="h-4 w-4" />{PREGNANCY[i.pregnancy]}</div>
@@ -85,6 +87,7 @@ export default async function IngredientPage({ params }: { params: Promise<{ slu
           )}
         </div>
       </section>
+      </DarkBand>
 
       <section>
         <h2 className="mb-3 font-serif text-2xl">Produits qui en contiennent ({products.length}) — du moins cher au plus cher</h2>

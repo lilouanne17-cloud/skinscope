@@ -1,3 +1,5 @@
+import { PageHero } from "@/components/DarkBand";
+
 export const metadata = {
   title: "Confidentialité",
   description: "Ce que Peaussibility fait de vos données : ce qui reste sur votre appareil, ce que contient votre compte, et comment tout effacer.",
@@ -6,8 +8,7 @@ export const metadata = {
 export default function ConfidentialitePage() {
   return (
     <article className="mx-auto max-w-2xl space-y-6 leading-relaxed text-stone-700">
-      <h1 className="font-serif text-4xl text-ink">Confidentialité</h1>
-      <p>Mis à jour le 6 décembre 2026.</p>
+      <PageHero width="max-w-2xl" title="Confidentialité" text="Mis à jour le 6 décembre 2026." />
 
       <section className="space-y-2">
         <h2 className="font-serif text-2xl text-ink">Sans compte : tout reste sur votre appareil</h2>

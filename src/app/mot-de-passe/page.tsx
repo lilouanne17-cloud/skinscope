@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { PageHero } from "@/components/DarkBand";
 
 /** Choix d'un nouveau mot de passe, après le lien « mot de passe oublié ». */
 export default function MotDePassePage() {
@@ -23,7 +24,7 @@ export default function MotDePassePage() {
 
   return (
     <div className="mx-auto max-w-md space-y-6">
-      <h1 className="text-center font-serif text-4xl">Nouveau mot de passe</h1>
+      <PageHero center width="max-w-md" title="Nouveau mot de passe" />
       <form onSubmit={submit} className="card space-y-4 p-6 sm:p-8">
         <div>
           <label htmlFor="pw" className="label">Mot de passe</label>

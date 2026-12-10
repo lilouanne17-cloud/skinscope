@@ -1,4 +1,5 @@
 import { ProductExplorer } from "@/components/ProductExplorer";
+import { PageHero } from "@/components/DarkBand";
 
 export const metadata = {
   title: "Trouver un produit",
@@ -8,9 +9,8 @@ export const metadata = {
 export default async function ProduitsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   return (
-    <div>
-      <h1 className="font-serif text-4xl sm:text-5xl">Trouver un produit</h1>
-      <p className="mt-2 max-w-xl text-stone-600">Choisissez un type de soin, puis affinez selon votre peau et votre budget.</p>
+    <div className="space-y-10">
+      <PageHero title="Trouver un produit" text="Choisissez un type de soin, puis affinez selon votre peau et votre budget." />
       <ProductExplorer initial={sp} />
     </div>
   );

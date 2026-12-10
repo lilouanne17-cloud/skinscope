@@ -7,6 +7,7 @@ import { ProductCarousel3D } from "@/components/ProductCarousel3D";
 import { analyzeProduct } from "@/lib/analyze";
 import { alternativesForProduct } from "@/lib/match";
 import { eur, pricePer100ml } from "@/lib/pricing";
+import { PageHero } from "@/components/DarkBand";
 
 const FEATURES = [
   { icon: BookOpen, title: "Annuaire de produits", text: "Filtrez par catégorie, type de peau, préoccupation, ingrédients à éviter… et budget.", href: "/produits" },
@@ -27,27 +28,22 @@ export default function Home() {
 
   return (
     <div className="space-y-16">
-      <section className="grid grid-cols-1 items-center gap-10 pt-6 md:grid-cols-2">
-        <div>
-          <h1 className="font-serif text-5xl leading-tight tracking-tight">
-            Décodez ce que vous mettez <em className="text-blush-600">sur votre peau</em>.
-          </h1>
-          <p className="mt-4 max-w-md text-stone-600">
-            {PRODUCTS.length} produits et {INGREDIENTS.length} ingrédients analysés. Trouvez ce qui convient à votre type de peau, à vos
-            préoccupations et à votre budget.
-          </p>
-          <form action="/produits" className="mt-6 flex max-w-md gap-2">
-            <input name="q" aria-label="Rechercher" placeholder="Produit, marque ou ingrédient…" className="input rounded-full! px-4! py-3!" />
-            <button className="btn-primary">Chercher</button>
-          </form>
-          <div className="mt-4 flex flex-wrap gap-2 text-sm">
-            <Link href="/produits?max=15" className="chip-off">Moins de 15 €</Link>
-            <Link href="/produits?sans=parfum" className="chip-off">Sans parfum</Link>
-            <Link href="/produits?peau=grasse" className="chip-off">Peau grasse</Link>
-            <Link href="/produits?concern=taches" className="chip-off">Anti-taches</Link>
-          </div>
+      <PageHero
+        title={<>Décodez ce que vous mettez <em className="text-blush-200">sur votre peau</em>.</>}
+        text={`${PRODUCTS.length} produits et ${INGREDIENTS.length} ingrédients analysés. Trouvez ce qui convient à votre type de peau, à vos préoccupations et à votre budget.`}
+      >
+        <form action="/produits" className="fade-up mt-7 flex max-w-lg gap-2 [animation-delay:.16s]">
+          <input name="q" aria-label="Rechercher" placeholder="Produit, marque ou ingrédient…" className="input rounded-full! border-white/15! bg-white/[0.07]! px-5! py-3.5! text-white! placeholder:text-white/40" />
+          <button className="btn bg-white text-noir hover:bg-blush-100">Chercher</button>
+        </form>
+        <div className="fade-up mt-4 flex flex-wrap gap-2 text-sm [animation-delay:.22s]">
+          {[["/produits?max=15", "Moins de 15 €"], ["/produits?sans=parfum", "Sans parfum"], ["/produits?peau=grasse", "Peau grasse"], ["/produits?concern=taches", "Anti-taches"]].map(([h, l]) => (
+            <Link key={h} href={h} className="chip border-white/20 text-white/80 hover:border-white/50 hover:text-white">{l}</Link>
+          ))}
         </div>
+      </PageHero>
 
+      <section className="mx-auto max-w-3xl">
         <ProductCarousel3D items={carousel} />
       </section>
 

@@ -6,6 +6,7 @@ import { useProfile } from "@/components/ProfileProvider";
 import { Baby, Flower2 } from "lucide-react";
 import { ChoiceCard, ConcernPicker, SkinPicker } from "@/components/choices";
 import type { Concern, Profile } from "@/lib/types";
+import { PageHero } from "@/components/DarkBand";
 
 export default function ProfilPage() {
   const { profile, setProfile } = useProfile();
@@ -18,10 +19,7 @@ export default function ProfilPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      <div>
-        <h1 className="font-serif text-4xl">Mon profil peau</h1>
-        <p className="mt-1 text-stone-600">Utilisé pour personnaliser les scores, les filtres et les routines. Stocké uniquement dans votre navigateur.</p>
-      </div>
+      <PageHero width="max-w-2xl" title="Mon profil peau" text="Utilisé pour personnaliser les scores, les filtres et les routines." />
 
       <section>
         <h2 className="mb-3 font-serif text-2xl">Votre type de peau</h2>

@@ -19,7 +19,7 @@ const NAV: { href: string; label: string; icon: LucideIcon }[] = [
 
 export function Header() {
   const path = usePathname();
-  const dark = path.startsWith("/routine");
+  const dark = true; // en-tête noir sur tout le site
   const { profile, isSet } = useProfile();
   const account = useAccount();
   if (path === "/") {

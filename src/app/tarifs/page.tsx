@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PLANS } from "@/lib/plans";
 import { eur } from "@/lib/pricing";
 import { activePromo, promoEnd, promoKeep, promoPrice } from "@/lib/promo";
+import { PageHero } from "@/components/DarkBand";
 
 export const revalidate = 600;
 
@@ -15,15 +16,13 @@ export default function TarifsPage() {
   const promo = activePromo();
   return (
     <div className="space-y-8">
-      <div className="text-center">
-        <h1 className="font-serif text-4xl">Une formule simple</h1>
-        <p className="mt-2 text-stone-600">Sans publicité, sans lien sponsorisé : les produits conseillés ne sont pas à vendre.</p>
+      <PageHero center title="Une formule simple" text="Sans publicité, sans lien sponsorisé : les produits conseillés ne sont pas à vendre.">
         {promo && (
-          <p className="mx-auto mt-4 w-fit rounded-full bg-blush-50 px-4 py-1.5 text-sm text-blush-800 ring-1 ring-blush-200">
+          <p className="mx-auto mt-5 w-fit rounded-full bg-white/10 px-4 py-1.5 text-sm text-blush-200 ring-1 ring-white/15">
             {promo.name} jusqu&apos;au {promoEnd(promo)}
           </p>
         )}
-      </div>
+      </PageHero>
       <div className="mx-auto grid max-w-3xl gap-5 md:grid-cols-2">
         {PLANS.map((p) => {
           const reduced = p.monthly ? promoPrice(promo, "mensuel") : null;

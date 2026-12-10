@@ -9,6 +9,7 @@ import { AnalysisSummary, IngredientTable, ProductThumb, ScoreBadge } from "@/co
 import { PersonalMatch } from "@/components/PersonalMatch";
 import { Pairings } from "@/components/Pairings";
 import { productSide } from "@/lib/compat";
+import { DarkBand } from "@/components/DarkBand";
 
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
@@ -33,38 +34,39 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="space-y-8">
-      <nav className="text-sm text-stone-500">
+      <DarkBand width="max-w-6xl">
+      <nav className="text-sm text-white/50">
         <Link href="/produits" className="hover:underline">Produits</Link> ›{" "}
         <Link href={`/produits?cat=${p.category}`} className="hover:underline">{CATEGORIES[p.category]}</Link>
       </nav>
 
-      <section className="grid gap-6 md:grid-cols-[1fr_320px]">
+      <section className="mt-6 grid gap-6 md:grid-cols-[1fr_320px]">
         <div className="flex flex-col gap-5 sm:flex-row">
           <figure className="shrink-0">
-            <ProductThumb category={p.category} brand={p.brand} image={p.image} className="h-44 w-44 text-5xl shadow-sm ring-1 ring-stone-200 sm:h-40 sm:w-40" />
+            <ProductThumb category={p.category} brand={p.brand} image={p.image} className="h-44 w-44 text-5xl shadow-lg sm:h-40 sm:w-40" />
             {p.source && (
-              <figcaption className="mt-1.5 text-[11px] leading-tight text-stone-500">
+              <figcaption className="mt-1.5 text-[11px] leading-tight text-white/45">
                 Photo et ingrédients :{" "}
-                <a href={p.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">Open Beauty Facts</a>
+                <a href={p.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">Open Beauty Facts</a>
                 <br />
                 licence CC BY-SA
               </figcaption>
             )}
           </figure>
           <div>
-            <div className="text-sm uppercase tracking-wide text-stone-500">{p.brand}</div>
-            <h1 className="font-serif text-4xl leading-tight">{p.name}</h1>
-            <p className="mt-2 max-w-xl text-stone-600">{p.description}</p>
+            <div className="text-sm uppercase tracking-[0.14em] text-blush-200">{p.brand}</div>
+            <h1 className="mt-1 font-serif text-4xl leading-tight tracking-tight sm:text-5xl">{p.name}</h1>
+            <p className="mt-3 max-w-xl text-white/60">{p.description}</p>
             <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
-              <span className="rounded-full bg-white px-2.5 py-1 ring-1 ring-stone-200">{CATEGORIES[p.category]}</span>
+              <span className="rounded-full bg-white/10 px-2.5 py-1 text-white/80 ring-1 ring-white/15">{CATEGORIES[p.category]}</span>
               {p.skinTypes.map((t) => (
-                <span key={t} className="rounded-full bg-white px-2.5 py-1 ring-1 ring-stone-200">Peau {SKIN_TYPES[t].toLowerCase()}</span>
+                <span key={t} className="rounded-full bg-white/10 px-2.5 py-1 text-white/80 ring-1 ring-white/15">Peau {SKIN_TYPES[t].toLowerCase()}</span>
               ))}
             </div>
           </div>
         </div>
 
-        <div className="card space-y-3 p-5">
+        <div className="card space-y-3 p-5 text-ink">
           <div className="flex items-baseline justify-between">
             <span className="text-3xl font-semibold">{eur(p.price)}</span>
             <span className="text-sm text-stone-500">{p.volume} ml</span>
@@ -86,6 +88,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <PersonalMatch slug={p.slug} />
         </div>
       </section>
+      </DarkBand>
 
       <AnalysisSummary a={a} />
 

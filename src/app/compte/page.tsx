@@ -8,6 +8,7 @@ import { useAccount } from "@/components/AccountProvider";
 import { useProfile } from "@/components/ProfileProvider";
 import { CONCERNS, SKIN_TYPES } from "@/lib/labels";
 import { PLAN_BY_ID, type PlanId } from "@/lib/plans";
+import { PageHero } from "@/components/DarkBand";
 
 interface Sub {
   plan: PlanId;
@@ -177,7 +178,7 @@ function Compte() {
 export default function ComptePage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="font-serif text-4xl">Mon compte</h1>
+      <PageHero width="max-w-2xl" title="Mon compte" />
       <Suspense>
         <Compte />
       </Suspense>

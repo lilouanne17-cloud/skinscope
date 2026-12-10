@@ -4,6 +4,7 @@ import { PLAN_BY_ID, type PlanId } from "@/lib/plans";
 import { eur } from "@/lib/pricing";
 import { activePromo, promoEnd, promoKeep, promoPrice } from "@/lib/promo";
 import { PayButton } from "@/components/PayButton";
+import { PageHero } from "@/components/DarkBand";
 
 export const metadata = { title: "Votre abonnement", robots: { index: false } };
 
@@ -20,12 +21,13 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
-      <h1 className="text-center font-serif text-3xl">Votre abonnement</h1>
-      {promo && !free && (
-        <p className="mx-auto w-fit rounded-full bg-blush-50 px-4 py-1.5 text-sm text-blush-800 ring-1 ring-blush-200">
-          {promo.name} jusqu&apos;au {promoEnd(promo)}
-        </p>
-      )}
+      <PageHero center width="max-w-lg" title="Votre abonnement">
+        {promo && !free && (
+          <p className="mx-auto mt-5 w-fit rounded-full bg-white/10 px-4 py-1.5 text-sm text-blush-200 ring-1 ring-white/15">
+            {promo.name} jusqu&apos;au {promoEnd(promo)}
+          </p>
+        )}
+      </PageHero>
       <div className="card p-6">
         <div className="label">Votre formule</div>
         <div className="flex items-baseline justify-between gap-3">
