@@ -115,10 +115,10 @@ function Hero({ onStart }: { onStart: () => void }) {
 
       <div className="relative mx-auto max-w-6xl px-4 pt-10 text-center sm:pt-14">
         <h1 className="fade-up mx-auto max-w-5xl font-serif text-[2.6rem] leading-[1.03] tracking-tight [animation-delay:.08s] sm:text-6xl lg:text-[4.5rem]">
-          Savez-vous vraiment ce qui est bon <em className="text-blush-600">pour votre peau&nbsp;?</em>
+          Arrêtez de deviner ce qui est bon <em className="text-blush-600">pour votre peau.</em>
         </h1>
         <p className="fade-up mx-auto mt-5 max-w-xl text-lg leading-relaxed text-stone-600 [animation-delay:.16s]">
-          Ici, pas de routine toute faite : on compose la vôtre selon votre peau, vos cheveux et votre budget, avec des produits qui vont bien ensemble. Pour être bien dans votre peau, sans acheter au hasard.
+          Votre routine peau et cheveux, sur mesure et dans votre budget.
         </p>
         <div className="fade-up mt-8 flex flex-col items-center justify-center gap-3 [animation-delay:.24s] sm:flex-row">
           <button onClick={onStart} className="btn-primary group w-full px-7! py-4! text-base! sm:w-auto">
