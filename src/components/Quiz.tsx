@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowLeft, Check, LockOpen, Microscope, PiggyBank, Sparkles, Target, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, LockOpen, Microscope, PiggyBank, Sparkles, Target, X, type LucideIcon } from "lucide-react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { INGREDIENTS } from "@/data/ingredients";
 import { PRODUCTS } from "@/data/products";
 import { CONCERNS, SKIN_TYPES } from "@/lib/labels";
@@ -175,6 +175,12 @@ export function Quiz() {
     setTimeout(() => (idx + 1 < newSteps.length ? setIdx(idx + 1) : setPhase("loading")), 180);
   };
 
+  // L'en-tête se pose en blanc sur le fond noir (accueil, questions, résultat)
+  useEffect(() => {
+    document.documentElement.dataset.hero = "dark";
+    return () => void delete document.documentElement.dataset.hero;
+  }, []);
+
   useEffect(() => {
     if (phase !== "loading") return;
     setLoadStep(0);
@@ -199,17 +205,24 @@ export function Quiz() {
 
   if (phase === "loading") {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center text-center">
-        <div className="mb-6 h-14 w-14 animate-spin rounded-full border-4 border-blush-200 border-t-blush-600" />
-        <ul className="space-y-2">
-          {LOADING.map((l, i) => (
-            <li key={l} className={`transition ${i < loadStep ? "text-emerald-700" : i === loadStep ? "font-medium text-ink" : "text-stone-300"}`}>
-              {i < loadStep && <Check className="mr-1 inline h-4 w-4 align-[-3px]" />}
-              {l}
-            </li>
-          ))}
-        </ul>
-      </div>
+      <Stage>
+        <div className="mx-auto flex min-h-[70dvh] max-w-md flex-col items-center justify-center text-center">
+          <div className="relative mb-10 h-28 w-28">
+            <span className="pulse-ring absolute inset-0 rounded-full ring-1 ring-blush-200/40" />
+            <span className="pulse-ring absolute inset-0 rounded-full ring-1 ring-blush-200/40 [animation-delay:.8s]" />
+            <span className="absolute inset-5 animate-spin rounded-full border-2 border-white/10 border-t-blush-200 [animation-duration:1.4s]" />
+          </div>
+          <p className="text-[0.8rem] font-medium uppercase tracking-[0.18em] text-blush-200">Analyse en cours</p>
+          <ul className="mt-5 space-y-3">
+            {LOADING.map((l, i) => (
+              <li key={l} className={`flex items-center justify-center gap-2 transition duration-500 ${i < loadStep ? "text-white/60" : i === loadStep ? "font-serif text-xl text-white" : "text-white/25"}`}>
+                {i < loadStep && <Check className="h-4 w-4 text-blush-200" />}
+                {l}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Stage>
     );
   }
 
@@ -232,63 +245,86 @@ export function Quiz() {
 
   const selected = value(step.id);
   return (
-    <div className="mx-auto max-w-xl">
-      <div className="mb-8">
-        <div className="mb-2 flex items-center justify-between text-xs text-stone-500">
-          <button onClick={() => setIdx(Math.max(0, idx - 1))} className={`-ml-2 px-2 py-3 ${idx === 0 ? "invisible" : "hover:text-ink"}`}>
-            <ArrowLeft className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />Retour
+    <Stage>
+      <div className="mx-auto max-w-xl">
+        <div className="flex items-center justify-between text-sm text-white/60">
+          <button onClick={() => setIdx(Math.max(0, idx - 1))} className={`-ml-2 flex items-center gap-1 px-2 py-3 transition hover:text-white ${idx === 0 ? "invisible" : ""}`}>
+            <ArrowLeft className="h-4 w-4" />Retour
           </button>
-          <span>
-            Question {idx + 1} / {steps.length}
-          </span>
+          <span className="tabular-nums">{idx + 1} / {steps.length}</span>
         </div>
-        <div className="h-1.5 rounded-full bg-blush-100">
-          <div className="h-1.5 rounded-full bg-blush-600 transition-all duration-300" style={{ width: `${progress}%` }} />
+        {/* Progression : un trait par question */}
+        <div className="mt-1 flex gap-1.5" aria-hidden>
+          {steps.map((s, i) => (
+            <span key={s.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/12">
+              <span className="block h-full rounded-full bg-blush-200 transition-[width] duration-500 ease-out" style={{ width: i < idx ? "100%" : i === idx ? "35%" : "0%" }} />
+            </span>
+          ))}
         </div>
-      </div>
 
-      {idx === 0 && (
-        <p className="mb-2 text-sm font-medium text-blush-700">Votre diagnostic skincare gratuit · 2 minutes</p>
-      )}
-      <h1 className="font-serif text-3xl leading-tight sm:text-4xl">{step.title}</h1>
-      {step.subtitle && <p className="mt-2 text-stone-600">{step.subtitle}</p>}
+        <div key={step.id} className="mt-10 sm:mt-14">
+          <p className="fade-up text-[0.8rem] font-medium uppercase tracking-[0.18em] text-blush-200">
+            {idx === 0 ? "Diagnostic gratuit · 2 minutes" : `Question ${idx + 1}`}
+          </p>
+          <h1 className="fade-up mt-3 font-serif text-[2.1rem] leading-[1.08] tracking-tight [animation-delay:.05s] sm:text-5xl">{step.title}</h1>
+          {step.subtitle && <p className="fade-up mt-3 text-white/60 [animation-delay:.1s]">{step.subtitle}</p>}
 
-      <div className="mt-6 space-y-2.5">
-        {step.options.map((o) => {
-          const on = Array.isArray(selected) ? selected.includes(o.value) : selected === o.value;
-          return (
-            <button
-              key={o.value}
-              onClick={() => choose(o.value)}
-              className={`flex w-full items-center gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition ${
-                on ? "border-blush-600 bg-blush-100" : "border-stone-200 bg-white hover:border-blush-200"
-              }`}
-            >
-              {o.icon && <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blush-100 text-blush-700"><o.icon className="h-5 w-5" strokeWidth={1.7} /></span>}
-              <span className="flex-1">
-                <span className="block font-medium">{o.label}</span>
-                {o.hint && <span className="block text-sm text-stone-500">{o.hint}</span>}
-              </span>
-              {step.multi && (
-                <span className={`flex h-5 w-5 items-center justify-center rounded-md border-2 text-xs ${on ? "border-blush-600 bg-blush-600 text-white" : "border-stone-300"}`}>
-                  {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
-                </span>
-              )}
+          <div className="mt-8 space-y-2.5 [perspective:900px]">
+            {step.options.map((o, i) => {
+              const on = Array.isArray(selected) ? selected.includes(o.value) : selected === o.value;
+              return (
+                <button
+                  key={o.value}
+                  onClick={() => choose(o.value)}
+                  className={`card-in group flex w-full items-center gap-4 rounded-2xl px-4 py-4 text-left ring-1 transition duration-300 active:scale-[.98] ${
+                    on ? "bg-white text-noir ring-white" : "bg-white/[0.045] text-white ring-white/10 hover:bg-white/[0.08] hover:ring-white/30"
+                  }`}
+                  style={{ animationDelay: `${0.12 + i * 0.06}s` }}
+                >
+                  {o.icon && (
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition ${on ? "bg-blush-100 text-blush-700" : "bg-white/10 text-blush-200"}`}>
+                      <o.icon className="h-5 w-5" strokeWidth={1.7} />
+                    </span>
+                  )}
+                  <span className="flex-1">
+                    <span className="block font-medium">{o.label}</span>
+                    {o.hint && <span className={`block text-sm ${on ? "text-stone-500" : "text-white/50"}`}>{o.hint}</span>}
+                  </span>
+                  {step.multi ? (
+                    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md ring-1 ${on ? "bg-noir text-white ring-noir" : "ring-white/30"}`}>
+                      {on && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                    </span>
+                  ) : (
+                    <ArrowRight className={`h-4 w-4 shrink-0 transition ${on ? "text-noir" : "text-white/0 group-hover:translate-x-0.5 group-hover:text-white/60"}`} />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {step.multi && (
+            <button onClick={next} className="btn mt-6 w-full bg-white py-4! text-base! text-noir hover:bg-blush-100">
+              {(selected as string[] | undefined)?.length ? "Continuer" : step.id === "special" ? "Aucune, continuer" : "Passer"}
+              <ArrowRight className="h-4 w-4" />
             </button>
-          );
-        })}
-      </div>
+          )}
+        </div>
 
-      {step.multi && (
-        <button onClick={next} className="btn-primary mt-6 w-full py-3.5!">
-          {(selected as string[] | undefined)?.length ? "Continuer" : step.id === "special" ? "Aucune, continuer" : "Passer"}
-        </button>
-      )}
-
-      <div className="mt-10 flex flex-wrap justify-center gap-x-4 gap-y-1 text-center text-sm text-stone-500">
-        {isSet && <Link href="/produits" className="hover:underline">Accéder directement à mon espace</Link>}
-        <Link href="/decouvrir" className="inline-block py-2 hover:underline">Découvrir Peaussibility sans le questionnaire</Link>
+        <div className="mt-12 flex flex-wrap justify-center gap-x-4 gap-y-1 text-center text-sm text-white/45">
+          {isSet && <Link href="/produits" className="py-2 hover:text-white">Accéder directement à mon espace</Link>}
+          <Link href="/decouvrir" className="inline-block py-2 hover:text-white">Découvrir Peaussibility sans le questionnaire</Link>
+        </div>
       </div>
+    </Stage>
+  );
+}
+
+/** Fond noir plein écran, comme le haut de l'accueil. */
+function Stage({ children }: { children: ReactNode }) {
+  return (
+    <div className="bleed grain relative isolate -mb-8 -mt-8 min-h-[100dvh] overflow-hidden bg-noir px-4 pb-16 pt-24 text-white sm:pt-28">
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_40%_at_50%_100%,rgba(245,207,197,.16)_0%,rgba(17,17,17,0)_70%)]" />
+      {children}
     </div>
   );
 }
@@ -341,12 +377,13 @@ function Result({
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
-      <div className="text-center">
-        <p className="text-sm font-medium text-blush-700">Votre diagnostic est prêt</p>
-        <h1 className="mt-1 font-serif text-4xl leading-tight">
-          Peau {SKIN_TYPES[skin].toLowerCase()}, objectif {concernText}
+      <div className="bleed grain relative isolate -mt-8 overflow-hidden bg-noir px-4 pb-14 pt-24 text-center text-white sm:pb-20 sm:pt-32">
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(55%_60%_at_50%_100%,rgba(245,207,197,.18)_0%,rgba(17,17,17,0)_70%)]" />
+        <p className="fade-up text-[0.8rem] font-medium uppercase tracking-[0.18em] text-blush-200">Votre diagnostic est prêt</p>
+        <h1 className="fade-up mx-auto mt-4 max-w-3xl font-serif text-[2.3rem] leading-[1.06] tracking-tight [animation-delay:.08s] sm:text-6xl">
+          Peau {SKIN_TYPES[skin].toLowerCase()}, <em className="text-blush-200">objectif {concernText}</em>
         </h1>
-        {a.skin === "inconnu" && <p className="mt-2 text-sm text-stone-600">D&apos;après vos réponses, votre peau semble plutôt {SKIN_TYPES[skin].toLowerCase()}.</p>}
+        {a.skin === "inconnu" && <p className="fade-up mt-4 text-white/60 [animation-delay:.16s]">D&apos;après vos réponses, votre peau semble plutôt {SKIN_TYPES[skin].toLowerCase()}.</p>}
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">

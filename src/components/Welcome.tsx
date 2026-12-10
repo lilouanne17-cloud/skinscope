@@ -69,10 +69,6 @@ const STEPS = [
 ];
 
 export function Welcome({ onStart }: { onStart: () => void }) {
-  useEffect(() => {
-    document.documentElement.dataset.hero = "dark";
-    return () => void delete document.documentElement.dataset.hero;
-  }, []);
   return (
     <div className="pb-6">
       <Hero onStart={onStart} />
