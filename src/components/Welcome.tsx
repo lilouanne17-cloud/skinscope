@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Check, Clock, Moon, Puzzle, ShieldCheck, UserRoundX, Wallet, Wind } from "lucide-react";
+import { ArrowRight, Check, Moon } from "lucide-react";
 import { PLAN_BY_ID } from "@/lib/plans";
 import { activePromo, promoEnd, promoKeep, promoPrice, type Promo } from "@/lib/promo";
 import Link from "next/link";
@@ -8,11 +8,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { INGREDIENTS } from "@/data/ingredients";
 import { PRODUCT_BY_SLUG, PRODUCTS } from "@/data/products";
 import { analyzeProduct } from "@/lib/analyze";
-import { CATEGORIES, RATINGS } from "@/lib/labels";
+import { RATINGS } from "@/lib/labels";
 import { alternativesForProduct } from "@/lib/match";
 import { eur, pricePer100ml } from "@/lib/pricing";
 import type { Product } from "@/lib/types";
 import { ProductVisual } from "./ProductVisual";
+import { ProductCarousel3D } from "./ProductCarousel3D";
+import { TrustStrip } from "./MadeInFrance";
 import { scoreColor } from "./ui";
 
 const P = (s: string) => PRODUCT_BY_SLUG.get(s)!;
@@ -37,6 +39,7 @@ const STRIP = (() => {
     return n < 1;
   }).slice(0, 9);
 })();
+const CAROUSEL = STRIP.slice(0, 6).map(({ p, score }) => ({ product: p, score }));
 const DUPE = PRODUCTS.map((p) => ({ p, alt: alternativesForProduct(p)[0] }))
   .filter((x) => x.alt)
   .sort((x, y) => y.alt.savingPct * y.alt.similarity - x.alt.savingPct * x.alt.similarity)[0];
@@ -51,7 +54,7 @@ const STEPS = [
   {
     k: "Diagnostic",
     title: "Sept questions, deux minutes.",
-    text: "Votre peau en fin de journée, ce qui vous gêne, ce que vous voulez dépenser. Pas de compte à créer, vos réponses restent sur votre appareil.",
+    text: "Votre peau en fin de journée, ce qui vous gêne, ce que vous voulez dépenser. Pas de compte à créer pour commencer.",
   },
   {
     k: "Décodage",
@@ -75,6 +78,9 @@ export function Welcome({ onStart }: { onStart: () => void }) {
       <Catalogue />
       <Figures />
       <FinalCta onStart={onStart} />
+      <div className="mt-10">
+        <TrustStrip />
+      </div>
       <p className="mt-6 text-center text-xs text-stone-500">
         Photos et listes d&apos;ingrédients :{" "}
         <a href="https://world.openbeautyfacts.org" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Open Beauty Facts</a>{" "}
@@ -86,118 +92,152 @@ export function Welcome({ onStart }: { onStart: () => void }) {
 
 /* ---------- Haut de page ---------- */
 
-function Hero({ onStart }: { onStart: () => void }) {
-  const [m, setM] = useState({ x: 0, y: 0 });
-  const [scrollY, setScrollY] = useState(0);
-  const [narrow, setNarrow] = useState(false);
+const TITLE: [string, boolean][] = [
+  ["Fini", false], ["de", false], ["perdre", false], ["du", false], ["temps", false],
+  ["avec", true], ["les", true], ["mauvais", true], ["produits.", true],
+];
 
+// Position de chaque photo dans la scène 3D (x en %, z en px, angle en degrés)
+const SCENE = [
+  { x: -78, z: -140, ry: 26, y: 16 },
+  { x: -40, z: -30, ry: 14, y: 6 },
+  { x: 0, z: 90, ry: 0, y: 0 },
+  { x: 40, z: -30, ry: -14, y: 6 },
+  { x: 78, z: -140, ry: -26, y: 16 },
+];
+
+function Hero({ onStart }: { onStart: () => void }) {
+  const scene = useRef<HTMLDivElement>(null);
+
+  // La scène pivote : avec la souris sur ordinateur, au défilement et doucement toute seule sur téléphone.
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 639px)");
-    setNarrow(mq.matches);
-    mq.addEventListener("change", (e) => setNarrow(e.matches));
-    const on = () => setScrollY(Math.min(window.scrollY, 800));
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
+    const el = scene.current!;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const fine = window.matchMedia("(pointer: fine)").matches;
+    const target = { x: 0, y: 0 };
+    const cur = { x: 0, y: 0 };
+    let raf = 0;
+    const onMove = (e: PointerEvent) => {
+      target.x = e.clientX / window.innerWidth - 0.5;
+      target.y = e.clientY / window.innerHeight - 0.5;
+    };
+    if (fine) window.addEventListener("pointermove", onMove, { passive: true });
+    const t0 = performance.now();
+    const loop = (t: number) => {
+      const scroll = Math.min(window.scrollY / 600, 1);
+      const sway = fine ? 0 : Math.sin((t - t0) / 2600) * 0.45;
+      cur.x += ((fine ? target.x : sway) - cur.x) * 0.06;
+      cur.y += ((fine ? target.y : 0) - cur.y) * 0.06;
+      el.style.transform = `rotateX(${8 + cur.y * -10 + scroll * 14}deg) rotateY(${cur.x * 22}deg) translateY(${scroll * -30}px)`;
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
+    };
   }, []);
 
   return (
-    <section
-      className="bleed relative -mt-8 overflow-hidden"
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
-        setM({ x: e.clientX / window.innerWidth - 0.5, y: e.clientY / window.innerHeight - 0.5 });
-      }}
-      onPointerLeave={() => setM({ x: 0, y: 0 })}
-    >
-      {/* Lumière de studio */}
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_72%,#f7d9cf_0%,rgba(253,246,244,0)_70%)]" />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-blush-50 to-transparent" />
+    <section className="bleed -mt-6 px-2 sm:-mt-4 sm:px-4">
+      <div className="grain relative isolate overflow-hidden rounded-[1.75rem] bg-ink text-white sm:rounded-[2.5rem]">
+        {/* Lumière chaude derrière les produits */}
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_78%,rgba(217,130,109,.55)_0%,rgba(43,37,34,0)_70%),radial-gradient(40%_30%_at_15%_10%,rgba(245,207,197,.12)_0%,transparent_70%)]" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/30 to-transparent" />
 
-      <div className="relative mx-auto max-w-6xl px-4 pt-10 text-center sm:pt-14">
-        <p className="fade-up text-sm font-medium uppercase tracking-[0.14em] text-blush-700">Une routine pour votre peau, vos cheveux et votre budget</p>
-        <h1 className="fade-up mx-auto mt-4 max-w-5xl font-serif text-[2.6rem] leading-[1.03] tracking-tight [animation-delay:.08s] sm:text-6xl lg:text-[4.5rem]">
-          Fini de perdre du temps <em className="text-blush-600">avec les mauvais produits.</em>
-        </h1>
-        <div className="fade-up mt-8 flex flex-col items-center justify-center gap-3 [animation-delay:.24s] sm:flex-row">
-          <button onClick={onStart} className="btn-primary group w-full px-7! py-4! text-base! sm:w-auto">
-            Commencer mon diagnostic
-            <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
-          </button>
-          <Link href="/decouvrir" className="btn-ghost w-full px-6! py-4! text-base! sm:w-auto">Explorer le site</Link>
+        <div className="mx-auto max-w-6xl px-5 pt-12 text-center sm:pt-20">
+          <p className="fade-up text-[0.8rem] font-medium uppercase tracking-[0.18em] text-blush-200 sm:text-sm">
+            Une routine pour votre peau, vos cheveux et votre budget
+          </p>
+          <h1 className="mx-auto mt-5 max-w-5xl font-serif text-[2.7rem] leading-[1.02] tracking-tight sm:text-6xl lg:text-[5rem]">
+            {TITLE.map(([w, em], i) => (
+              <span key={i}>
+                <span className="rise-word">
+                  <span className={em ? "italic text-blush-200" : ""} style={{ animationDelay: `${0.1 + i * 0.06}s` }}>{w}</span>
+                </span>{" "}
+              </span>
+            ))}
+          </h1>
+          <div className="fade-up mt-9 flex flex-col items-center justify-center gap-3 [animation-delay:.6s] sm:flex-row">
+            <button onClick={onStart} className="btn group w-full bg-white px-7! py-4! text-base! text-ink shadow-[0_10px_30px_-10px_rgba(217,130,109,.8)] hover:bg-blush-100 sm:w-auto">
+              Commencer mon diagnostic
+              <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
+            </button>
+            <Link href="/decouvrir" className="btn w-full px-6! py-4! text-base! text-white ring-1 ring-white/25 hover:bg-white/10 sm:w-auto">
+              Explorer le site
+            </Link>
+          </div>
+          <p className="fade-up mt-5 text-sm text-white/60 [animation-delay:.7s]">Gratuit · 2 minutes · Sans inscription</p>
         </div>
-        <ul className="fade-up mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-stone-600 [animation-delay:.3s]">
-          <li className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-blush-600" /> 2 minutes</li>
-          <li className="flex items-center gap-1.5"><UserRoundX className="h-4 w-4 text-blush-600" /> Sans inscription</li>
-          <li className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-blush-600" /> Vos réponses restent sur votre appareil</li>
-        </ul>
-      </div>
 
-      {/* Les produits, en éventail de photos */}
-      <div className="relative mx-auto mt-12 h-[330px] max-w-5xl sm:mt-4 sm:h-[400px]">
-        {STAGE.map(({ p, x, y, r, depth, delay }, i) => (
-          <Link
-            key={p.slug}
-            href={`/produits/${p.slug}`}
-            aria-label={p.name}
-            className={`group absolute left-1/2 top-0 w-[44%] sm:w-[19%] ${i === 0 || i === 4 ? "max-sm:hidden" : ""}`}
-            style={{
-              transform: `translate(calc(-50% + ${x * (narrow ? 1.5 : 3.05)}%), ${y}%) translate3d(${m.x * depth * -26}px, ${m.y * depth * -14 + (narrow ? 0 : scrollY * depth * -0.06)}px, 0) rotate(${r}deg)`,
-              zIndex: Math.round(depth * 10),
-              transition: "transform .5s cubic-bezier(.2,.7,.2,1)",
-            }}
-          >
-            <div className="float" style={{ animationDelay: `${delay}s`, animationDuration: "7s" }}>
-              <div className="rounded-[1.4rem] bg-white p-1.5 shadow-[0_24px_50px_-20px_rgba(43,37,34,.45)] ring-1 ring-stone-200/70 transition duration-500 group-hover:-translate-y-3 group-hover:rotate-[-2deg] group-hover:shadow-[0_34px_60px_-20px_rgba(43,37,34,.5)]">
-                <ProductVisual
-                  category={p.category}
-                  brand={p.brand}
-                  image={p.image}
-                  sizes="(min-width: 640px) 260px, 200px"
-                  className="aspect-[4/5] w-full rounded-[1.1rem]!"
-                />
-                <div className="px-2 pb-1.5 pt-2 text-left">
-                  <div className="truncate text-[11px] uppercase tracking-wide text-stone-500">{p.brand}</div>
-                  <div className="truncate text-sm font-medium">{eur(p.price)}</div>
-                </div>
+        {/* Les produits dans une vraie scène 3D */}
+        <div className="relative mx-auto mt-10 h-[310px] max-w-4xl sm:mt-8 sm:h-[420px]" style={{ perspective: "1100px" }}>
+          <div aria-hidden className="absolute bottom-6 left-1/2 h-10 w-[70%] -translate-x-1/2 rounded-[50%] bg-black/50 blur-2xl sm:bottom-10" />
+          <div ref={scene} className="absolute inset-0" style={{ transformStyle: "preserve-3d", transform: "rotateX(8deg)" }}>
+            {STAGE.map(({ p, delay }, i) => {
+              const s = SCENE[i];
+              return (
+                <Link
+                  key={p.slug}
+                  href={`/produits/${p.slug}`}
+                  aria-label={p.name}
+                  className="group absolute left-1/2 top-6 w-[36%] [--spread:1.15%] sm:top-10 sm:w-[21%] sm:[--spread:2%]"
+                  style={{ transform: `translateX(calc(-50% + ${s.x} * var(--spread))) translate3d(0, ${s.y}%, ${s.z}px) rotateY(${s.ry}deg)` }}
+                >
+                  <div className="float" style={{ animationDelay: `${delay}s`, animationDuration: "7s" }}>
+                    <div className="rounded-[1.3rem] bg-white p-1.5 shadow-[0_40px_60px_-24px_rgba(0,0,0,.75)] transition duration-500 group-hover:-translate-y-3">
+                      <ProductVisual
+                        category={p.category}
+                        brand={p.brand}
+                        image={p.image}
+                        sizes="(min-width: 640px) 240px, 160px"
+                        className="aspect-[4/5] w-full rounded-[1rem]!"
+                      />
+                      <div className="px-2 pb-1 pt-2 text-left text-ink">
+                        <div className="truncate text-[10px] uppercase tracking-wide text-stone-500 sm:text-[11px]">{p.brand}</div>
+                        <div className="truncate text-xs font-medium sm:text-sm">{eur(p.price)}</div>
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+
+            {/* Étiquettes devant les produits (plus près, donc bougent plus) */}
+            <Tag className="left-[0%] top-[22%] max-sm:hidden lg:left-[-6%]" z={110}>
+              <ScoreRing score={DECODED_SCORE} />
+              <div className="text-left">
+                <div className="text-xs text-stone-500">Composition</div>
+                <div className="text-sm font-medium">{DECODED.brand} · Sérum niacinamide</div>
               </div>
-            </div>
-          </Link>
-        ))}
-
-        {/* Étiquettes flottantes */}
-        <Tag className="left-[0%] top-[4%] lg:left-[-6%] [animation-delay:-1s] max-sm:hidden" m={m} depth={1.6}>
-          <ScoreRing score={DECODED_SCORE} />
-          <div className="text-left">
-            <div className="text-xs text-stone-500">Composition</div>
-            <div className="text-sm font-medium">{DECODED.brand} · Sérum niacinamide</div>
+            </Tag>
+            {DUPE && (
+              <Tag className="bottom-[6%] right-[3%] sm:bottom-auto sm:right-[-2%] sm:top-[12%]" z={70}>
+                <div className="text-left">
+                  <div className="text-[11px] text-stone-500 sm:text-xs">Alternative trouvée</div>
+                  <div className="text-sm font-semibold text-emerald-700">−{DUPE.alt.savingPct} % au 100 ml</div>
+                </div>
+              </Tag>
+            )}
+            <Tag className="bottom-[14%] left-[4%] max-sm:hidden" z={90}>
+              <div className="text-left">
+                <div className="text-xs text-stone-500">Compatibilité</div>
+                <div className="text-sm font-medium">Niacinamide + BHA · Bonne association</div>
+              </div>
+            </Tag>
           </div>
-        </Tag>
-        {DUPE && (
-          <Tag className="right-[0%] top-[78%] scale-90 [animation-delay:-3s] sm:scale-100 sm:right-[0%] sm:top-[8%]" m={m} depth={1.8}>
-            <div className="text-left">
-              <div className="text-xs text-stone-500">Alternative trouvée</div>
-              <div className="text-sm font-semibold text-emerald-700">−{DUPE.alt.savingPct} % au 100 ml</div>
-            </div>
-          </Tag>
-        )}
-        <Tag className="bottom-[2%] left-[2%] bg-ink! text-white ring-0! [animation-delay:-4s] max-sm:hidden sm:right-[8%]" m={m} depth={2}>
-          <div className="text-left">
-            <div className="text-xs opacity-70">Compatibilité</div>
-            <div className="text-sm font-medium">Niacinamide + BHA · Duo gagnant</div>
-          </div>
-        </Tag>
+        </div>
       </div>
     </section>
   );
 }
 
-function Tag({ children, className = "", m, depth }: { children: ReactNode; className?: string; m: { x: number; y: number }; depth: number }) {
+function Tag({ children, className = "", z }: { children: ReactNode; className?: string; z: number }) {
   return (
-    <div
-      className={`float absolute z-30 flex items-center gap-3 rounded-2xl bg-white/90 p-3 pr-4 shadow-lg ring-1 ring-stone-200 backdrop-blur ${className}`}
-      style={{ translate: `${m.x * depth * -30}px ${m.y * depth * -18}px`, transition: "translate .6s cubic-bezier(.2,.7,.2,1)" }}
-    >
-      {children}
+    <div className={`absolute ${className}`} style={{ transform: `translateZ(${z}px)` }}>
+      <div className="float flex items-center gap-3 rounded-2xl bg-white/95 p-2.5 pr-4 text-ink shadow-[0_20px_40px_-15px_rgba(0,0,0,.6)] sm:p-3 sm:pr-4" style={{ animationDuration: "8s", animationDelay: `${-z / 60}s` }}>
+        {children}
+      </div>
     </div>
   );
 }
@@ -385,40 +425,20 @@ function VisualBudget() {
 
 function Catalogue() {
   return (
-    <section className="mt-24 sm:mt-28">
-      <Reveal className="flex flex-wrap items-end justify-between gap-4">
-        <div>
+    <section className="mt-24 sm:mt-32">
+      <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-[1fr_1.3fr] md:gap-12">
+        <Reveal>
           <p className="label">Le catalogue</p>
-          <h2 className="font-serif text-4xl leading-tight sm:text-5xl">Les mieux notés, par étape.</h2>
-        </div>
-        <Link href="/produits?sort=score" className="group inline-flex items-center gap-1.5 text-sm font-medium text-blush-700">
-          Tout le catalogue <ArrowUpRight className="h-4 w-4 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-        </Link>
-      </Reveal>
-      <div className="bleed mt-8">
-        <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-6 sm:scroll-px-[max(1rem,calc(50vw-36rem+1rem))] sm:px-[max(1rem,calc(50vw-36rem+1rem))]">
-          {STRIP.map(({ p, score }) => {
-            return (
-              <Link key={p.slug} href={`/produits/${p.slug}`} className="group w-[68vw] max-w-[270px] shrink-0 snap-start">
-                <div className="relative aspect-[4/5] overflow-hidden rounded-[1.6rem] bg-white ring-1 ring-stone-200/80">
-                  <ProductVisual
-                    category={p.category}
-                    brand={p.brand}
-                    image={p.image}
-                    sizes="270px"
-                    className="absolute inset-0 h-full w-full rounded-none! transition duration-700 ease-out group-hover:scale-105"
-                  />
-                  <span className={`absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold backdrop-blur ${scoreColor(score).text}`}>{score}/100</span>
-                </div>
-                <div className="mt-3 px-1">
-                  <div className="text-xs uppercase tracking-wide text-stone-500">{p.brand} · {CATEGORIES[p.category]}</div>
-                  <div className="mt-0.5 font-medium leading-snug group-hover:text-blush-700">{p.name}</div>
-                  <div className="mt-1 text-sm text-stone-600">{eur(p.price)}</div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+          <h2 className="font-serif text-4xl leading-tight sm:text-5xl">
+            Les mieux notés, <em className="text-blush-600">étape par étape.</em>
+          </h2>
+          <p className="mt-4 max-w-md text-lg leading-relaxed text-stone-600">
+            {PRODUCTS.length} produits de pharmacie et de grande surface, notés d&apos;après leur composition. Faites tourner pour les découvrir.
+          </p>
+        </Reveal>
+        <Reveal delay={120}>
+          <ProductCarousel3D items={CAROUSEL} />
+        </Reveal>
       </div>
     </section>
   );
@@ -427,10 +447,10 @@ function Catalogue() {
 /* ---------- L'offre ---------- */
 
 const PROMISES = [
-  { icon: Wallet, title: "Dans votre budget", text: "Vous fixez un montant, la routine le respecte sans la dépasser, avec le prix de chaque produit." },
-  { icon: Puzzle, title: "Des produits qui s'entendent", text: "Pas deux actifs qui s'annulent ou s'irritent : chaque association est vérifiée, matin et soir." },
-  { icon: ShieldCheck, title: "Rien de mauvais pour vous", text: "Les ingrédients à éviter pour votre peau sont écartés : parfum, comédogènes, grossesse." },
-  { icon: Wind, title: "Vos cheveux aussi", text: "Shampooing et soins selon votre cuir chevelu, vos boucles ou vos longueurs. Inclus dans le même abonnement." },
+  { title: "Dans votre budget", text: "Vous fixez un montant, la routine le respecte sans la dépasser, avec le prix de chaque produit." },
+  { title: "Des produits qui s'entendent", text: "Pas deux actifs qui s'annulent ou s'irritent : chaque association est vérifiée, matin et soir." },
+  { title: "Rien de mauvais pour vous", text: "Les ingrédients à éviter pour votre peau sont écartés : parfum, comédogènes, grossesse." },
+  { title: "Vos cheveux aussi", text: "Shampooing et soins selon votre cuir chevelu, vos boucles ou vos longueurs. Inclus dans le même abonnement." },
 ];
 
 function Offer({ onStart }: { onStart: () => void }) {
@@ -446,19 +466,19 @@ function Offer({ onStart }: { onStart: () => void }) {
           Une routine complète, <em className="text-blush-600">sans essais ratés.</em>
         </h2>
       </Reveal>
-      <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-4">
         {PROMISES.map((p, i) => (
-          <Reveal key={p.title} className="card p-6">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blush-100 text-blush-700">
-              <p.icon className="h-5 w-5" strokeWidth={1.7} />
-            </span>
-            <h3 className="mt-4 font-serif text-2xl">{p.title}</h3>
-            <p className="mt-2 leading-relaxed text-stone-600">{p.text}</p>
+          <Reveal key={p.title} className="border-t border-ink/15 py-6 sm:pb-10" delay={i * 90}>
+            <div>
+              <span className="font-serif text-sm tabular-nums text-blush-700">0{i + 1}</span>
+              <h3 className="mt-3 font-serif text-2xl leading-tight sm:text-[1.7rem]">{p.title}</h3>
+              <p className="mt-2 leading-relaxed text-stone-600">{p.text}</p>
+            </div>
           </Reveal>
         ))}
       </div>
 
-      <Reveal className="mt-4 grid grid-cols-1 overflow-hidden rounded-[1.6rem] bg-white ring-1 ring-stone-200/80 md:grid-cols-[1.2fr_1fr]">
+      <Reveal className="mt-6 grid grid-cols-1 overflow-hidden rounded-[1.6rem] bg-white ring-1 ring-stone-200/80 md:grid-cols-[1.2fr_1fr]">
         <div className="p-6 sm:p-8">
           <div className="flex items-center gap-2 text-sm font-medium text-blush-700"><Moon className="h-4 w-4" /> Bientôt dans Premium</div>
           <ul className="mt-4 space-y-2.5">
@@ -567,7 +587,7 @@ function FinalCta({ onStart }: { onStart: () => void }) {
 
 /* ---------- Petits outils ---------- */
 
-function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
+function Reveal({ children, className = "", delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
   const el = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
   useEffect(() => {
@@ -576,7 +596,7 @@ function Reveal({ children, className = "" }: { children: ReactNode; className?:
     return () => io.disconnect();
   }, []);
   return (
-    <div ref={el} className={`reveal ${on ? "in" : ""} ${className}`}>
+    <div ref={el} className={`reveal ${on ? "in" : ""} ${className}`} style={delay ? { transitionDelay: `${delay}ms` } : undefined}>
       {children}
     </div>
   );

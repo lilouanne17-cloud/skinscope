@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
+import { TrustStrip } from "./MadeInFrance";
 
 const COLS = [
   {
@@ -59,6 +60,9 @@ export function Footer() {
             </ul>
           </nav>
         ))}
+      </div>
+      <div className="border-t border-stone-200/80 px-4 py-5">
+        <TrustStrip />
       </div>
       <div className="border-t border-stone-200/80">
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-stone-500">
