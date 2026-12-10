@@ -69,6 +69,10 @@ const STEPS = [
 ];
 
 export function Welcome({ onStart }: { onStart: () => void }) {
+  useEffect(() => {
+    document.documentElement.dataset.hero = "dark";
+    return () => void delete document.documentElement.dataset.hero;
+  }, []);
   return (
     <div className="pb-6">
       <Hero onStart={onStart} />
@@ -139,11 +143,11 @@ function Hero({ onStart }: { onStart: () => void }) {
   }, []);
 
   return (
-    <section className="bleed -mt-6 px-2 sm:-mt-4 sm:px-4">
-      <div className="grain relative isolate overflow-hidden rounded-[1.75rem] bg-ink text-white sm:rounded-[2.5rem]">
+    <section className="bleed -mt-8">
+      <div className="grain relative isolate overflow-hidden bg-noir pt-16 text-white">
         {/* Lumière chaude derrière les produits */}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_50%_78%,rgba(217,130,109,.55)_0%,rgba(43,37,34,0)_70%),radial-gradient(40%_30%_at_15%_10%,rgba(245,207,197,.12)_0%,transparent_70%)]" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/30 to-transparent" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_80%,rgba(245,207,197,.22)_0%,rgba(17,17,17,0)_70%)]" />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/40 to-transparent" />
 
         <div className="mx-auto max-w-6xl px-5 pt-12 text-center sm:pt-20">
           <p className="fade-up text-[0.8rem] font-medium uppercase tracking-[0.18em] text-blush-200 sm:text-sm">
@@ -159,7 +163,7 @@ function Hero({ onStart }: { onStart: () => void }) {
             ))}
           </h1>
           <div className="fade-up mt-9 flex flex-col items-center justify-center gap-3 [animation-delay:.6s] sm:flex-row">
-            <button onClick={onStart} className="btn group w-full bg-white px-7! py-4! text-base! text-ink shadow-[0_10px_30px_-10px_rgba(217,130,109,.8)] hover:bg-blush-100 sm:w-auto">
+            <button onClick={onStart} className="btn group w-full bg-white px-7! py-4! text-base! text-ink shadow-[0_10px_30px_-12px_rgba(245,207,197,.6)] hover:bg-blush-100 sm:w-auto">
               Commencer mon diagnostic
               <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
             </button>
@@ -555,8 +559,8 @@ function CountUp({ to, className }: { to: number; className?: string }) {
 
 function FinalCta({ onStart }: { onStart: () => void }) {
   return (
-    <Reveal className="relative mt-20 overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-white sm:px-12 sm:py-20">
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_80%_at_85%_60%,rgba(217,130,109,.45),transparent_70%)]" />
+    <Reveal className="relative mt-20 overflow-hidden rounded-[2rem] bg-noir px-6 py-14 text-white sm:px-12 sm:py-20">
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_80%_at_85%_60%,rgba(245,207,197,.2),transparent_70%)]" />
       <div className="relative grid grid-cols-1 items-center gap-10 md:grid-cols-[1.3fr_1fr]">
         <div>
           <h2 className="font-serif text-4xl leading-tight sm:text-6xl">

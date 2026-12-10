@@ -24,7 +24,7 @@ export function Logo({ href = "/" }: { href?: string }) {
       <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-blush-600 text-white shadow-sm transition group-hover:rotate-[-8deg]">
         <BottleMark className="h-5 w-5" />
       </span>
-      <span className="font-serif text-2xl tracking-tight"><span className="text-blush-600">Peau</span>ssibility</span>
+      <span className="font-serif text-2xl tracking-tight"><span className="logo-peau text-blush-600">Peau</span>ssibility</span>
     </Link>
   );
 }

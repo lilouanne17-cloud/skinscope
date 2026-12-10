@@ -10,6 +10,7 @@
   --color-blush-600: #c2654f;
   --color-blush-700: #9e4d3b;
   --color-ink: #2b2522;
+  --color-noir: #111111;
 }
 
 body {
@@ -178,3 +179,13 @@ main > * {
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+
+/* Accueil : l'en-tête se pose sur le haut de page noir */
+html[data-hero="dark"] .home-header {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 30;
+  color: #fff;
+}
+html[data-hero="dark"] .home-header .logo-peau { color: var(--color-blush-200); }
+html[data-hero="dark"] .home-header .skip { color: rgb(255 255 255 / 0.7); }

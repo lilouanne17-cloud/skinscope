@@ -26,9 +26,11 @@ export function Header() {
     return (
       <>
         <PromoBanner />
-        <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <Logo />
-          <Link href="/decouvrir" className="-mr-2 px-2 py-3 text-sm text-stone-500 hover:text-ink">Passer</Link>
+        <header className="home-header">
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+            <Logo />
+            <Link href="/decouvrir" className="skip -mr-2 px-2 py-3 text-sm text-stone-500 hover:opacity-100">Passer</Link>
+          </div>
         </header>
       </>
     );
