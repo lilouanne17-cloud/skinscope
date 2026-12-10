@@ -19,6 +19,7 @@ const NAV: { href: string; label: string; icon: LucideIcon }[] = [
 
 export function Header() {
   const path = usePathname();
+  const dark = path.startsWith("/routine");
   const { profile, isSet } = useProfile();
   const account = useAccount();
   if (path === "/") {
@@ -38,12 +39,12 @@ export function Header() {
   return (
     <>
     <PromoBanner />
-    <header className="sticky top-0 z-20 border-b border-stone-200/70 bg-blush-50/90 backdrop-blur">
+    <header className={`sticky top-0 z-20 border-b backdrop-blur ${dark ? "dark-header border-white/10 bg-noir/95 text-white" : "border-stone-200/70 bg-blush-50/90"}`}>
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex items-center justify-between gap-4 pt-3">
           <Logo />
           <div className="flex items-center gap-2">
-            <Link href="/profil" className={`whitespace-nowrap ${isSet ? "btn-ghost py-1.5!" : "btn-primary py-1.5!"}`}>
+            <Link href="/profil" className={`whitespace-nowrap ${dark ? "btn bg-white py-1.5! text-noir hover:bg-blush-100" : isSet ? "btn-ghost py-1.5!" : "btn-primary py-1.5!"}`}>
               {isSet ? (
                 `Peau ${SKIN_TYPES[profile.skinType!].toLowerCase()}`
               ) : (
@@ -76,10 +77,10 @@ export function Header() {
                 href={n.href}
                 aria-current={on ? "page" : undefined}
                 className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 transition ${
-                  on ? "bg-white font-medium text-ink shadow-sm ring-1 ring-stone-200/80" : "text-stone-600 hover:bg-white/60 hover:text-ink"
+                  on ? "bg-white font-medium text-ink shadow-sm ring-1 ring-stone-200/80" : dark ? "text-white/65 hover:bg-white/10 hover:text-white" : "text-stone-600 hover:bg-white/60 hover:text-ink"
                 }`}
               >
-                <n.icon className={`h-4 w-4 ${on ? "text-blush-600" : "text-stone-400"}`} strokeWidth={1.8} />
+                <n.icon className={`h-4 w-4 ${on ? "text-blush-600" : dark ? "text-white/40" : "text-stone-400"}`} strokeWidth={1.8} />
                 {n.label}
               </Link>
             );

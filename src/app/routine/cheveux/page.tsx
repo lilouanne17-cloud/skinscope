@@ -5,9 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useAccount } from "@/components/AccountProvider";
-import { ChoiceCard } from "@/components/choices";
+import { ChoiceCard, DarkChoices } from "@/components/choices";
 import { LockedPick } from "@/components/Locked";
 import { RoutineTabs } from "@/components/RoutineTabs";
+import { DarkBand } from "@/components/DarkBand";
 import { scoreColor } from "@/components/ui";
 import {
   buildHairRoutine,
@@ -93,28 +94,28 @@ export default function HairRoutinePage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <div>
-        <RoutineTabs />
-        <h1 className="mt-5 font-serif text-4xl sm:text-5xl">Ma routine cheveux</h1>
-        <p className="mt-2 text-stone-600">Shampooing, après-shampooing et soins choisis pour votre cuir chevelu et vos longueurs, sans produits qui se contredisent.</p>
-      </div>
-
-      {typeof view === "number" ? (
-        <div key={view} className="fade-up">
+      <DarkBand full={typeof view === "number"}>
+        <RoutineTabs dark />
+        <h1 className="mt-6 font-serif text-[2.4rem] leading-[1.05] tracking-tight sm:text-6xl">Ma routine cheveux</h1>
+        <p className="mt-3 max-w-xl text-white/60">Shampooing, après-shampooing et soins choisis pour votre cuir chevelu et vos longueurs, sans produits qui se contredisent.</p>
+      
+        {typeof view === "number" && (
+          <DarkChoices>
+          <div key={view} className="fade-up mt-10">
           <div className="mb-6">
             <div className="flex items-center justify-between text-sm">
-              <span className="font-medium text-blush-700">Étape {view + 1} sur {WIZARD.length}</span>
-              {ready(prof) && <button onClick={() => go("resultat")} className="text-stone-600 underline-offset-2 hover:underline">Voir ma routine</button>}
+              <span className="font-medium uppercase tracking-[0.16em] text-blush-200">Étape {view + 1} sur {WIZARD.length}</span>
+              {ready(prof) && <button onClick={() => go("resultat")} className="text-white/60 underline-offset-2 hover:text-white hover:underline">Voir ma routine</button>}
             </div>
             <div className="mt-2 grid grid-cols-4 gap-1.5">
               {WIZARD.map((w, i) => (
-                <button key={w} onClick={() => go(i)} aria-label={w} className={`h-1.5 rounded-full transition ${i <= view ? "bg-blush-600" : "bg-stone-200"}`} />
+                <button key={w} onClick={() => go(i)} aria-label={w} className={`h-[3px] rounded-full transition ${i <= view ? "bg-blush-200" : "bg-white/15"}`} />
               ))}
             </div>
           </div>
 
-          <h2 className="font-serif text-3xl">{WIZARD[view]}</h2>
-          <p className="mb-5 mt-1 text-stone-600">{INTRO[view]}</p>
+          <h2 className="font-serif text-3xl sm:text-4xl">{WIZARD[view]}</h2>
+          <p className="mb-5 mt-1 text-white/60">{INTRO[view]}</p>
 
           {view === 0 && (
             <div className="grid gap-2 sm:grid-cols-2">
@@ -126,7 +127,7 @@ export default function HairRoutinePage() {
           {view === 1 && (
             <div className="space-y-6">
               <div>
-                <div className="label">Leur forme</div>
+                <div className="label text-white/50!">Leur forme</div>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {(Object.keys(TEXTURE) as HairTexture[]).map((k) => (
                     <ChoiceCard key={k} selected={prof.texture === k} onClick={() => set("texture", k)} title={TEXTURE[k].label} hint={TEXTURE[k].hint} />
@@ -134,7 +135,7 @@ export default function HairRoutinePage() {
                 </div>
               </div>
               <div>
-                <div className="label">Leur épaisseur</div>
+                <div className="label text-white/50!">Leur épaisseur</div>
                 <div className="grid gap-2 sm:grid-cols-3">
                   {(Object.keys(THICKNESS) as HairThickness[]).map((k) => (
                     <ChoiceCard key={k} compact selected={prof.thickness === k} onClick={() => set("thickness", k)} title={THICKNESS[k].label} hint={THICKNESS[k].hint} />
@@ -154,30 +155,34 @@ export default function HairRoutinePage() {
             </div>
           )}
           {view === 3 && (
-            <div className="card space-y-5 p-5 sm:p-6">
+            <div className="space-y-5 rounded-3xl bg-white/[0.045] p-5 ring-1 ring-white/10 sm:p-6">
               <div className="text-center">
                 <div className="font-serif text-6xl tabular-nums">{eur(budget)}</div>
-                <div className="mt-1 text-sm text-stone-500">maximum pour acheter toute la routine</div>
+                <div className="mt-1 text-sm text-white/50">maximum pour acheter toute la routine</div>
               </div>
-              <input type="range" min={10} max={120} step={5} value={budget} onChange={(e) => setBudget(Number(e.target.value))} aria-label="Budget" className="w-full accent-blush-600" />
+              <input type="range" min={10} max={120} step={5} value={budget} onChange={(e) => setBudget(Number(e.target.value))} aria-label="Budget" className="w-full accent-blush-200" />
               <div className="flex flex-wrap justify-center gap-2">
                 {[15, 25, 40, 60].map((v) => (
-                  <button key={v} onClick={() => setBudget(v)} className={budget === v ? "chip-on" : "chip-off"}>{eur(v)}</button>
+                  <button key={v} onClick={() => setBudget(v)} className={`chip ${budget === v ? "border-white bg-white text-noir" : "border-white/20 text-white/80 hover:border-white/50"}`}>{eur(v)}</button>
                 ))}
               </div>
             </div>
           )}
 
           <div className="mt-8 flex items-center justify-between gap-3">
-            {view > 0 ? <button onClick={() => go(view - 1)} className="btn-ghost"><ArrowLeft className="h-4 w-4" /> Retour</button> : <span />}
+            {view > 0 ? <button onClick={() => go(view - 1)} className="btn text-white ring-1 ring-white/25 hover:bg-white/10"><ArrowLeft className="h-4 w-4" /> Retour</button> : <span />}
             {view < WIZARD.length - 1 ? (
-              <button onClick={() => go(view + 1)} disabled={!canNext} className="btn-primary disabled:opacity-40">Continuer <ArrowRight className="h-4 w-4" /></button>
+              <button onClick={() => go(view + 1)} disabled={!canNext} className="btn bg-white text-noir hover:bg-blush-100 disabled:opacity-40">Continuer <ArrowRight className="h-4 w-4" /></button>
             ) : (
-              <button onClick={() => go("resultat")} disabled={!ready(prof)} className="btn-primary disabled:opacity-40">Voir ma routine <ArrowRight className="h-4 w-4" /></button>
+              <button onClick={() => go("resultat")} disabled={!ready(prof)} className="btn bg-white text-noir hover:bg-blush-100 disabled:opacity-40">Voir ma routine <ArrowRight className="h-4 w-4" /></button>
             )}
           </div>
         </div>
-      ) : (
+          </DarkChoices>
+        )}
+      </DarkBand>
+
+      {typeof view !== "number" && (
         <div className="fade-up space-y-6">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {[
@@ -305,7 +310,7 @@ export default function HairRoutinePage() {
                   </ul>
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-3xl bg-ink p-6 text-white sm:p-8">
+                <div className="overflow-hidden rounded-3xl bg-noir p-6 text-white sm:p-8">
                   <h3 className="font-serif text-3xl leading-tight">Débloquez votre routine cheveux</h3>
                   <ul className="mt-4 space-y-2 text-sm text-stone-200">
                     {[`Les ${result.picks.length} produits choisis pour vous, avec leur prix`, "Pourquoi chaque produit vous convient", "Les bons gestes pour vos cheveux", "Votre routine peau en plus, dans le même abonnement"].map((t) => (

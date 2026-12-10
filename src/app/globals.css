@@ -9,7 +9,7 @@
   --color-blush-500: #d9826d;
   --color-blush-600: #c2654f;
   --color-blush-700: #9e4d3b;
-  --color-ink: #2b2522;
+  --color-ink: #1c1a19;
   --color-noir: #111111;
 }
 
@@ -206,3 +206,6 @@ html[data-hero="dark"] .home-header .skip { color: rgb(255 255 255 / 0.7); }
 .pulse-ring {
   animation: pulse-ring 1.6s ease-out infinite;
 }
+
+/* En-tête sombre (pages « Ma routine ») */
+.dark-header .logo-peau { color: var(--color-blush-200); }

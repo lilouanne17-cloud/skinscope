@@ -16,7 +16,7 @@ import {
   Waves,
   type LucideIcon,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { CONCERNS, SKIN_TYPES } from "@/lib/labels";
 import type { Concern, SkinType } from "@/lib/types";
 
@@ -38,6 +38,12 @@ export const CONCERN_INFO: Record<Concern, { icon: LucideIcon; hint: string }> =
   eclat: { icon: Sparkles, hint: "Teint fatigué, sans éclat" },
 };
 
+/** Fond sombre : les cases s'adaptent (utilisé dans les assistants de « Ma routine »). */
+const DarkTone = createContext(false);
+export function DarkChoices({ children }: { children: ReactNode }) {
+  return <DarkTone.Provider value>{children}</DarkTone.Provider>;
+}
+
 /** Case à sélectionner : icône, titre, petite explication, coche quand choisie. */
 export function ChoiceCard({
   selected,
@@ -56,19 +62,27 @@ export function ChoiceCard({
   compact?: boolean;
   children?: ReactNode;
 }) {
+  const dark = useContext(DarkTone);
+  const box = dark
+    ? selected
+      ? "border-white bg-white text-noir"
+      : "border-white/10 bg-white/[0.045] text-white hover:border-white/30 hover:bg-white/[0.08]"
+    : selected
+      ? "border-ink bg-white shadow-[0_0_0_1px_var(--color-ink)]"
+      : "border-stone-200 bg-white hover:border-stone-400";
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`group relative flex w-full items-center gap-3 rounded-2xl border bg-white text-left transition ${
-        compact ? "p-3" : "p-3.5 sm:p-4"
-      } ${selected ? "border-ink shadow-[0_0_0_1px_var(--color-ink)]" : "border-stone-200 hover:border-stone-400"}`}
+      className={`group relative flex w-full items-center gap-3 rounded-2xl border text-left transition active:scale-[.99] ${compact ? "p-3" : "p-3.5 sm:p-4"} ${box}`}
     >
       {Icon && (
         <span
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition ${
-            selected ? "bg-ink text-white" : "bg-blush-50 text-blush-700 group-hover:bg-blush-100"
+            dark
+              ? selected ? "bg-blush-100 text-blush-700" : "bg-white/10 text-blush-200"
+              : selected ? "bg-ink text-white" : "bg-blush-50 text-blush-700 group-hover:bg-blush-100"
           }`}
         >
           <Icon className="h-5 w-5" strokeWidth={1.7} />
@@ -76,12 +90,12 @@ export function ChoiceCard({
       )}
       <span className="min-w-0 flex-1">
         <span className="block font-medium leading-snug">{title}</span>
-        {hint && <span className="mt-0.5 block text-xs leading-snug text-stone-500">{hint}</span>}
+        {hint && <span className={`mt-0.5 block text-xs leading-snug ${dark && !selected ? "text-white/50" : "text-stone-500"}`}>{hint}</span>}
         {children}
       </span>
       <span
         className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition ${
-          selected ? "border-ink bg-ink text-white" : "border-stone-300 text-transparent"
+          selected ? "border-ink bg-ink text-white" : dark ? "border-white/30 text-transparent" : "border-stone-300 text-transparent"
         }`}
         aria-hidden
       >

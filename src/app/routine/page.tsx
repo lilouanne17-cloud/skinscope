@@ -6,9 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { loadTracking, saveTracking, today } from "@/lib/tracking";
 import { useProfile } from "@/components/ProfileProvider";
-import { ChoiceCard, ConcernPicker, SkinPicker } from "@/components/choices";
+import { ChoiceCard, ConcernPicker, DarkChoices, SkinPicker } from "@/components/choices";
 import { LockedPick } from "@/components/Locked";
 import { RoutineTabs } from "@/components/RoutineTabs";
+import { DarkBand } from "@/components/DarkBand";
 import { ProductThumb, scoreColor } from "@/components/ui";
 import { CONCERNS, SKIN_TYPES } from "@/lib/labels";
 import { PLAN_BY_ID } from "@/lib/plans";
@@ -61,32 +62,32 @@ export default function RoutinePage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <div>
-        <RoutineTabs />
-        <h1 className="mt-5 font-serif text-4xl sm:text-5xl">Ma routine peau</h1>
-        <p className="mt-2 text-stone-600">
+      <DarkBand full={typeof view === "number"}>
+        <RoutineTabs dark />
+        <h1 className="mt-6 font-serif text-[2.4rem] leading-[1.05] tracking-tight sm:text-6xl">Ma routine peau</h1>
+        <p className="mt-3 max-w-xl text-white/60">
           Pour chaque étape, on choisit le produit le plus adapté à votre peau, sans dépasser votre budget.
         </p>
-      </div>
-
-      {typeof view === "number" ? (
-        <div key={view} className="fade-up">
+      
+        {typeof view === "number" && (
+          <DarkChoices>
+          <div key={view} className="fade-up mt-10">
           <div className="mb-6">
             <div className="flex items-center justify-between text-sm">
-              <span className="font-medium text-blush-700">Étape {view + 1} sur {WIZARD.length}</span>
+              <span className="font-medium uppercase tracking-[0.16em] text-blush-200">Étape {view + 1} sur {WIZARD.length}</span>
               {isSet && (
-                <button onClick={() => go("resultat")} className="text-stone-600 underline-offset-2 hover:underline">Voir ma routine</button>
+                <button onClick={() => go("resultat")} className="text-white/60 underline-offset-2 hover:text-white hover:underline">Voir ma routine</button>
               )}
             </div>
             <div className="mt-2 grid grid-cols-4 gap-1.5">
               {WIZARD.map((w, i) => (
-                <button key={w} onClick={() => go(i)} aria-label={w} className={`h-1.5 rounded-full transition ${i <= view ? "bg-blush-600" : "bg-stone-200"}`} />
+                <button key={w} onClick={() => go(i)} aria-label={w} className={`h-[3px] rounded-full transition ${i <= view ? "bg-blush-200" : "bg-white/15"}`} />
               ))}
             </div>
           </div>
 
-          <h2 className="font-serif text-3xl">{WIZARD[view]}</h2>
-          <p className="mb-5 mt-1 text-stone-600">{STEP_INTRO[view]}</p>
+          <h2 className="font-serif text-3xl sm:text-4xl">{WIZARD[view]}</h2>
+          <p className="mb-5 mt-1 text-white/60">{STEP_INTRO[view]}</p>
 
           {view === 0 && <SkinPicker value={effSkin} onChange={(v) => v && setSkin(v)} cols="sm:grid-cols-2" />}
           {view === 1 && <ConcernPicker value={effConcerns} onToggle={toggleConcern} cols="sm:grid-cols-2" />}
@@ -111,13 +112,13 @@ export default function RoutinePage() {
             </div>
           )}
           {view === 3 && (
-            <div className="card space-y-5 p-5 sm:p-6">
-              <div className="flex rounded-full bg-stone-100 p-1 text-sm">
+            <div className="space-y-5 rounded-3xl bg-white/[0.045] p-5 ring-1 ring-white/10 sm:p-6">
+              <div className="flex rounded-full bg-white/10 p-1 text-sm">
                 {(["achat", "mensuel"] as BudgetMode[]).map((m) => (
                   <button
                     key={m}
                     onClick={() => { setMode(m); setBudget(m === "achat" ? 60 : 15); }}
-                    className={`flex-1 rounded-full px-2 py-2 ${mode === m ? "bg-white font-medium shadow-sm" : "text-stone-600"}`}
+                    className={`flex-1 rounded-full px-2 py-2 ${mode === m ? "bg-white font-medium text-noir shadow-sm" : "text-white/65"}`}
                   >
                     {m === "achat" ? "Total à l'achat" : "Coût par mois"}
                   </button>
@@ -125,7 +126,7 @@ export default function RoutinePage() {
               </div>
               <div className="text-center">
                 <div className="font-serif text-6xl tabular-nums">{eur(budget)}</div>
-                <div className="mt-1 text-sm text-stone-500">{mode === "achat" ? "maximum pour acheter toute la routine" : "maximum par mois, une fois les produits entamés"}</div>
+                <div className="mt-1 text-sm text-white/50">{mode === "achat" ? "maximum pour acheter toute la routine" : "maximum par mois, une fois les produits entamés"}</div>
               </div>
               <input
                 type="range"
@@ -135,11 +136,11 @@ export default function RoutinePage() {
                 value={budget}
                 onChange={(e) => setBudget(Number(e.target.value))}
                 aria-label="Budget"
-                className="w-full accent-blush-600"
+                className="w-full accent-blush-200"
               />
               <div className="flex flex-wrap justify-center gap-2">
                 {(mode === "achat" ? [30, 60, 100, 150] : [5, 10, 20, 30]).map((v) => (
-                  <button key={v} onClick={() => setBudget(v)} className={budget === v ? "chip-on" : "chip-off"}>{eur(v)}</button>
+                  <button key={v} onClick={() => setBudget(v)} className={`chip ${budget === v ? "border-white bg-white text-noir" : "border-white/20 text-white/80 hover:border-white/50"}`}>{eur(v)}</button>
                 ))}
               </div>
             </div>
@@ -147,18 +148,22 @@ export default function RoutinePage() {
 
           <div className="mt-8 flex items-center justify-between gap-3">
             {view > 0 ? (
-              <button onClick={() => go(view - 1)} className="btn-ghost"><ArrowLeft className="h-4 w-4" /> Retour</button>
+              <button onClick={() => go(view - 1)} className="btn text-white ring-1 ring-white/25 hover:bg-white/10"><ArrowLeft className="h-4 w-4" /> Retour</button>
             ) : <span />}
             {view < WIZARD.length - 1 ? (
-              <button onClick={() => go(view + 1)} disabled={view === 2 && !steps.length} className="btn-primary disabled:opacity-40">
+              <button onClick={() => go(view + 1)} disabled={view === 2 && !steps.length} className="btn bg-white text-noir hover:bg-blush-100 disabled:opacity-40">
                 Continuer <ArrowRight className="h-4 w-4" />
               </button>
             ) : (
-              <button onClick={() => go("resultat")} className="btn-primary">Voir ma routine <ArrowRight className="h-4 w-4" /></button>
+              <button onClick={() => go("resultat")} className="btn bg-white text-noir hover:bg-blush-100">Voir ma routine <ArrowRight className="h-4 w-4" /></button>
             )}
           </div>
         </div>
-      ) : (
+          </DarkChoices>
+        )}
+      </DarkBand>
+
+      {typeof view !== "number" && (
         <div className="fade-up space-y-6">
           {/* Récapitulatif modifiable */}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -261,7 +266,7 @@ export default function RoutinePage() {
                   </button>
                 </div>
               ) : (
-                <div className="overflow-hidden rounded-3xl bg-ink p-6 text-white sm:p-8">
+                <div className="overflow-hidden rounded-3xl bg-noir p-6 text-white sm:p-8">
                   <h3 className="font-serif text-3xl leading-tight">Débloquez votre routine complète</h3>
                   <ul className="mt-4 space-y-2 text-sm text-stone-200">
                     {[
