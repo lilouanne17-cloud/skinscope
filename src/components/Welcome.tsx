@@ -1,6 +1,8 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Clock, ShieldCheck, UserRoundX } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Clock, Moon, Puzzle, ShieldCheck, UserRoundX, Wallet } from "lucide-react";
+import { PLAN_BY_ID } from "@/lib/plans";
+import { activePromo, promoEnd, promoKeep, promoPrice, type Promo } from "@/lib/promo";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { INGREDIENTS } from "@/data/ingredients";
@@ -69,6 +71,7 @@ export function Welcome({ onStart }: { onStart: () => void }) {
       <Hero onStart={onStart} />
       <Marquee />
       <Story />
+      <Offer onStart={onStart} />
       <Catalogue />
       <Figures />
       <FinalCta onStart={onStart} />
@@ -115,7 +118,7 @@ function Hero({ onStart }: { onStart: () => void }) {
           Une routine pensée pour votre peau, <em className="text-blush-600">et pour votre budget.</em>
         </h1>
         <p className="fade-up mx-auto mt-5 max-w-xl text-lg leading-relaxed text-stone-600 [animation-delay:.16s]">
-          Les ingrédients qui vous conviennent, ceux à éviter, et une routine dont vous connaissez le prix avant d&apos;acheter.
+          Matin et soir, des produits adaptés à votre peau, qui vont bien ensemble, et dont vous connaissez le prix avant d&apos;acheter.
         </p>
         <div className="fade-up mt-8 flex flex-col items-center justify-center gap-3 [animation-delay:.24s] sm:flex-row">
           <button onClick={onStart} className="btn-primary group w-full px-7! py-4! text-base! sm:w-auto">
@@ -419,6 +422,67 @@ function Catalogue() {
           })}
         </div>
       </div>
+    </section>
+  );
+}
+
+/* ---------- L'offre ---------- */
+
+const PROMISES = [
+  { icon: Wallet, title: "Dans votre budget", text: "Vous fixez un montant, la routine le respecte sans la dépasser, avec le prix de chaque produit." },
+  { icon: Puzzle, title: "Des produits qui s'entendent", text: "Pas deux actifs qui s'annulent ou s'irritent : chaque association est vérifiée, matin et soir." },
+  { icon: ShieldCheck, title: "Rien de mauvais pour vous", text: "Les ingrédients à éviter pour votre peau sont écartés : parfum, comédogènes, grossesse." },
+];
+
+function Offer({ onStart }: { onStart: () => void }) {
+  const [promo, setPromo] = useState<Promo | null>(null);
+  useEffect(() => setPromo(activePromo()), []);
+  const premium = PLAN_BY_ID.premium;
+  const reduced = promoPrice(promo, "mensuel");
+  return (
+    <section className="mt-24 sm:mt-32">
+      <Reveal>
+        <p className="label">Premium</p>
+        <h2 className="max-w-2xl font-serif text-4xl leading-tight sm:text-5xl">
+          Une routine complète, <em className="text-blush-600">sans essais ratés.</em>
+        </h2>
+      </Reveal>
+      <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
+        {PROMISES.map((p, i) => (
+          <Reveal key={p.title} className="card p-6">
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blush-100 text-blush-700">
+              <p.icon className="h-5 w-5" strokeWidth={1.7} />
+            </span>
+            <h3 className="mt-4 font-serif text-2xl">{p.title}</h3>
+            <p className="mt-2 leading-relaxed text-stone-600">{p.text}</p>
+          </Reveal>
+        ))}
+      </div>
+
+      <Reveal className="mt-4 grid grid-cols-1 overflow-hidden rounded-[1.6rem] bg-white ring-1 ring-stone-200/80 md:grid-cols-[1.2fr_1fr]">
+        <div className="p-6 sm:p-8">
+          <div className="flex items-center gap-2 text-sm font-medium text-blush-700"><Moon className="h-4 w-4" /> Bientôt dans Premium</div>
+          <ul className="mt-4 space-y-2.5">
+            {["Votre routine cheveux, selon votre cuir chevelu et vos longueurs", "Des conseils sommeil et alimentation, parce que la peau en dépend aussi", "Une page cycle menstruel, si vous le souhaitez"].map((t) => (
+              <li key={t} className="flex gap-2.5 text-stone-700"><Check className="mt-0.5 h-5 w-5 shrink-0 text-blush-600" />{t}</li>
+            ))}
+          </ul>
+        </div>
+        <div className="flex flex-col justify-center gap-3 bg-blush-50 p-6 sm:p-8">
+          {promo && reduced != null && <span className="w-fit rounded-full bg-ink px-3 py-1 text-xs font-medium text-white">{promo.name} · jusqu&apos;au {promoEnd(promo)}</span>}
+          <div>
+            {reduced != null && <span className="mr-2 text-xl text-stone-400 line-through">{eur(premium.monthly)}</span>}
+            <span className="font-serif text-5xl">{eur(reduced ?? premium.monthly)}</span>
+            <span className="text-stone-600"> / mois</span>
+          </div>
+          <p className="text-sm text-stone-600">
+            {promo && reduced != null ? `Prix réduit ${promoKeep(promo)}. ` : ""}Sans engagement, ou {eur(premium.yearly!)} par an.
+          </p>
+          <button onClick={onStart} className="btn-primary group mt-1 w-full">
+            Commencer par le diagnostic gratuit <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+          </button>
+        </div>
+      </Reveal>
     </section>
   );
 }

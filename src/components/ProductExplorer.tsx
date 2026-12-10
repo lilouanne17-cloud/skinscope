@@ -1,6 +1,6 @@
 "use client";
 
-import { Baby, Check, ChevronDown, Euro, LayoutGrid, Search, ShieldCheck, UserRound, X, type LucideIcon } from "lucide-react";
+import { Baby, Check, ChevronDown, Euro, LayoutGrid, ScanLine, Search, ShieldCheck, UserRound, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -419,6 +419,9 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
           </button>
         )}
       </div>
+      <Link href="/analyser" className="-mt-8 inline-flex items-center gap-1.5 px-4 py-2 text-sm text-stone-600 hover:text-ink hover:underline">
+        <ScanLine className="h-4 w-4" /> Pas dans la liste ? Scannez sa composition
+      </Link>
 
       {/* 1. Type de soin */}
       <section>

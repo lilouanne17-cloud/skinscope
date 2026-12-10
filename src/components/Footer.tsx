@@ -25,7 +25,7 @@ const COLS = [
     title: "Peaussibility",
     links: [
       { href: "/", label: "Faire mon diagnostic" },
-      { href: "/tarifs", label: "Abonnements" },
+      { href: "/tarifs", label: "Abonnement" },
       { href: "/confidentialite", label: "Confidentialité" },
     ],
   },

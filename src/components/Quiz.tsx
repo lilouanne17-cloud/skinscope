@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, BriefcaseBusiness, Check, LockOpen, Microscope, PiggyBank, Sparkles, Target, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Check, LockOpen, Microscope, PiggyBank, Sparkles, Target, X, type LucideIcon } from "lucide-react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,7 +18,7 @@ import { ProductThumb } from "./ui";
 import { PlanPicker } from "./PlanPicker";
 import { Welcome } from "./Welcome";
 
-type Goal = "routine" | "probleme" | "economiser" | "comprendre" | "pro";
+type Goal = "routine" | "probleme" | "economiser" | "comprendre";
 
 interface Answers {
   goal?: Goal;
@@ -58,7 +58,6 @@ const STEPS: Step[] = [
       { value: "probleme", icon: Target, label: "Régler un problème de peau précis" },
       { value: "economiser", icon: PiggyBank, label: "Dépenser moins, pour la même efficacité" },
       { value: "comprendre", icon: Microscope, label: "Comprendre ce qu'il y a dans mes produits" },
-      { value: "pro", icon: BriefcaseBusiness, label: "Je suis professionnelle", hint: "Esthéticienne, pharmacie, créatrice de contenu…" },
     ],
   },
   {
@@ -134,7 +133,6 @@ const STEPS: Step[] = [
 const LOADING = ["Analyse de votre type de peau…", `Comparaison de ${PRODUCTS.length} produits…`, "Optimisation de votre budget…", "Préparation de vos recommandations…"];
 
 function recommend(a: Answers): PlanId {
-  if (a.goal === "pro") return "pro";
   if (a.goal === "comprendre" && a.products === "peu") return "gratuit";
   return "premium";
 }

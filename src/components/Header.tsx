@@ -1,20 +1,20 @@
 "use client";
 
-import { Crown, FlaskConical, LineChart, ScanLine, Search, Sparkles, UserRound, type LucideIcon } from "lucide-react";
+import { Crown, FlaskConical, LineChart, Search, Sparkles, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { PromoBanner } from "./PromoBanner";
 import { usePathname } from "next/navigation";
 import { useAccount } from "./AccountProvider";
 import { useProfile } from "./ProfileProvider";
 import { SKIN_TYPES } from "@/lib/labels";
 
 const NAV: { href: string; label: string; icon: LucideIcon }[] = [
-  { href: "/produits", label: "Trouver un produit", icon: Search },
-  { href: "/routine", label: "Créer ma routine", icon: Sparkles },
-  { href: "/ingredients", label: "Les ingrédients", icon: FlaskConical },
-  { href: "/analyser", label: "Scanner & analyser", icon: ScanLine },
+  { href: "/routine", label: "Ma routine", icon: Sparkles },
+  { href: "/produits", label: "Produits", icon: Search },
+  { href: "/ingredients", label: "Ingrédients", icon: FlaskConical },
   { href: "/suivi", label: "Mon suivi", icon: LineChart },
-  { href: "/tarifs", label: "Abonnements", icon: Crown },
+  { href: "/tarifs", label: "Abonnement", icon: Crown },
 ];
 
 export function Header() {
@@ -24,13 +24,18 @@ export function Header() {
   if (path === "/") {
     // Pendant le questionnaire : en-tête minimal pour ne pas distraire.
     return (
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-        <Logo />
-        <Link href="/decouvrir" className="-mr-2 px-2 py-3 text-sm text-stone-500 hover:text-ink">Passer</Link>
-      </header>
+      <>
+        <PromoBanner />
+        <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+          <Logo />
+          <Link href="/decouvrir" className="-mr-2 px-2 py-3 text-sm text-stone-500 hover:text-ink">Passer</Link>
+        </header>
+      </>
     );
   }
   return (
+    <>
+    <PromoBanner />
     <header className="sticky top-0 z-20 border-b border-stone-200/70 bg-blush-50/90 backdrop-blur">
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex items-center justify-between gap-4 pt-3">
@@ -80,5 +85,6 @@ export function Header() {
         </nav>
       </div>
     </header>
+    </>
   );
 }

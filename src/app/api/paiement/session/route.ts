@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { customerFor, getStripe, priceFor, type Cycle } from "@/lib/billing/stripe";
+import { couponFor, customerFor, getStripe, priceFor, type Cycle } from "@/lib/billing/stripe";
+import { activePromo } from "@/lib/promo";
 import { currentUser } from "@/lib/supabase/server";
 
 /** Crée la page de paiement Stripe pour une formule. */
@@ -10,18 +11,19 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: "connexion" }, { status: 401 });
 
   const { plan, cycle } = (await req.json().catch(() => ({}))) as { plan?: string; cycle?: string };
-  if (plan !== "premium" && plan !== "pro") return NextResponse.json({ error: "Formule inconnue" }, { status: 400 });
+  if (plan !== "premium") return NextResponse.json({ error: "Formule inconnue" }, { status: 400 });
   const c: Cycle = cycle === "annuel" ? "annuel" : "mensuel";
   const origin = new URL(req.url).origin;
 
   try {
-    const [price, customer] = await Promise.all([priceFor(plan, c), customerFor(user.id, user.email)]);
+    const [price, customer, coupon] = await Promise.all([priceFor(plan, c), customerFor(user.id, user.email), couponFor(activePromo(), c)]);
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer,
       line_items: [{ price, quantity: 1 }],
       locale: "fr",
-      allow_promotion_codes: true,
+      // Une offre en cours s'applique toute seule ; sinon, case « code promo » (Stripe refuse les deux à la fois).
+      ...(coupon ? { discounts: [{ coupon }] } : { allow_promotion_codes: true }),
       billing_address_collection: "auto",
       success_url: `${origin}/compte?paiement=ok`,
       cancel_url: `${origin}/abonnement?plan=${plan}&cycle=${c}`,

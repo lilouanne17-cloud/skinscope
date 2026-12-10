@@ -2,6 +2,7 @@ import { Check } from "lucide-react";
 import Link from "next/link";
 import { PLAN_BY_ID, type PlanId } from "@/lib/plans";
 import { eur } from "@/lib/pricing";
+import { activePromo, promoEnd, promoKeep, promoPrice } from "@/lib/promo";
 import { PayButton } from "@/components/PayButton";
 
 export const metadata = { title: "Votre abonnement", robots: { index: false } };
@@ -9,20 +10,32 @@ export const metadata = { title: "Votre abonnement", robots: { index: false } };
 export default async function AbonnementPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const plan = PLAN_BY_ID[(sp.plan as PlanId) ?? "premium"] ?? PLAN_BY_ID.premium;
-  const annual = sp.cycle === "annuel" && plan.yearly;
+  const promo = activePromo();
+  const annual = Boolean(sp.cycle === "annuel" && plan.yearly);
   const free = plan.monthly === 0;
+  const normal = annual ? plan.yearly! : plan.monthly;
+  const reduced = free ? null : promoPrice(promo, annual ? "annuel" : "mensuel");
+  const price = reduced ?? normal;
+  const per = annual ? "an" : "mois";
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
       <h1 className="text-center font-serif text-3xl">Votre abonnement</h1>
+      {promo && !free && (
+        <p className="mx-auto w-fit rounded-full bg-blush-50 px-4 py-1.5 text-sm text-blush-800 ring-1 ring-blush-200">
+          {promo.name} jusqu&apos;au {promoEnd(promo)}
+        </p>
+      )}
       <div className="card p-6">
         <div className="label">Votre formule</div>
-        <div className="flex items-baseline justify-between">
+        <div className="flex items-baseline justify-between gap-3">
           <span className="font-serif text-3xl">{plan.name}</span>
-          <span className="text-xl font-semibold">
-            {free ? "Gratuit" : annual ? `${eur(plan.yearly!)} / an` : `${eur(plan.monthly)} / mois`}
+          <span className="text-right">
+            {reduced != null && <span className="mr-2 text-stone-400 line-through">{eur(normal)}</span>}
+            <span className="text-xl font-semibold">{free ? "Gratuit" : `${eur(price)} / ${per}`}</span>
           </span>
         </div>
+        {reduced != null && promo && <p className="mt-1 text-right text-xs text-blush-700">Prix réduit {promoKeep(promo)}</p>}
         <ul className="mt-4 space-y-1.5 text-sm">
           {plan.features.map((f) => (
             <li key={f} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-emerald-600" />{f}</li>
@@ -31,7 +44,7 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
       </div>
 
       {free ? (
-        <Link href="/produits?sort=pertinence" className="btn-primary w-full py-3.5!">Accéder à mon espace</Link>
+        <Link href="/routine" className="btn-primary w-full py-3.5!">Créer ma routine</Link>
       ) : (
         <>
           {plan.yearly && (
@@ -44,16 +57,10 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
               </Link>
             </div>
           )}
-          <PayButton
-            plan={plan.id as "premium" | "pro"}
-            cycle={annual ? "annuel" : "mensuel"}
-            label={`Payer ${annual ? `${eur(plan.yearly!)} par an` : `${eur(plan.monthly)} par mois`}`}
-          />
+          <PayButton plan="premium" cycle={annual ? "annuel" : "mensuel"} label={`Payer ${eur(price)} par ${per}`} />
         </>
       )}
-      <p className="text-center text-sm">
-        <Link href="/tarifs" className="inline-block py-2 text-stone-500 hover:underline">Comparer les formules</Link>
-      </p>
+      <p className="text-center text-xs text-stone-500">Sans engagement · résiliable à tout moment depuis Mon compte</p>
     </div>
   );
 }

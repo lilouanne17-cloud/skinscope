@@ -1,4 +1,4 @@
-export type PlanId = "gratuit" | "premium" | "pro";
+export type PlanId = "gratuit" | "premium";
 
 export interface Plan {
   id: PlanId;
@@ -16,31 +16,23 @@ export const PLANS: Plan[] = [
     name: "Découverte",
     monthly: 0,
     yearly: null,
-    tagline: "Pour explorer et comprendre ses produits",
-    features: ["Annuaire et fiches produits", "Dictionnaire d'ingrédients", "2 scans photo offerts", "Analyse d'une liste collée", "1 routine sauvegardée"],
+    tagline: "Pour connaître sa peau",
+    features: ["Diagnostic de peau complet", "Le premier produit de votre routine", "Fiches produits et dictionnaire d'ingrédients", "2 scans photo offerts"],
   },
   {
     id: "premium",
     name: "Premium",
     monthly: 4.99,
     yearly: 39.99,
-    tagline: "Votre routine sur-mesure, dans votre budget",
+    tagline: "Votre routine sur mesure, dans votre budget",
     features: [
-      "Routine personnalisée complète (matin & soir)",
+      "Votre routine complète, matin et soir",
+      "Dans votre budget, au produit près",
+      "Des produits qui vont bien ensemble, sans actifs qui se contredisent",
+      "Les ingrédients à éviter pour votre peau (parfum, grossesse…)",
+      "Une alternative moins chère pour chaque produit",
       "Scans photo illimités",
-      "Analyses de composition illimitées",
-      "Alertes ingrédients selon votre peau (parfum, grossesse…)",
-      "Alternatives moins chères pour chaque produit",
-      "Suivi de budget mensuel et alertes baisse de prix",
     ],
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    monthly: 29,
-    yearly: 290,
-    tagline: "Pour esthéticiennes, pharmacies et créateurs",
-    features: ["Tout Premium, scans illimités", "Fiches clientes et routines partagées", "API d'analyse de composition", "Export PDF à votre nom"],
   },
 ];
 

@@ -11,6 +11,7 @@ import { LockedPick } from "@/components/Locked";
 import { ProductThumb, scoreColor } from "@/components/ui";
 import { CONCERNS, SKIN_TYPES } from "@/lib/labels";
 import { PLAN_BY_ID } from "@/lib/plans";
+import { activePromo, promoPrice } from "@/lib/promo";
 import { eur, monthlyCost } from "@/lib/pricing";
 import { useAccount } from "@/components/AccountProvider";
 import { buildRoutine, ESSENTIAL_STEPS, STEPS, type BudgetMode, type StepId } from "@/lib/routine";
@@ -55,6 +56,7 @@ export default function RoutinePage() {
   if (view === null) return null;
 
   const premiumPlan = PLAN_BY_ID.premium;
+  const promoMonthly = promoPrice(activePromo(), "mensuel");
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
@@ -270,7 +272,7 @@ export default function RoutinePage() {
                   </ul>
                   <div className="mt-6 flex flex-wrap items-center gap-3">
                     <Link href="/abonnement?plan=premium&cycle=mensuel" className="btn bg-white text-ink hover:bg-blush-50">
-                      Passer à Premium · {eur(premiumPlan.monthly)}/mois
+                      Passer à Premium · {promoMonthly != null && <s className="mr-1 opacity-60">{eur(premiumPlan.monthly)}</s>}{eur(promoMonthly ?? premiumPlan.monthly)}/mois
                     </Link>
                     <Link href="/tarifs" className="text-sm text-stone-300 underline-offset-2 hover:text-white hover:underline">Voir les formules</Link>
                   </div>

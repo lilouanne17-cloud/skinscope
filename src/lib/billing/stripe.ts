@@ -1,6 +1,7 @@
 import "server-only";
 import Stripe from "stripe";
 import { PLAN_BY_ID, type PlanId } from "@/lib/plans";
+import { promoPrice, type Promo } from "@/lib/promo";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
 export type Cycle = "mensuel" | "annuel";
@@ -45,6 +46,30 @@ export async function priceFor(plan: Exclude<PlanId, "gratuit">, cycle: Cycle): 
   return price.id;
 }
 
+/** Coupon Stripe de l'offre en cours (créé au premier paiement), ou null. */
+export async function couponFor(promo: Promo | null, cycle: Cycle): Promise<string | null> {
+  const reduced = promoPrice(promo, cycle);
+  if (!promo || reduced == null) return null;
+  const def = PLAN_BY_ID.premium;
+  const normal = cycle === "annuel" ? def.yearly! : def.monthly;
+  const off = Math.round((normal - reduced) * 100);
+  if (off <= 0) return null;
+  const s = getStripe()!;
+  const id = `peaussibility_${promo.id}_${cycle}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+  try {
+    return (await s.coupons.retrieve(id)).id;
+  } catch {
+    const c = await s.coupons.create({
+      id,
+      name: promo.name,
+      amount_off: off,
+      currency: "eur",
+      ...(promo.keep === "toujours" ? { duration: "forever" as const } : { duration: "repeating" as const, duration_in_months: promo.keep }),
+    });
+    return c.id;
+  }
+}
+
 /** Retrouve ou crée la fiche client Stripe d'une personne. */
 export async function customerFor(userId: string, email: string | undefined): Promise<string> {
   const db = supabaseAdmin()!;
@@ -80,7 +105,7 @@ export async function syncPlan(userId: string): Promise<PlanState> {
   const subs = await s.subscriptions.list({ customer: acc.stripe_customer_id, status: "all", limit: 10 });
   const sub = subs.data.find((x) => ACTIVE.has(x.status));
   const item = sub?.items.data[0];
-  const plan = (sub ? (item?.price.metadata.plan as PlanId) : "gratuit") ?? "premium";
+  const plan: PlanId = "premium";
   const state: PlanState = {
     plan: sub ? plan : "gratuit",
     status: sub?.status ?? null,
