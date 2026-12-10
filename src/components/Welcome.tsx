@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Check, Clock, Moon, Puzzle, ShieldCheck, UserRoundX, Wallet } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Clock, Moon, Puzzle, ShieldCheck, UserRoundX, Wallet, Wind } from "lucide-react";
 import { PLAN_BY_ID } from "@/lib/plans";
 import { activePromo, promoEnd, promoKeep, promoPrice, type Promo } from "@/lib/promo";
 import Link from "next/link";
@@ -115,10 +115,10 @@ function Hero({ onStart }: { onStart: () => void }) {
 
       <div className="relative mx-auto max-w-6xl px-4 pt-10 text-center sm:pt-14">
         <h1 className="fade-up mx-auto max-w-5xl font-serif text-[2.6rem] leading-[1.03] tracking-tight [animation-delay:.08s] sm:text-6xl lg:text-[4.5rem]">
-          Une routine pensée pour votre peau, <em className="text-blush-600">et pour votre budget.</em>
+          Savez-vous vraiment ce qui est bon <em className="text-blush-600">pour votre peau&nbsp;?</em>
         </h1>
         <p className="fade-up mx-auto mt-5 max-w-xl text-lg leading-relaxed text-stone-600 [animation-delay:.16s]">
-          Matin et soir, des produits adaptés à votre peau, qui vont bien ensemble, et dont vous connaissez le prix avant d&apos;acheter.
+          Ici, pas de routine toute faite : on compose la vôtre selon votre peau, vos cheveux et votre budget, avec des produits qui vont bien ensemble. Pour être bien dans votre peau, sans acheter au hasard.
         </p>
         <div className="fade-up mt-8 flex flex-col items-center justify-center gap-3 [animation-delay:.24s] sm:flex-row">
           <button onClick={onStart} className="btn-primary group w-full px-7! py-4! text-base! sm:w-auto">
@@ -432,6 +432,7 @@ const PROMISES = [
   { icon: Wallet, title: "Dans votre budget", text: "Vous fixez un montant, la routine le respecte sans la dépasser, avec le prix de chaque produit." },
   { icon: Puzzle, title: "Des produits qui s'entendent", text: "Pas deux actifs qui s'annulent ou s'irritent : chaque association est vérifiée, matin et soir." },
   { icon: ShieldCheck, title: "Rien de mauvais pour vous", text: "Les ingrédients à éviter pour votre peau sont écartés : parfum, comédogènes, grossesse." },
+  { icon: Wind, title: "Vos cheveux aussi", text: "Shampooing et soins selon votre cuir chevelu, vos boucles ou vos longueurs. Inclus dans le même abonnement." },
 ];
 
 function Offer({ onStart }: { onStart: () => void }) {
@@ -447,7 +448,7 @@ function Offer({ onStart }: { onStart: () => void }) {
           Une routine complète, <em className="text-blush-600">sans essais ratés.</em>
         </h2>
       </Reveal>
-      <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {PROMISES.map((p, i) => (
           <Reveal key={p.title} className="card p-6">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blush-100 text-blush-700">
@@ -463,7 +464,7 @@ function Offer({ onStart }: { onStart: () => void }) {
         <div className="p-6 sm:p-8">
           <div className="flex items-center gap-2 text-sm font-medium text-blush-700"><Moon className="h-4 w-4" /> Bientôt dans Premium</div>
           <ul className="mt-4 space-y-2.5">
-            {["Votre routine cheveux, selon votre cuir chevelu et vos longueurs", "Des conseils sommeil et alimentation, parce que la peau en dépend aussi", "Une page cycle menstruel, si vous le souhaitez"].map((t) => (
+            {["Des conseils sommeil et alimentation, parce que la peau en dépend aussi", "Une page cycle menstruel, si vous le souhaitez"].map((t) => (
               <li key={t} className="flex gap-2.5 text-stone-700"><Check className="mt-0.5 h-5 w-5 shrink-0 text-blush-600" />{t}</li>
             ))}
           </ul>

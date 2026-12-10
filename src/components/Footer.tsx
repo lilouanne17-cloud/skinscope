@@ -16,7 +16,8 @@ const COLS = [
   {
     title: "Mes outils",
     links: [
-      { href: "/routine", label: "Créer ma routine" },
+      { href: "/routine", label: "Ma routine peau" },
+      { href: "/routine/cheveux", label: "Ma routine cheveux" },
       { href: "/suivi", label: "Mon suivi" },
       { href: "/profil", label: "Mon profil peau" },
     ],

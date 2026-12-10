@@ -8,6 +8,7 @@ import { loadTracking, saveTracking, today } from "@/lib/tracking";
 import { useProfile } from "@/components/ProfileProvider";
 import { ChoiceCard, ConcernPicker, SkinPicker } from "@/components/choices";
 import { LockedPick } from "@/components/Locked";
+import { RoutineTabs } from "@/components/RoutineTabs";
 import { ProductThumb, scoreColor } from "@/components/ui";
 import { CONCERNS, SKIN_TYPES } from "@/lib/labels";
 import { PLAN_BY_ID } from "@/lib/plans";
@@ -61,7 +62,8 @@ export default function RoutinePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <div>
-        <h1 className="font-serif text-4xl sm:text-5xl">Créer ma routine</h1>
+        <RoutineTabs />
+        <h1 className="mt-5 font-serif text-4xl sm:text-5xl">Ma routine peau</h1>
         <p className="mt-2 text-stone-600">
           Pour chaque étape, on choisit le produit le plus adapté à votre peau, sans dépasser votre budget.
         </p>
@@ -266,13 +268,14 @@ export default function RoutinePage() {
                       `Les ${result.picks.length} produits choisis pour vous, avec leur prix`,
                       "Des alternatives moins chères pour chaque étape",
                       "Le suivi de votre peau et de votre budget",
+                      "Votre routine cheveux en plus, dans le même abonnement",
                     ].map((t) => (
                       <li key={t} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-blush-200" />{t}</li>
                     ))}
                   </ul>
                   <div className="mt-6 flex flex-wrap items-center gap-3">
                     <Link href="/abonnement?plan=premium&cycle=mensuel" className="btn bg-white text-ink hover:bg-blush-50">
-                      Passer à Premium · {promoMonthly != null && <s className="mr-1 opacity-60">{eur(premiumPlan.monthly)}</s>}{eur(promoMonthly ?? premiumPlan.monthly)}/mois
+                      Passer à Premium <span className="whitespace-nowrap">{promoMonthly != null && <s className="mr-1 opacity-60">{eur(premiumPlan.monthly)}</s>}{eur(promoMonthly ?? premiumPlan.monthly)}/mois</span>
                     </Link>
                     <Link href="/tarifs" className="text-sm text-stone-300 underline-offset-2 hover:text-white hover:underline">Voir les formules</Link>
                   </div>

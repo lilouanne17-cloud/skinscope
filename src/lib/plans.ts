@@ -26,7 +26,8 @@ export const PLANS: Plan[] = [
     yearly: 39.99,
     tagline: "Votre routine sur mesure, dans votre budget",
     features: [
-      "Votre routine complète, matin et soir",
+      "Votre routine peau complète, matin et soir",
+      "Votre routine cheveux : shampooing, soins, gestes",
       "Dans votre budget, au produit près",
       "Des produits qui vont bien ensemble, sans actifs qui se contredisent",
       "Les ingrédients à éviter pour votre peau (parfum, grossesse…)",
