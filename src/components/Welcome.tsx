@@ -114,12 +114,10 @@ function Hero({ onStart }: { onStart: () => void }) {
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-blush-50 to-transparent" />
 
       <div className="relative mx-auto max-w-6xl px-4 pt-10 text-center sm:pt-14">
-        <h1 className="fade-up mx-auto max-w-5xl font-serif text-[2.6rem] leading-[1.03] tracking-tight [animation-delay:.08s] sm:text-6xl lg:text-[4.5rem]">
-          Arrêtez de deviner ce qui est bon <em className="text-blush-600">pour votre peau.</em>
+        <p className="fade-up text-sm font-medium uppercase tracking-[0.14em] text-blush-700">Une routine pour votre peau, vos cheveux et votre budget</p>
+        <h1 className="fade-up mx-auto mt-4 max-w-5xl font-serif text-[2.6rem] leading-[1.03] tracking-tight [animation-delay:.08s] sm:text-6xl lg:text-[4.5rem]">
+          Fini de perdre du temps <em className="text-blush-600">avec les mauvais produits.</em>
         </h1>
-        <p className="fade-up mx-auto mt-5 max-w-xl text-lg leading-relaxed text-stone-600 [animation-delay:.16s]">
-          Votre routine peau et cheveux, sur mesure et dans votre budget.
-        </p>
         <div className="fade-up mt-8 flex flex-col items-center justify-center gap-3 [animation-delay:.24s] sm:flex-row">
           <button onClick={onStart} className="btn-primary group w-full px-7! py-4! text-base! sm:w-auto">
             Commencer mon diagnostic
