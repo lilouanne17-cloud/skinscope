@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { OFFERS, PLAN_BY_ID, type PlanId } from "@/lib/plans";
 import { eur } from "@/lib/pricing";
-import { activePromo, promoKeep, promoPrice, type Promo } from "@/lib/promo";
+import { activePromo, promoPrice, type Promo } from "@/lib/promo";
 
 export type Cycle = "mensuel" | "annuel";
 type Offer = (typeof OFFERS)[number];
@@ -55,7 +55,6 @@ export function OfferCard({
         <span className="text-stone-500">{free ? "pour toujours" : annual ? "/ an" : "/ mois"}</span>
       </div>
       {annual && <p className="mt-1 text-sm font-medium text-emerald-700">soit {eur(plan.yearly! / 12)} par mois</p>}
-      {reduced != null && promo && <p className="mt-1 text-xs text-blush-700">Prix réduit {promoKeep(promo)}</p>}
       <ul className="mt-5 flex-1 space-y-2 text-sm">
         {features.map((f) => (
           <li key={f} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-emerald-600" />{f}</li>

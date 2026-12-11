@@ -10,7 +10,7 @@ export default async function ProduitsPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   return (
     <div className="space-y-10">
-      <PageHero title="Trouver un produit" text="Choisissez un type de soin, puis affinez selon votre peau et votre budget." />
+      <PageHero title="Quel soin cherchez-vous ?" text="Choisissez un type de soin, puis affinez selon votre peau et votre budget." />
       <ProductExplorer initial={sp} />
     </div>
   );

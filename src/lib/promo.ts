@@ -22,7 +22,7 @@ export interface Promo {
 }
 
 export const PROMOS: Promo[] = [
-  { id: "fin-annee-2026", name: "Offre de fin d'année", monthly: 3.99, start: "2026-12-01T00:00:00+01:00", end: "2026-12-31T23:59:59+01:00", keep: "toujours" },
+  { id: "fin-annee-2026", name: "Offre exceptionnelle", monthly: 3.99, start: "2026-12-01T00:00:00+01:00", end: "2026-12-31T23:59:59+01:00", keep: "toujours" },
 ];
 
 export function activePromo(now = new Date()): Promo | null {

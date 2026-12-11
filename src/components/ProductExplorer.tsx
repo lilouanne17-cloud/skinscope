@@ -398,30 +398,10 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
 
   return (
     <div className="mt-8 space-y-10">
-      {/* Recherche */}
-      <div className="relative max-w-2xl">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
-        <input
-          className="w-full rounded-full border border-stone-200 bg-white py-3.5 pl-12 pr-11 text-base shadow-sm outline-none transition focus:border-blush-500 focus:ring-4 focus:ring-blush-100"
-          aria-label="Rechercher un produit, une marque ou un ingrédient"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Un produit, une marque, un ingrédient…"
-        />
-        {q && (
-          <button onClick={() => setQ("")} aria-label="Effacer la recherche" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-stone-500 hover:bg-stone-100">
-            <X className="h-4 w-4" />
-          </button>
-        )}
-      </div>
-      <Link href="/analyser" className="-mt-8 inline-flex items-center gap-1.5 px-4 py-2 text-sm text-stone-600 hover:text-ink hover:underline">
-        <ScanLine className="h-4 w-4" /> Pas dans la liste ? Scannez sa composition
-      </Link>
-
       {/* 1. Type de soin */}
       <section>
         <div className="mb-4 flex items-end justify-between gap-3">
-          <h2 className="font-serif text-2xl">Quel soin cherchez-vous ?</h2>
+          <p className="text-sm font-medium uppercase tracking-[0.14em] text-stone-500">Choisissez un type de soin</p>
           <button onClick={() => { haptic(); pickCat(""); }} className={`shrink-0 rounded-full px-3 py-1.5 text-sm transition ${cat === "" ? "bg-ink text-white" : "text-stone-600 ring-1 ring-stone-300 hover:ring-stone-500"}`}>
             Tous · {filtered.length}
           </button>
@@ -513,6 +493,41 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
             </div>
           )}
         </div>
+      </section>
+
+      {/* 3. Recherche d'un produit précis (plus bas : la plupart des visiteuses passent par les catégories) */}
+      <section className="rounded-[1.6rem] bg-white p-6 ring-1 ring-stone-200/80 sm:p-8">
+        <h2 className="font-serif text-2xl">Vous cherchez un produit précis ?</h2>
+        <p className="mt-1 text-sm text-stone-600">Tapez son nom, sa marque ou un ingrédient : la liste au-dessus se met à jour.</p>
+        <form
+          className="mt-4 flex max-w-2xl gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            (document.activeElement as HTMLElement | null)?.blur();
+            resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}
+        >
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-stone-400" />
+            <input
+              className="w-full rounded-full border border-stone-200 bg-white py-3.5 pl-12 pr-11 text-base outline-none transition focus:border-blush-500 focus:ring-4 focus:ring-blush-100"
+              aria-label="Rechercher un produit, une marque ou un ingrédient"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="CeraVe, niacinamide…"
+              enterKeyHint="search"
+            />
+            {q && (
+              <button type="button" onClick={() => setQ("")} aria-label="Effacer la recherche" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-stone-500 hover:bg-stone-100">
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <button className="btn-primary shrink-0 px-5!">Voir</button>
+        </form>
+        <Link href="/analyser" className="mt-3 inline-flex items-center gap-1.5 py-2 text-sm text-stone-600 hover:text-ink hover:underline">
+          <ScanLine className="h-4 w-4" /> Pas dans la liste ? Scannez sa composition
+        </Link>
       </section>
 
       {/* 4. Informations utiles */}
