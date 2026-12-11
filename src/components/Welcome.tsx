@@ -53,7 +53,7 @@ const MARQUEE = INGREDIENTS.filter((i) => i.active && (i.rating === "excellent" 
 const STEPS = [
   {
     k: "Diagnostic",
-    title: "Sept questions, deux minutes.",
+    title: "Quelques questions, deux minutes.",
     text: "Votre peau en fin de journée, ce qui vous gêne, ce que vous voulez dépenser. Pas de compte à créer pour commencer.",
   },
   {

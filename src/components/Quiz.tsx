@@ -17,15 +17,20 @@ import { LockedPick } from "./Locked";
 import { ProductThumb } from "./ui";
 import { PlanPicker } from "./PlanPicker";
 import { Welcome } from "./Welcome";
-import { CONCERN_INFO } from "./choices";
+import { CONCERN_INFO, SKIN_INFO } from "./choices";
 import { haptic } from "@/lib/haptic";
 
 type Life = "stress" | "sommeil" | "alimentation" | "hormones" | "soleil" | "ville" | "sport" | "tabac" | "climat";
 
 interface Answers {
   lifestyle: Life[];
-  skin?: SkinType | "inconnu";
-  skinTest?: SkinType;
+  knows?: "oui" | "non";
+  skin?: SkinType;
+  /** Petit test quand on ne connaît pas son type de peau */
+  t_soir?: "partout" | "zoneT" | "tiraille" | "rien";
+  t_lavage?: "tiraille" | "confort" | "brille";
+  t_pores?: "partout" | "nez" | "peu";
+  t_reac?: "souvent" | "parfois" | "rarement";
   concerns: Concern[];
   age?: string;
   products?: "peu" | "moyen" | "beaucoup";
@@ -60,23 +65,59 @@ const STEPS: Step[] = [
     options: (Object.keys(CONCERNS) as Concern[]).map((c) => ({ value: c, label: CONCERNS[c], icon: CONCERN_INFO[c].icon })),
   },
   {
-    id: "skin",
-    title: "Quel est votre type de peau ?",
+    id: "knows",
+    title: "Connaissez-vous votre type de peau ?",
     options: [
-      ...(Object.keys(SKIN_TYPES) as SkinType[]).map((t) => ({ value: t, label: SKIN_TYPES[t] })),
-      { value: "inconnu", label: "Je ne sais pas", hint: "On va le découvrir ensemble" },
+      { value: "oui", label: "Oui, je le connais" },
+      { value: "non", label: "Non, ou je ne suis pas sûre", hint: "Quatre questions rapides pour le trouver" },
     ],
   },
   {
-    id: "skinTest",
+    id: "skin",
+    title: "Quel est votre type de peau ?",
+    show: (a) => a.knows === "oui",
+    options: (Object.keys(SKIN_TYPES) as SkinType[]).map((t) => ({ value: t, label: SKIN_TYPES[t], icon: SKIN_INFO[t].icon, hint: SKIN_INFO[t].hint })),
+  },
+  {
+    id: "t_soir",
     title: "En fin de journée, sans rien appliquer, votre peau…",
-    show: (a) => a.skin === "inconnu",
+    show: (a) => a.knows === "non",
     options: [
-      { value: "grasse", label: "Brille sur tout le visage" },
-      { value: "mixte", label: "Brille sur le front, le nez et le menton" },
-      { value: "seche", label: "Tiraille ou pèle par endroits" },
-      { value: "sensible", label: "Rougit, chauffe ou picote facilement" },
-      { value: "normale", label: "Rien de particulier, elle est confortable" },
+      { value: "partout", label: "Brille sur tout le visage" },
+      { value: "zoneT", label: "Brille sur le front, le nez et le menton" },
+      { value: "tiraille", label: "Tiraille ou pèle par endroits" },
+      { value: "rien", label: "Rien de particulier, elle est confortable" },
+    ],
+  },
+  {
+    id: "t_lavage",
+    title: "Juste après la toilette, sans crème, votre peau…",
+    show: (a) => a.knows === "non",
+    options: [
+      { value: "tiraille", label: "Tiraille, j'ai besoin d'une crème tout de suite" },
+      { value: "confort", label: "Reste confortable" },
+      { value: "brille", label: "Recommence vite à briller" },
+    ],
+  },
+  {
+    id: "t_pores",
+    title: "Vos pores, dans le miroir…",
+    show: (a) => a.knows === "non",
+    options: [
+      { value: "partout", label: "Se voient sur tout le visage" },
+      { value: "nez", label: "Se voient surtout sur le nez, le front et le menton" },
+      { value: "peu", label: "Se voient à peine" },
+    ],
+  },
+  {
+    id: "t_reac",
+    title: "Votre peau rougit, chauffe ou picote…",
+    subtitle: "Avec un nouveau produit, le froid, l'eau calcaire…",
+    show: (a) => a.knows === "non",
+    options: [
+      { value: "souvent", label: "Souvent" },
+      { value: "parfois", label: "Parfois" },
+      { value: "rarement", label: "Rarement ou jamais" },
     ],
   },
   {
@@ -159,6 +200,24 @@ const AGE_TIPS: Record<string, string> = {
 
 const LOADING = ["Analyse de votre type de peau…", `Comparaison de ${PRODUCTS.length} produits…`, "Optimisation de votre budget…", "Préparation de vos recommandations…"];
 
+/** Type de peau déduit du petit test (4 questions). */
+function deduceSkin(a: Answers): SkinType {
+  if (a.t_reac === "souvent") return "sensible";
+  let gras = 0, zone = 0, sec = 0;
+  if (a.t_soir === "partout") gras += 2;
+  if (a.t_soir === "zoneT") zone += 2;
+  if (a.t_soir === "tiraille") sec += 2;
+  if (a.t_lavage === "brille") gras += 1;
+  if (a.t_lavage === "tiraille") sec += 1;
+  if (a.t_pores === "partout") gras += 1;
+  if (a.t_pores === "nez") zone += 1;
+  if (gras >= 2 && gras > zone && gras >= sec) return "grasse";
+  if (zone >= 2 && zone >= sec) return "mixte";
+  if (sec >= 2) return "seche";
+  if (gras >= 2) return "grasse";
+  return "normale";
+}
+
 function recommend(a: Answers): PlanId {
   return a.budget === 0 ? "gratuit" : "premium";
 }
@@ -194,7 +253,10 @@ export function Quiz() {
     }
     const v = step.id === "budget" ? Number(opt) : opt;
     const updated = { ...answers, [step.id]: v } as Answers;
-    if (step.id === "skin" && opt !== "inconnu") delete updated.skinTest;
+    if (step.id === "knows") {
+      if (opt === "oui") delete updated.t_soir, delete updated.t_lavage, delete updated.t_pores, delete updated.t_reac;
+      else delete updated.skin;
+    }
     setAnswers(updated);
     // L'étape « test de peau » peut apparaître : on recalcule la liste avant d'avancer.
     const newSteps = STEPS.filter((s) => !s.show || s.show(updated));
@@ -374,7 +436,7 @@ function Result({
   onRestart: () => void;
   onChoose: (plan: PlanId, cycle: "mensuel" | "annuel", profile: Profile) => void;
 }) {
-  const skin: SkinType = a.skin && a.skin !== "inconnu" ? a.skin : a.skinTest ?? "normale";
+  const skin: SkinType = a.knows === "oui" && a.skin ? a.skin : deduceSkin(a);
   const budget = a.budget ?? 25;
   const profile: Profile = { skinType: skin, concerns: a.concerns, pregnant: a.special.includes("grossesse"), noFragrance: a.special.includes("parfum"), maxPrice: null };
   const recommended = recommend(a);
@@ -419,7 +481,7 @@ function Result({
         <h1 className="fade-up mx-auto mt-4 max-w-3xl font-serif text-[2.3rem] leading-[1.06] tracking-tight [animation-delay:.08s] sm:text-6xl">
           Peau {SKIN_TYPES[skin].toLowerCase()}, <em className="text-blush-200">objectif {concernText}</em>
         </h1>
-        {a.skin === "inconnu" && <p className="fade-up mt-4 text-white/60 [animation-delay:.16s]">D&apos;après vos réponses, votre peau semble plutôt {SKIN_TYPES[skin].toLowerCase()}.</p>}
+        {a.knows === "non" && <p className="fade-up mt-4 text-white/60 [animation-delay:.16s]">D&apos;après vos réponses, votre peau semble plutôt {SKIN_TYPES[skin].toLowerCase()}.</p>}
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">

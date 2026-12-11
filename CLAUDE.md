@@ -11,7 +11,7 @@ routine optimisée sous budget.
 - Google Search Console pas encore configuré (sitemap.xml et robots.txt déjà en place ; il faudra ajouter la balise de vérification Google dans src/app/layout.tsx → metadata.verification.google).
 
 ## Parcours
-- `/` = page d'accueil (components/Welcome.tsx : accroche, bouton « Commencer mon diagnostic », exemple de diagnostic réel tiré du catalogue, 3 étapes) puis questionnaire (Quiz.tsx, phase "intro" → "quiz" ; 7 questions, + test de peau si « je ne sais pas ») → écran d'analyse → diagnostic
+- `/` = page d'accueil (components/Welcome.tsx : accroche, bouton « Commencer mon diagnostic », exemple de diagnostic réel tiré du catalogue, 3 étapes) puis questionnaire (Quiz.tsx, phase "intro" → "quiz" ; « Connaissez-vous votre type de peau ? » : oui → choix du type ; non → 4 questions (fin de journée, après la toilette, pores, réactions) et type déduit par deduceSkin()) → écran d'analyse → diagnostic
   (ingrédients à rechercher/éviter, routine floutée sauf 1er produit) → choix de formule (mensuel/annuel),
   formule recommandée selon les réponses. Inspiré du parcours d'entrée de Beauty Decoded, sans copier textes ni design.
 - `/decouvrir` = ancienne page d'accueil. `/abonnement` = récap de formule ; paiement NON branché (Stripe à faire).
