@@ -19,7 +19,7 @@ function read(key: string): string | null {
 /** Formule active (copie locale de la formule du compte). */
 export function activePlan(): PlanId {
   const p = read(PLAN_KEY);
-  return p === "premium" || p === "pro" ? p : "gratuit";
+  return p === "premium" || p === "pro" ? "premium" : "gratuit";
 }
 
 export function scansUsed(): number {

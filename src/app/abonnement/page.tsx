@@ -59,7 +59,7 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
               </Link>
             </div>
           )}
-          <PayButton plan={plan.id as "premium" | "pro"} cycle={annual ? "annuel" : "mensuel"} label={`Payer ${eur(price)} par ${per}`} />
+          <PayButton plan="premium" cycle={annual ? "annuel" : "mensuel"} label={`Payer ${eur(price)} par ${per}`} />
         </>
       )}
       <p className="text-center text-xs text-stone-500">Sans engagement · résiliable à tout moment depuis Mon compte</p>

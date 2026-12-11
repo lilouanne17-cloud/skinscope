@@ -11,13 +11,12 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.json({ error: "connexion" }, { status: 401 });
 
   const { plan, cycle } = (await req.json().catch(() => ({}))) as { plan?: string; cycle?: string };
-  if (plan !== "premium" && plan !== "pro") return NextResponse.json({ error: "Formule inconnue" }, { status: 400 });
-  // Pro : mensuel seulement. Les offres de saison ne concernent que Premium.
-  const c: Cycle = cycle === "annuel" && plan === "premium" ? "annuel" : "mensuel";
+  if (plan !== "premium") return NextResponse.json({ error: "Formule inconnue" }, { status: 400 });
+  const c: Cycle = cycle === "annuel" ? "annuel" : "mensuel";
   const origin = new URL(req.url).origin;
 
   try {
-    const [price, customer, coupon] = await Promise.all([priceFor(plan, c), customerFor(user.id, user.email), plan === "premium" ? couponFor(activePromo(), c) : null]);
+    const [price, customer, coupon] = await Promise.all([priceFor(plan, c), customerFor(user.id, user.email), couponFor(activePromo(), c)]);
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
       customer,

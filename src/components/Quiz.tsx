@@ -30,7 +30,7 @@ interface Answers {
   age?: string;
   products?: "peu" | "moyen" | "beaucoup";
   budget?: number;
-  special: ("grossesse" | "parfum" | "pro")[];
+  special: ("grossesse" | "parfum")[];
 }
 
 interface Option<T> {
@@ -134,7 +134,6 @@ const STEPS: Step[] = [
     options: [
       { value: "grossesse", label: "Enceinte ou allaitante", hint: "On exclut les actifs déconseillés" },
       { value: "parfum", label: "Je réagis au parfum", hint: "On exclut parfums et allergènes" },
-      { value: "pro", label: "Je suis professionnelle de la beauté", hint: "Esthéticienne, institut, pharmacie, conseil" },
     ],
   },
 ];
@@ -161,7 +160,7 @@ const AGE_TIPS: Record<string, string> = {
 const LOADING = ["Analyse de votre type de peau…", `Comparaison de ${PRODUCTS.length} produits…`, "Optimisation de votre budget…", "Préparation de vos recommandations…"];
 
 function recommend(a: Answers): PlanId {
-  return a.special.includes("pro") ? "pro" : "premium";
+  return a.budget === 0 ? "gratuit" : "premium";
 }
 
 export function Quiz() {

@@ -105,8 +105,7 @@ export async function syncPlan(userId: string): Promise<PlanState> {
   const subs = await s.subscriptions.list({ customer: acc.stripe_customer_id, status: "all", limit: 10 });
   const sub = subs.data.find((x) => ACTIVE.has(x.status));
   const item = sub?.items.data[0];
-  const meta = item?.price.metadata.plan ?? sub?.metadata.plan;
-  const plan: PlanId = meta === "pro" ? "pro" : "premium";
+  const plan: PlanId = "premium";
   const state: PlanState = {
     plan: sub ? plan : "gratuit",
     status: sub?.status ?? null,
