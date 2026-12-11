@@ -73,6 +73,7 @@ export function Welcome({ onStart }: { onStart: () => void }) {
     <div className="pb-6">
       <Hero onStart={onStart} />
       <Marquee />
+      <Decoder />
       <Story />
       <Offer onStart={onStart} />
       <Catalogue />
@@ -265,6 +266,108 @@ function Marquee() {
   );
 }
 
+/* ---------- Un flacon décortiqué : étiquettes d'ingrédients + trois repères ---------- */
+
+// Exemple illustratif (pas un produit précis) : on montre ce que l'analyse repère.
+const DECODER_TAGS = [
+  { name: "Niacinamide", kind: "Actif", side: "left", top: "21%", color: "text-emerald-700 ring-emerald-500/70", dot: "bg-emerald-500", line: "border-emerald-500/70" },
+  { name: "Céramides", kind: "Barrière", side: "right", top: "31%", color: "text-amber-700 ring-amber-500/70", dot: "bg-amber-500", line: "border-amber-500/70" },
+  { name: "Glycérine", kind: "Hydratant", side: "right", top: "58%", color: "text-sky-700 ring-sky-500/70", dot: "bg-sky-500", line: "border-sky-500/70" },
+  { name: "Parfum ajouté", kind: "À surveiller", side: "left", top: "68%", color: "text-rose-700 ring-rose-500/70", dot: "bg-rose-500", line: "border-rose-500/70" },
+] as const;
+
+const DECODER_BARS = [
+  { label: "Qualité de la composition", value: 82, bar: "from-emerald-300 to-emerald-500" },
+  { label: "Adapté à votre peau", value: 91, bar: "from-blush-200 to-blush-500" },
+  { label: "Douceur pour peau sensible", value: 64, bar: "from-amber-200 to-amber-500" },
+];
+
+const BUBBLES = [
+  [30, 26, 7], [44, 18, 4], [58, 30, 11], [66, 22, 5], [38, 40, 3], [52, 44, 6], [62, 70, 4], [44, 62, 5], [34, 74, 3], [56, 80, 7],
+] as const;
+
+function Decoder() {
+  const box = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setOn(true), io.disconnect()), { rootMargin: "0px 0px -18% 0px" });
+    io.observe(box.current!);
+    return () => io.disconnect();
+  }, []);
+
+  return (
+    <section ref={box} className="bleed relative mt-0 overflow-hidden bg-gradient-to-b from-[#f2efed] via-[#f4ede8] to-[#f7e9de] px-4 py-20 sm:py-28">
+      <div className="mx-auto max-w-xl text-center">
+        <p className="label">Ce qu&apos;on lit pour vous</p>
+        <h2 className="font-serif text-4xl leading-[1.05] tracking-tight sm:text-6xl">
+          Chaque flacon, lu <em className="text-blush-600">ingrédient par ingrédient.</em>
+        </h2>
+      </div>
+
+      {/* La texture, ses étiquettes et la bande de lecture */}
+      <div className="relative mx-auto mt-10 aspect-square w-full max-w-[26rem] sm:mt-14">
+        <div className="absolute inset-x-[22%] inset-y-[8%]">
+          {/* Gel ambré */}
+          <div className="absolute left-0 right-0 top-0 aspect-square rounded-full bg-[radial-gradient(circle_at_36%_30%,#fffaf0_0%,#f6dfa6_30%,#e2b45e_70%,#c18a37_100%)] shadow-[inset_0_0_30px_rgba(120,70,10,.35),0_30px_60px_-30px_rgba(150,100,40,.6)]">
+            {BUBBLES.slice(0, 6).map(([x, y, r], i) => (
+              <span key={i} className="absolute rounded-full bg-white/25 ring-1 ring-[#a8742a]/50" style={{ left: `${x}%`, top: `${y}%`, width: r * 2.2, height: r * 2.2 }} />
+            ))}
+          </div>
+          {/* Gel transparent, en dessous */}
+          <div className="absolute bottom-0 left-[3%] right-[3%] aspect-square rounded-full bg-[radial-gradient(circle_at_40%_35%,rgba(255,255,255,.96)_0%,rgba(250,242,233,.75)_55%,rgba(214,186,150,.6)_100%)] shadow-[inset_0_0_24px_rgba(160,120,70,.3)] ring-1 ring-[#d6b78a]/60 backdrop-blur-[2px]">
+            {BUBBLES.slice(6).map(([x, y, r], i) => (
+              <span key={i} className="absolute rounded-full ring-1 ring-[#b99566]/50" style={{ left: `${x}%`, top: `${y - 40}%`, width: r * 2.2, height: r * 2.2 }} />
+            ))}
+          </div>
+          {/* Bande de lecture */}
+          <div aria-hidden className="pointer-events-none absolute -inset-x-[40%] top-0 h-[24%] overflow-hidden">
+            <div className="scan-sweep h-full w-full bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(255,255,255,.75)_50%,rgba(255,255,255,0)_100%)]" />
+          </div>
+        </div>
+
+        {DECODER_TAGS.map((t, i) => (
+          <div
+            key={t.name}
+            className={`absolute flex items-center transition duration-700 ease-out ${t.side === "left" ? "left-0 flex-row" : "right-0 flex-row-reverse"}`}
+            style={{ top: t.top, opacity: on ? 1 : 0, transform: on ? "none" : `translateX(${t.side === "left" ? -16 : 16}px)`, transitionDelay: `${250 + i * 180}ms` }}
+          >
+            <span className={`rounded-full bg-white/90 px-3 py-1.5 text-left shadow-[0_10px_30px_-12px_rgba(60,40,20,.35)] ring-[1.5px] backdrop-blur sm:px-4 sm:py-2 ${t.color}`}>
+              <span className="block text-[0.65rem] font-medium uppercase tracking-[0.12em] opacity-70">{t.kind}</span>
+              <span className="block text-sm font-semibold sm:text-base">{t.name}</span>
+            </span>
+            <span
+              className={`w-8 border-t-[1.5px] border-dashed transition-transform duration-700 sm:w-14 ${t.line} ${t.side === "left" ? "origin-left" : "origin-right"}`}
+              style={{ transform: on ? "scaleX(1)" : "scaleX(0)", transitionDelay: `${450 + i * 180}ms` }}
+            />
+            <span className={`h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white ${t.dot}`} />
+          </div>
+        ))}
+      </div>
+
+      {/* Trois repères */}
+      <div className="mx-auto mt-6 max-w-xs space-y-5 sm:mt-10">
+        {DECODER_BARS.map((b, i) => (
+          <div key={b.label}>
+            <div className="flex items-baseline justify-between text-sm">
+              <span className="font-medium text-ink">{b.label}</span>
+              <span className="tabular-nums text-stone-500">{on ? b.value : 0} %</span>
+            </div>
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-stone-300/50">
+              <div
+                className={`h-full rounded-full bg-gradient-to-r transition-[width] duration-[1400ms] ease-out ${b.bar}`}
+                style={{ width: on ? `${b.value}%` : "0%", transitionDelay: `${900 + i * 200}ms` }}
+              />
+            </div>
+          </div>
+        ))}
+        <p className="pt-2 text-center text-xs leading-relaxed text-stone-500">
+          Exemple. Sur chaque fiche, ces repères sont calculés à partir de la vraie liste d&apos;ingrédients du produit.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 /* ---------- Comment ça marche : le visuel change pendant le défilement ---------- */
 
 function Story() {
@@ -344,7 +447,7 @@ function VisualQuiz() {
       <div className="h-1.5 overflow-hidden rounded-full bg-white">
         <div className="h-full w-[43%] rounded-full bg-blush-600" />
       </div>
-      <p className="mt-2 text-xs text-stone-500">Question 3 sur 7</p>
+      <p className="mt-2 text-xs text-stone-500">Question 3</p>
       <p className="mt-5 font-serif text-2xl leading-snug">Comment est votre peau en fin de journée ?</p>
       <div className="mt-5 space-y-2.5">
         {opts.map((o, i) => (

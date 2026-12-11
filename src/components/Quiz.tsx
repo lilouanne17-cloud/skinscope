@@ -17,6 +17,8 @@ import { LockedPick } from "./Locked";
 import { ProductThumb } from "./ui";
 import { PlanPicker } from "./PlanPicker";
 import { Welcome } from "./Welcome";
+import { HoldToSign } from "./HoldToSign";
+import { OwnedPicker, OwnedReview } from "./OwnedProducts";
 import { CONCERN_INFO, SKIN_INFO } from "./choices";
 import { haptic } from "@/lib/haptic";
 
@@ -36,6 +38,8 @@ interface Answers {
   products?: "peu" | "moyen" | "beaucoup";
   budget?: number;
   special: ("grossesse" | "parfum")[];
+  /** Produits du catalogue déjà utilisés (slugs) */
+  owned: string[];
 }
 
 interface Option<T> {
@@ -158,6 +162,12 @@ const STEPS: Step[] = [
     ],
   },
   {
+    id: "owned",
+    title: "Quels produits utilisez-vous déjà ?",
+    subtitle: "On vous dira lesquels garder. S'ils vous conviennent, on les intègre à votre routine.",
+    options: [],
+  },
+  {
     id: "budget",
     title: "Combien voulez-vous dépenser par mois en soins visage ?",
     subtitle: "On construira votre routine sans jamais dépasser ce montant.",
@@ -218,6 +228,15 @@ function deduceSkin(a: Answers): SkinType {
   return "normale";
 }
 
+function a_skin(a: Answers): SkinType {
+  return a.knows === "oui" && a.skin ? a.skin : deduceSkin(a);
+}
+
+/** « a, b et c » */
+function listFr(xs: string[]): string {
+  return xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} et ${xs[xs.length - 1]}`;
+}
+
 function recommend(a: Answers): PlanId {
   return a.budget === 0 ? "gratuit" : "premium";
 }
@@ -225,9 +244,9 @@ function recommend(a: Answers): PlanId {
 export function Quiz() {
   const router = useRouter();
   const { setProfile, isSet } = useProfile();
-  const [answers, setAnswers] = useState<Answers>({ concerns: [], special: [], lifestyle: [] });
+  const [answers, setAnswers] = useState<Answers>({ concerns: [], special: [], lifestyle: [], owned: [] });
   const [idx, setIdx] = useState(0);
-  const [phase, setPhase] = useState<"intro" | "quiz" | "loading" | "result">("intro");
+  const [phase, setPhase] = useState<"intro" | "quiz" | "engage" | "loading" | "result">("intro");
   const [loadStep, setLoadStep] = useState(0);
 
   const steps = STEPS.filter((s) => !s.show || s.show(answers));
@@ -241,7 +260,7 @@ export function Quiz() {
 
   const next = () => {
     if (idx + 1 < steps.length) setIdx(idx + 1);
-    else setPhase("loading");
+    else setPhase("engage");
   };
 
   const choose = (opt: string) => {
@@ -260,7 +279,7 @@ export function Quiz() {
     setAnswers(updated);
     // L'étape « test de peau » peut apparaître : on recalcule la liste avant d'avancer.
     const newSteps = STEPS.filter((s) => !s.show || s.show(updated));
-    setTimeout(() => (idx + 1 < newSteps.length ? setIdx(idx + 1) : setPhase("loading")), 180);
+    setTimeout(() => (idx + 1 < newSteps.length ? setIdx(idx + 1) : setPhase("engage")), 180);
   };
 
   // L'en-tête se pose en blanc sur le fond noir (accueil, questions, résultat)
@@ -273,7 +292,7 @@ export function Quiz() {
   useEffect(() => {
     const on = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest?.("button, a, [role=button]");
-      if (el && !(el as HTMLButtonElement).disabled) haptic();
+      if (el && !(el as HTMLButtonElement).disabled && !el.closest("[data-hold]")) haptic();
     };
     document.addEventListener("click", on, true);
     return () => document.removeEventListener("click", on, true);
@@ -298,6 +317,34 @@ export function Quiz() {
           window.scrollTo({ top: 0 });
         }}
       />
+    );
+  }
+
+  if (phase === "engage") {
+    const skin = a_skin(answers);
+    const concerns = answers.concerns.map((c) => CONCERNS[c].toLowerCase());
+    const concernText = concerns.length ? `${concerns.length > 1 ? "Mes priorités" : "Ma priorité"} : ${listFr(concerns)}.` : "Je veux garder une peau en bonne santé.";
+    return (
+      <Stage>
+        <div className="mx-auto flex min-h-[72dvh] max-w-xl flex-col">
+          <button onClick={() => setPhase("quiz")} className="-ml-2 flex items-center gap-1 self-start px-2 py-3 text-sm text-white/60 transition hover:text-white">
+            <ArrowLeft className="h-4 w-4" />Retour
+          </button>
+          <p className="fade-up mt-6 text-[0.8rem] font-medium uppercase tracking-[0.18em] text-blush-200">Mon engagement</p>
+          <h1 className="fade-up mt-3 font-serif text-[2.1rem] leading-[1.08] tracking-tight [animation-delay:.05s] sm:text-5xl">
+            Je choisis mes soins pour ce qu&apos;ils contiennent, <em className="text-blush-200">plus au hasard.</em>
+          </h1>
+          <div className="fade-up mt-6 space-y-3 text-lg leading-relaxed text-white/75 [animation-delay:.12s]">
+            <p>
+              {answers.knows === "oui" ? `Je prends soin de ma peau ${SKIN_TYPES[skin].toLowerCase()}.` : "J'apprends à connaître ma peau."} {concernText}
+            </p>
+            <p>Je laisse à ma routine le temps d&apos;agir : quatre semaines au moins.</p>
+          </div>
+          <div className="fade-up mt-12 [animation-delay:.2s]">
+            <HoldToSign onDone={() => setPhase("loading")} />
+          </div>
+        </div>
+      </Stage>
     );
   }
 
@@ -329,7 +376,7 @@ export function Quiz() {
       <Result
         answers={answers}
         onRestart={() => {
-          setAnswers({ concerns: [], special: [], lifestyle: [] });
+          setAnswers({ concerns: [], special: [], lifestyle: [], owned: [] });
           setIdx(0);
           setPhase("quiz");
         }}
@@ -366,6 +413,10 @@ export function Quiz() {
           </p>
           <h1 className="fade-up mt-3 font-serif text-[2.1rem] leading-[1.08] tracking-tight [animation-delay:.05s] sm:text-5xl">{step.title}</h1>
           {step.subtitle && <p className="fade-up mt-3 text-white/60 [animation-delay:.1s]">{step.subtitle}</p>}
+
+          {step.id === "owned" && (
+            <OwnedPicker value={answers.owned} onChange={(owned) => setAnswers({ ...answers, owned })} onNext={next} />
+          )}
 
           <div className="mt-8 space-y-2.5 [perspective:900px]">
             {step.options.map((o, i) => {
@@ -436,15 +487,15 @@ function Result({
   onRestart: () => void;
   onChoose: (plan: PlanId, cycle: "mensuel" | "annuel", profile: Profile) => void;
 }) {
-  const skin: SkinType = a.knows === "oui" && a.skin ? a.skin : deduceSkin(a);
+  const skin: SkinType = a_skin(a);
   const budget = a.budget ?? 25;
   const profile: Profile = { skinType: skin, concerns: a.concerns, pregnant: a.special.includes("grossesse"), noFragrance: a.special.includes("parfum"), maxPrice: null };
   const recommended = recommend(a);
 
   const routine = useMemo(() => {
-    const r = buildRoutine(profile, ESSENTIAL_STEPS, budget, "mensuel");
-    return r.ok ? r : buildRoutine(profile, ESSENTIAL_STEPS, 999, "mensuel");
-  }, [skin, budget, a.concerns.join(), a.special.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+    const r = buildRoutine(profile, ESSENTIAL_STEPS, budget, "mensuel", a.owned);
+    return r.ok ? r : buildRoutine(profile, ESSENTIAL_STEPS, 999, "mensuel", a.owned);
+  }, [skin, budget, a.concerns.join(), a.special.join(), a.owned.join()]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const lookFor = useMemo(() => {
     const wanted = a.concerns.length ? a.concerns : (["deshydratation", "eclat"] as Concern[]);
@@ -534,6 +585,8 @@ function Result({
         </div>
       )}
 
+      {a.owned.length > 0 && <OwnedReview owned={a.owned} profile={profile} inRoutine={routine.ok ? routine.picks.map((x) => x.product.slug) : []} />}
+
       {routine.ok && (
         <div className="card p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -544,11 +597,14 @@ function Result({
           </div>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             {routine.picks.map((p, i) =>
-              i === 0 ? (
+              i === 0 || a.owned.includes(p.product.slug) ? (
                 <div key={p.step.id} className="flex items-center gap-3 rounded-2xl bg-stone-50 p-3">
                   <ProductThumb category={p.product.category} brand={p.product.brand} image={p.product.image} className="h-12 w-12 shrink-0 text-xl" />
                   <div>
-                    <div className="text-xs text-stone-500">{p.step.label}</div>
+                    <div className="text-xs text-stone-500">
+                      {p.step.label}
+                      {a.owned.includes(p.product.slug) && <span className="ml-1.5 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[0.7rem] font-medium text-emerald-800">Déjà chez vous</span>}
+                    </div>
                     <div className="text-sm font-medium">{p.product.name}</div>
                     <div className="text-xs text-stone-500">{eur(monthlyCost(p.product))}/mois</div>
                   </div>

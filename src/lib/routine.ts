@@ -45,7 +45,7 @@ const UNIT = 10; // résolution du budget : 0,10 €
  * Sélectionne un produit par étape en maximisant la pertinence totale pour le
  * profil, sous contrainte de budget (sac à dos à choix multiples, programmation dynamique).
  */
-export function buildRoutine(profile: Profile, stepIds: StepId[], budget: number, mode: BudgetMode): RoutineResult {
+export function buildRoutine(profile: Profile, stepIds: StepId[], budget: number, mode: BudgetMode, keep: string[] = []): RoutineResult {
   const steps = STEPS.filter((s) => stepIds.includes(s.id));
   const costOf = (p: Product) => (mode === "achat" ? p.price : monthlyCost(p));
 
@@ -59,7 +59,12 @@ export function buildRoutine(profile: Profile, stepIds: StepId[], budget: number
         return true;
       })
       .map((p) => ({ p, score: matchScore(p, profile), cost: costOf(p), units: Math.ceil(costOf(p) * UNIT) })),
-  );
+  )
+    // Produits que la personne a déjà : s'ils conviennent pour ce geste, on les garde.
+    .map((pool) => {
+      const owned = pool.filter((c) => keep.includes(c.p.slug));
+      return owned.length ? owned : pool;
+    });
 
   const missingSteps = steps.filter((_, i) => pools[i].length === 0).map((s) => s.label);
   if (missingSteps.length) return { ok: false, minBudget: 0, missingSteps };
