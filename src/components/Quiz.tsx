@@ -461,7 +461,7 @@ export function Quiz() {
 
         <div className="mt-12 flex flex-wrap justify-center gap-x-4 gap-y-1 text-center text-sm text-white/45">
           {isSet && <Link href="/produits" className="py-2 hover:text-white">Accéder directement à mon espace</Link>}
-          <Link href="/decouvrir" className="inline-block py-2 hover:text-white">Découvrir Peaussibility sans le questionnaire</Link>
+          <Link href="/produits" className="inline-block py-2 hover:text-white">Voir les produits sans le questionnaire</Link>
         </div>
       </div>
     </Stage>

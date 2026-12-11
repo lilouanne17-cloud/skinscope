@@ -164,7 +164,7 @@ function Hero({ onStart }: { onStart: () => void }) {
               Commencer mon diagnostic
               <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
             </button>
-            <Link href="/decouvrir" className="btn w-full px-6! py-4! text-base! text-white ring-1 ring-white/25 hover:bg-white/10 sm:w-auto">
+            <Link href="/produits" className="btn w-full px-6! py-4! text-base! text-white ring-1 ring-white/25 hover:bg-white/10 sm:w-auto">
               Explorer le site
             </Link>
           </div>

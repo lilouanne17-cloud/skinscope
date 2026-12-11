@@ -28,7 +28,7 @@ export function Header() {
         <header className="home-header">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
             <Logo />
-            <Link href="/decouvrir" className="skip -mr-2 px-2 py-3 text-sm text-stone-500 hover:opacity-100">Passer</Link>
+            <Link href="/produits" className="skip -mr-2 px-2 py-3 text-sm text-stone-500 hover:opacity-100">Passer</Link>
           </div>
         </header>
       </>
@@ -55,7 +55,7 @@ export function Header() {
               <Link
                 href={account.user ? "/compte" : "/connexion"}
                 aria-label={account.user ? "Mon compte" : "Se connecter"}
-                className={`relative flex h-10 w-10 items-center justify-center rounded-full border bg-white transition ${
+                className={`relative flex h-10 w-10 items-center justify-center rounded-full border bg-white text-noir transition ${
                   path.startsWith("/compte") || path.startsWith("/connexion") ? "border-ink" : "border-stone-300 hover:border-stone-500"
                 }`}
               >
