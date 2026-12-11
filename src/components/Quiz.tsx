@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Check, LockOpen, Microscope, PiggyBank, Sparkles, Target, X, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, LockOpen, X, type LucideIcon } from "lucide-react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,19 +17,20 @@ import { LockedPick } from "./Locked";
 import { ProductThumb } from "./ui";
 import { PlanPicker } from "./PlanPicker";
 import { Welcome } from "./Welcome";
+import { CONCERN_INFO } from "./choices";
 import { haptic } from "@/lib/haptic";
 
-type Goal = "routine" | "probleme" | "economiser" | "comprendre";
+type Life = "stress" | "sommeil" | "alimentation" | "hormones" | "soleil" | "ville" | "sport" | "tabac" | "climat";
 
 interface Answers {
-  goal?: Goal;
+  lifestyle: Life[];
   skin?: SkinType | "inconnu";
   skinTest?: SkinType;
   concerns: Concern[];
   age?: string;
   products?: "peu" | "moyen" | "beaucoup";
   budget?: number;
-  special: ("grossesse" | "parfum")[];
+  special: ("grossesse" | "parfum" | "pro")[];
 }
 
 interface Option<T> {
@@ -51,15 +52,12 @@ interface Step {
 
 const STEPS: Step[] = [
   {
-    id: "goal",
-    title: "Qu'est-ce qui vous amène ?",
-    subtitle: "Choisissez ce qui compte le plus pour vous aujourd'hui.",
-    options: [
-      { value: "routine", icon: Sparkles, label: "Construire une routine qui marche vraiment" },
-      { value: "probleme", icon: Target, label: "Régler un problème de peau précis" },
-      { value: "economiser", icon: PiggyBank, label: "Dépenser moins, pour la même efficacité" },
-      { value: "comprendre", icon: Microscope, label: "Comprendre ce qu'il y a dans mes produits" },
-    ],
+    id: "concerns",
+    title: "Que voulez-vous traiter en priorité ?",
+    subtitle: "Jusqu'à 3 choix.",
+    multi: true,
+    max: 3,
+    options: (Object.keys(CONCERNS) as Concern[]).map((c) => ({ value: c, label: CONCERNS[c], icon: CONCERN_INFO[c].icon })),
   },
   {
     id: "skin",
@@ -82,14 +80,6 @@ const STEPS: Step[] = [
     ],
   },
   {
-    id: "concerns",
-    title: "Qu'aimeriez-vous améliorer ?",
-    subtitle: "Jusqu'à 3 choix.",
-    multi: true,
-    max: 3,
-    options: (Object.keys(CONCERNS) as Concern[]).map((c) => ({ value: c, label: CONCERNS[c] })),
-  },
-  {
     id: "age",
     title: "Quel âge avez-vous ?",
     subtitle: "Les besoins de la peau évoluent avec le temps.",
@@ -98,6 +88,23 @@ const STEPS: Step[] = [
       { value: "25-34", label: "25 – 34 ans" },
       { value: "35-44", label: "35 – 44 ans" },
       { value: "45+", label: "45 ans et plus" },
+    ],
+  },
+  {
+    id: "lifestyle",
+    title: "Ces derniers temps, qu'est-ce qui pourrait jouer sur votre peau ?",
+    subtitle: "Plusieurs choix possibles. Ces réponses restent sur votre appareil.",
+    multi: true,
+    options: [
+      { value: "stress", label: "Une période de stress" },
+      { value: "sommeil", label: "Je manque de sommeil" },
+      { value: "alimentation", label: "Mon alimentation est déséquilibrée" },
+      { value: "hormones", label: "Un changement hormonal", hint: "Cycle, contraception, grossesse, ménopause" },
+      { value: "soleil", label: "Je suis souvent au soleil" },
+      { value: "ville", label: "Je vis en ville", hint: "Pollution, air sec des bureaux" },
+      { value: "sport", label: "Je fais beaucoup de sport" },
+      { value: "tabac", label: "Je fume" },
+      { value: "climat", label: "Changement de climat ou de saison" },
     ],
   },
   {
@@ -127,21 +134,40 @@ const STEPS: Step[] = [
     options: [
       { value: "grossesse", label: "Enceinte ou allaitante", hint: "On exclut les actifs déconseillés" },
       { value: "parfum", label: "Je réagis au parfum", hint: "On exclut parfums et allergènes" },
+      { value: "pro", label: "Je suis professionnelle de la beauté", hint: "Esthéticienne, institut, pharmacie, conseil" },
     ],
   },
 ];
 
+// Conseils simples selon le mode de vie et l'âge (jamais un avis médical)
+const LIFE_TIPS: Record<Life, { title: string; text: string }> = {
+  stress: { title: "Stress", text: "Le stress peut accentuer imperfections et rougeurs. Gardez une routine courte et douce plutôt que d'ajouter des actifs." },
+  sommeil: { title: "Sommeil", text: "Le manque de sommeil se voit sur le teint et le contour des yeux. Misez sur l'hydratation le soir et, si possible, des heures de coucher régulières." },
+  alimentation: { title: "Alimentation", text: "La peau suit souvent l'assiette. Buvez régulièrement et pensez fruits, légumes et bonnes graisses (poissons gras, noix, huile d'olive)." },
+  hormones: { title: "Hormones", text: "Cycle, contraception, grossesse ou ménopause font varier le sébum et la sensibilité. Ajustez par petites touches selon les périodes, sans tout changer d'un coup." },
+  soleil: { title: "Soleil", text: "Une protection SPF 30 minimum chaque matin, à renouveler toutes les deux heures dehors. C'est le geste le plus efficace contre les taches et les rides." },
+  ville: { title: "Ville", text: "Pollution et air sec des bureaux fragilisent la barrière de la peau. Un nettoyage doux le soir et un hydratant aux céramides aident." },
+  sport: { title: "Sport", text: "Rincez la peau après l'effort et évitez les crèmes riches juste avant : la transpiration sous une texture épaisse favorise les boutons." },
+  tabac: { title: "Tabac", text: "Le tabac ternit le teint. Un antioxydant le matin, comme la vitamine C, et un SPF limitent les dégâts." },
+  climat: { title: "Climat", text: "Adaptez la texture de votre hydratant : plus riche au froid ou en altitude, plus légère quand il fait chaud et humide." },
+};
+const AGE_TIPS: Record<string, string> = {
+  "-25": "Avant 25 ans, une routine simple suffit : nettoyant doux, hydratant et protection solaire.",
+  "25-34": "Entre 25 et 34 ans, c'est le bon moment pour ajouter un antioxydant le matin, et si besoin un rétinoïde doux le soir (hors grossesse).",
+  "35-44": "Après 35 ans, le rétinol le soir et la vitamine C le matin sont parmi les actifs les mieux étudiés (rétinol à éviter pendant la grossesse).",
+  "45+": "Après 45 ans, la peau a besoin de plus de confort : céramides, acide hyaluronique, et toujours un SPF le matin.",
+};
+
 const LOADING = ["Analyse de votre type de peau…", `Comparaison de ${PRODUCTS.length} produits…`, "Optimisation de votre budget…", "Préparation de vos recommandations…"];
 
 function recommend(a: Answers): PlanId {
-  if (a.goal === "comprendre" && a.products === "peu") return "gratuit";
-  return "premium";
+  return a.special.includes("pro") ? "pro" : "premium";
 }
 
 export function Quiz() {
   const router = useRouter();
   const { setProfile, isSet } = useProfile();
-  const [answers, setAnswers] = useState<Answers>({ concerns: [], special: [] });
+  const [answers, setAnswers] = useState<Answers>({ concerns: [], special: [], lifestyle: [] });
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<"intro" | "quiz" | "loading" | "result">("intro");
   const [loadStep, setLoadStep] = useState(0);
@@ -242,7 +268,7 @@ export function Quiz() {
       <Result
         answers={answers}
         onRestart={() => {
-          setAnswers({ concerns: [], special: [] });
+          setAnswers({ concerns: [], special: [], lifestyle: [] });
           setIdx(0);
           setPhase("quiz");
         }}
@@ -315,7 +341,7 @@ export function Quiz() {
 
           {step.multi && (
             <button onClick={next} className="btn mt-6 w-full bg-white py-4! text-base! text-noir hover:bg-blush-100">
-              {(selected as string[] | undefined)?.length ? "Continuer" : step.id === "special" ? "Aucune, continuer" : "Passer"}
+              {(selected as string[] | undefined)?.length ? "Continuer" : step.id === "special" ? "Aucune, continuer" : step.id === "lifestyle" ? "Rien de particulier" : "Passer"}
               <ArrowRight className="h-4 w-4" />
             </button>
           )}
@@ -425,6 +451,27 @@ function Result({
           )}
         </div>
       </div>
+
+      {(a.lifestyle.length > 0 || a.age) && (
+        <div className="card p-5">
+          <div className="label">Ce qui joue aussi sur votre peau</div>
+          <ul className="mt-2 grid gap-3 sm:grid-cols-2">
+            {a.age && AGE_TIPS[a.age] && (
+              <li className="rounded-2xl bg-stone-50 p-4">
+                <div className="font-medium">Votre âge</div>
+                <p className="mt-1 text-sm leading-relaxed text-stone-600">{AGE_TIPS[a.age]}</p>
+              </li>
+            )}
+            {a.lifestyle.map((l) => (
+              <li key={l} className="rounded-2xl bg-stone-50 p-4">
+                <div className="font-medium">{LIFE_TIPS[l].title}</div>
+                <p className="mt-1 text-sm leading-relaxed text-stone-600">{LIFE_TIPS[l].text}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-stone-500">Des repères généraux, qui ne remplacent pas l&apos;avis d&apos;un médecin ou d&apos;un dermatologue.</p>
+        </div>
+      )}
 
       {routine.ok && (
         <div className="card p-5">

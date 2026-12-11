@@ -57,3 +57,26 @@ export async function prepareImage(file: File): Promise<HTMLCanvasElement> {
     URL.revokeObjectURL(url);
   }
 }
+
+/** Lit la liste d'ingrédients sur une photo (dans le navigateur, rien n'est envoyé). */
+export async function readInci(
+  file: File,
+  onProgress: (progress: number, label: string) => void,
+): Promise<{ inci: string; raw: string }> {
+  onProgress(0, "Préparation de la photo…");
+  const canvas = await prepareImage(file);
+  onProgress(0.05, "Chargement du lecteur de texte…");
+  const { createWorker } = await import("tesseract.js");
+  const worker = await createWorker("eng", 1, {
+    // Fichiers servis par le site lui-même (voir scripts/copy-ocr.mjs)
+    workerPath: "/ocr/worker.min.js",
+    corePath: "/ocr/core",
+    langPath: "/ocr/lang",
+    logger: (m: { status: string; progress: number }) => {
+      if (m.status === "recognizing text") onProgress(m.progress, "Lecture des ingrédients…");
+    },
+  });
+  const { data } = await worker.recognize(canvas);
+  await worker.terminate();
+  return { inci: extractInci(data.text), raw: data.text.trim() };
+}

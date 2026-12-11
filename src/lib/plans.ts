@@ -1,4 +1,4 @@
-export type PlanId = "gratuit" | "premium";
+export type PlanId = "gratuit" | "premium" | "pro";
 
 export interface Plan {
   id: PlanId;
@@ -35,7 +35,23 @@ export const PLANS: Plan[] = [
       "Scans photo illimités",
     ],
   },
+  {
+    id: "pro",
+    name: "Pro",
+    monthly: 29.99,
+    yearly: null,
+    tagline: "Pour les professionnelles de la beauté",
+    features: [
+      "Tout ce qui est dans Premium",
+      "Usage professionnel autorisé : institut, esthéticienne, pharmacie, conseil",
+      "Analyses de composition et scans illimités",
+      "Bientôt : fiches clientes et routines à envoyer à vos clientes",
+    ],
+  },
 ];
+
+/** Formules payantes. */
+export const PAID: PlanId[] = ["premium", "pro"];
 
 /** Nombre de scans photo offerts avant de proposer un abonnement. */
 export const FREE_SCANS = 2;

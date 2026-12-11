@@ -29,7 +29,7 @@ export function PlanPicker({
         <div className="flex rounded-full bg-white p-1 text-sm ring-1 ring-stone-200">
           {(["mensuel", "annuel"] as const).map((c) => (
             <button key={c} onClick={() => setCycle(c)} className={`rounded-full px-4 py-1.5 ${cycle === c ? "bg-ink text-white" : "text-stone-600"}`}>
-              {c === "mensuel" ? "Mensuel" : "Annuel · −33 %"}
+              {c === "mensuel" ? "Mensuel" : "Annuel · 2 mois offerts"}
             </button>
           ))}
         </div>
@@ -39,10 +39,10 @@ export function PlanPicker({
           {promo.name} jusqu&apos;au {promoEnd(promo)}
         </p>
       )}
-      <div className="mx-auto grid max-w-3xl gap-4 pt-2 md:grid-cols-2">
+      <div className="mx-auto grid max-w-5xl gap-4 pt-2 md:grid-cols-3">
         {PLANS.map((p) => {
           const isRec = p.id === recommended;
-          const reduced = p.monthly ? promoPrice(promo, cycle) : null;
+          const reduced = p.id === "premium" ? promoPrice(promo, cycle) : null;
           const normal = p.monthly === 0 ? 0 : cycle === "annuel" && p.yearly ? p.yearly : p.monthly;
           const shown = reduced ?? normal;
           const price = cycle === "annuel" && p.yearly ? shown / 12 : shown;
@@ -61,6 +61,7 @@ export function PlanPicker({
                 <span className="text-stone-500"> {price ? "/ mois" : ""}</span>
               </div>
               {price > 0 && cycle === "annuel" && p.yearly && <p className="text-xs text-stone-500">soit {eur(shown)} facturés par an</p>}
+              {price > 0 && cycle === "annuel" && !p.yearly && <p className="text-xs text-stone-500">Facturé au mois uniquement</p>}
               {reduced != null && promo && <p className="text-xs text-blush-700">Prix réduit {promoKeep(promo)}</p>}
               <ul className="mt-4 flex-1 space-y-1.5 text-sm">
                 {p.features.map((f) => (
@@ -70,7 +71,7 @@ export function PlanPicker({
                   </li>
                 ))}
               </ul>
-              <button onClick={() => onChoose(p.id, cycle)} className={`${isRec ? "btn-primary" : "btn-ghost"} mt-5 w-full`}>
+              <button onClick={() => onChoose(p.id, p.yearly ? cycle : "mensuel")} className={`${isRec ? "btn-primary" : "btn-ghost"} mt-5 w-full`}>
                 {p.monthly ? `Choisir ${p.name}` : freeLabel}
               </button>
             </div>

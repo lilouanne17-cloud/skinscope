@@ -1,6 +1,6 @@
 "use client";
 
-import { Baby, Check, ChevronDown, Euro, LayoutGrid, ScanLine, Search, ShieldCheck, UserRound, X, type LucideIcon } from "lucide-react";
+import { Baby, Bubbles, Check, ChevronDown, Droplets, Euro, Eye, Pipette, ScanFace, ScanLine, Search, ShieldCheck, SoapDispenserDroplet, Sparkles, SprayCan, Sun, UserRound, X, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -13,7 +13,7 @@ import type { Category, Concern, Flag, SkinType } from "@/lib/types";
 import { ChoiceCard, ConcernPicker, SkinPicker } from "./choices";
 import { ProductCard } from "./ProductCard";
 import { useProfile } from "./ProfileProvider";
-import { ProductThumb } from "./ui";
+import { haptic } from "@/lib/haptic";
 
 type Basis = "prix" | "100ml" | "mois";
 type Sort = "pertinence" | "score" | "prix-asc" | "prix-desc" | "prix100" | "mois";
@@ -32,8 +32,19 @@ const EXCLUSIONS: { id: Exclusion; label: string }[] = [
 ];
 
 const BASIS_LABEL: Record<Basis, string> = { prix: "Prix du produit", "100ml": "Prix au 100 ml", mois: "Coût par mois" };
+const CAT_ICON: Record<Category, LucideIcon> = {
+  demaquillant: Droplets,
+  nettoyant: Bubbles,
+  tonique: SprayCan,
+  exfoliant: Sparkles,
+  serum: Pipette,
+  "contour-yeux": Eye,
+  hydratant: SoapDispenserDroplet,
+  spf: Sun,
+  masque: ScanFace,
+};
+
 const UNIT: Record<Basis, string> = { prix: "par produit", "100ml": "au 100 ml", mois: "par mois" };
-const BINS = 18;
 
 /** Bornes et pas de la barre selon la base choisie (prix, prix au 100 ml, coût par mois). */
 function rangeFor(basis: Basis) {
@@ -44,7 +55,7 @@ function rangeFor(basis: Basis) {
   return { values, lo, hi, step };
 }
 
-/** Une seule barre : on fait glisser le budget maximum. L'histogramme montre où se situent les produits. */
+/** Une seule barre : on fait glisser le budget maximum. */
 function BudgetSlider({ basis, max, onChange }: { basis: Basis; max: string; onChange: (v: string) => void }) {
   const { values, lo, hi, step } = useMemo(() => rangeFor(basis), [basis]);
   // Échelle « racine carrée » : plus de précision sur les petits budgets, où se trouvent la plupart des produits.
@@ -53,31 +64,12 @@ function BudgetSlider({ basis, max, onChange }: { basis: Basis; max: string; onC
   const value = max === "" ? hi : Math.min(hi, Math.max(lo, Number(max)));
   const all = value >= hi;
   const kept = values.filter((v) => v <= value).length;
-  const bins = useMemo(() => {
-    const b = Array.from({ length: BINS }, () => 0);
-    for (const v of values) b[Math.min(BINS - 1, Math.floor(toT(v) * BINS))]++;
-    return b;
-  }, [values]); // eslint-disable-line react-hooks/exhaustive-deps
-  const peak = Math.max(...bins);
-  const pct = toT(value) * 100;
 
   return (
     <div>
       <div className="flex items-baseline justify-between">
         <span key={basis} className="fade-up text-3xl font-semibold tabular-nums">{all ? "Tous" : eur(value)}</span>
         <span className="text-xs text-stone-500">{all ? "les prix" : `max ${UNIT[basis]}`}</span>
-      </div>
-      <div className="mt-3 flex h-12 items-end gap-[3px]" aria-hidden>
-        {bins.map((c, i) => {
-          const on = ((i + 0.5) / BINS) * 100 <= pct + 100 / BINS / 2;
-          return (
-            <span
-              key={i}
-              className={`flex-1 rounded-t-[3px] transition-colors duration-200 ${on ? "bg-blush-500" : "bg-stone-200"}`}
-              style={{ height: c ? `${18 + (c / peak) * 82}%` : "6%" }}
-            />
-          );
-        })}
       </div>
       <input
         type="range"
@@ -90,7 +82,7 @@ function BudgetSlider({ basis, max, onChange }: { basis: Basis; max: string; onC
         }}
         aria-label={`Budget maximum ${UNIT[basis]}`}
         aria-valuetext={all ? "Tous les prix" : eur(value)}
-        className="-mt-1 w-full accent-blush-600"
+        className="mt-4 h-8 w-full touch-none accent-ink"
       />
       <div className="flex justify-between text-xs text-stone-500">
         <span>{eur(lo)}</span>
@@ -169,6 +161,10 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
   const [minScore, setMinScore] = useState(Number(initial.score ?? 0));
   const [sort, setSort] = useState<Sort>((initial.sort as Sort) ?? "pertinence");
   const [open, setOpen] = useState<Panel | null>(null);
+  const [lockH, setLockH] = useState<number | null>(null);
+  useEffect(() => {
+    setLockH(open ? (resultsRef.current?.offsetHeight ?? null) : null);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   // Sur téléphone, le panneau s'ouvre en bas de l'écran (rendu à la racine de la page)
   const [mobile, setMobile] = useState(false);
   useEffect(() => {
@@ -273,8 +269,7 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
     () =>
       (Object.keys(CATEGORIES) as Category[]).map((c) => {
         const inCat = PRODUCTS.filter((p) => p.category === c);
-        const cover = [...inCat].sort((x, y) => analyzeProduct(y).score - analyzeProduct(x).score)[0];
-        return { c, cover, count: filtered.filter((p) => p.category === c).length };
+        return { c, count: filtered.filter((p) => p.category === c).length, total: inCat.length };
       }),
     [filtered],
   );
@@ -425,23 +420,21 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
 
       {/* 1. Type de soin */}
       <section>
-        <h2 className="mb-4 font-serif text-2xl">Quel soin cherchez-vous ?</h2>
-        <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0">
-          <CategoryTile selected={cat === ""} onClick={() => pickCat("")} label="Tous les soins" count={filtered.length}>
-            <span className="flex h-full w-full items-center justify-center bg-blush-100/70 text-blush-700">
-              <LayoutGrid className="h-8 w-8" strokeWidth={1.4} />
-            </span>
-          </CategoryTile>
-          {tiles.map(({ c, cover, count }) => (
-            <CategoryTile key={c} selected={cat === c} onClick={() => pickCat(c)} label={CATEGORIES[c]} count={count}>
-              {cover && <ProductThumb category={c} brand={cover.brand} image={cover.image} sizes="230px" className="h-full w-full rounded-none!" />}
-            </CategoryTile>
+        <div className="mb-4 flex items-end justify-between gap-3">
+          <h2 className="font-serif text-2xl">Quel soin cherchez-vous ?</h2>
+          <button onClick={() => { haptic(); pickCat(""); }} className={`shrink-0 rounded-full px-3 py-1.5 text-sm transition ${cat === "" ? "bg-ink text-white" : "text-stone-600 ring-1 ring-stone-300 hover:ring-stone-500"}`}>
+            Tous · {filtered.length}
+          </button>
+        </div>
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:grid-cols-9">
+          {tiles.map(({ c, count }) => (
+            <CategoryKey key={c} selected={cat === c} onClick={() => pickCat(cat === c ? "" : c)} label={CATEGORIES[c]} count={count} icon={CAT_ICON[c]} />
           ))}
         </div>
       </section>
 
       {/* 2. Affiner */}
-      <section ref={resultsRef} className="scroll-mt-28">
+      <section ref={resultsRef} className="scroll-mt-28" style={lockH ? { minHeight: lockH, overflowAnchor: "none" } : undefined}>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-serif text-2xl">{cat ? CATEGORIES[cat] : "Tous les soins"}</h2>
@@ -564,20 +557,37 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
   );
 }
 
-function CategoryTile({ selected, onClick, label, count, children }: { selected: boolean; onClick: () => void; label: string; count: number; children: ReactNode }) {
+/** Touche de catégorie : icône, léger relief 3D qui suit la souris, enfoncement et vibration au toucher. */
+function CategoryKey({ selected, onClick, label, count, icon: Icon }: { selected: boolean; onClick: () => void; label: string; count: number; icon: LucideIcon }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const tilt = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse" || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    ref.current.style.transform = `perspective(600px) rotateX(${y * -14}deg) rotateY(${x * 14}deg) translateY(-2px)`;
+  };
+  const reset = () => ref.current && (ref.current.style.transform = "");
   return (
     <button
-      onClick={onClick}
+      ref={ref}
+      onClick={() => { haptic(); onClick(); }}
+      onPointerMove={tilt}
+      onPointerLeave={reset}
       aria-pressed={selected}
-      className={`group w-[7.5rem] shrink-0 snap-start overflow-hidden rounded-2xl border bg-white text-left transition sm:w-auto ${
-        selected ? "border-ink shadow-[0_0_0_1px_var(--color-ink)]" : "border-stone-200 hover:-translate-y-0.5 hover:border-stone-400 hover:shadow-md"
+      className={`key-3d group relative flex flex-col items-center justify-center gap-2 rounded-2xl px-2 pb-3 pt-4 text-center ${
+        selected ? "key-on bg-ink text-white" : "bg-white text-ink"
       }`}
     >
-      <span className="block aspect-[4/3] overflow-hidden">{children}</span>
-      <span className="block px-3 py-2.5">
-        <span className="block text-sm font-medium leading-tight">{label}</span>
-        <span className="text-xs text-stone-500">{count} produit{count > 1 ? "s" : ""}</span>
+      <span
+        className={`flex h-12 w-12 items-center justify-center rounded-full transition duration-300 group-hover:scale-110 ${
+          selected ? "bg-white/12 text-blush-200" : "bg-gradient-to-b from-blush-50 to-blush-100 text-blush-700"
+        }`}
+      >
+        <Icon className="h-6 w-6" strokeWidth={1.5} />
       </span>
+      <span className="text-[13px] font-medium leading-tight">{label}</span>
+      <span className={`text-[11px] ${selected ? "text-white/60" : "text-stone-500"}`}>{count} produit{count > 1 ? "s" : ""}</span>
     </button>
   );
 }

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useAccount } from "./AccountProvider";
 
 /** Bouton « Payer » : demande d'abord de se connecter, puis ouvre la page de paiement sécurisée de Stripe. */
-export function PayButton({ plan, cycle, label }: { plan: "premium"; cycle: "mensuel" | "annuel"; label: string }) {
+export function PayButton({ plan, cycle, label }: { plan: "premium" | "pro"; cycle: "mensuel" | "annuel"; label: string }) {
   const account = useAccount();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

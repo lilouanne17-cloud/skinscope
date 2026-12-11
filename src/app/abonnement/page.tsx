@@ -15,14 +15,14 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
   const annual = Boolean(sp.cycle === "annuel" && plan.yearly);
   const free = plan.monthly === 0;
   const normal = annual ? plan.yearly! : plan.monthly;
-  const reduced = free ? null : promoPrice(promo, annual ? "annuel" : "mensuel");
+  const reduced = plan.id !== "premium" ? null : promoPrice(promo, annual ? "annuel" : "mensuel");
   const price = reduced ?? normal;
   const per = annual ? "an" : "mois";
 
   return (
     <div className="mx-auto max-w-lg space-y-6">
       <PageHero center width="max-w-lg" title="Votre abonnement">
-        {promo && !free && (
+        {promo && plan.id === "premium" && (
           <p className="mx-auto mt-5 w-fit rounded-full bg-white/10 px-4 py-1.5 text-sm text-blush-200 ring-1 ring-white/15">
             {promo.name} jusqu&apos;au {promoEnd(promo)}
           </p>
@@ -59,7 +59,7 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
               </Link>
             </div>
           )}
-          <PayButton plan="premium" cycle={annual ? "annuel" : "mensuel"} label={`Payer ${eur(price)} par ${per}`} />
+          <PayButton plan={plan.id as "premium" | "pro"} cycle={annual ? "annuel" : "mensuel"} label={`Payer ${eur(price)} par ${per}`} />
         </>
       )}
       <p className="text-center text-xs text-stone-500">Sans engagement · résiliable à tout moment depuis Mon compte</p>

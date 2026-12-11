@@ -3,7 +3,6 @@
 import { Crown, FlaskConical, LineChart, Search, Sparkles, UserRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "./Logo";
-import { PromoBanner } from "./PromoBanner";
 import { usePathname } from "next/navigation";
 import { useAccount } from "./AccountProvider";
 import { useProfile } from "./ProfileProvider";
@@ -26,7 +25,6 @@ export function Header() {
     // Pendant le questionnaire : en-tête minimal pour ne pas distraire.
     return (
       <>
-        <PromoBanner />
         <header className="home-header">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
             <Logo />
@@ -38,7 +36,6 @@ export function Header() {
   }
   return (
     <>
-    <PromoBanner />
     <header className={`sticky top-0 z-20 border-b backdrop-blur ${dark ? "dark-header border-white/10 bg-noir/95 text-white" : "border-stone-200/70 bg-blush-50/90"}`}>
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex items-center justify-between gap-4 pt-3">
