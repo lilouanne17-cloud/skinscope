@@ -165,7 +165,7 @@ function Hero({ onStart }: { onStart: () => void }) {
             <p className="fade-up text-[0.8rem] font-medium uppercase tracking-[0.18em] text-blush-300 sm:text-sm">
               Une routine pour votre peau, vos cheveux et votre budget
             </p>
-            <h1 className="mx-auto mt-5 max-w-4xl font-serif text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-[5.2rem]">
+            <h1 className="mx-auto mt-5 max-w-5xl font-serif text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-[4.6rem]">
               {TITLE.map(([w, em], i) => (
                 <span key={i}>
                   <span className="rise-word">
