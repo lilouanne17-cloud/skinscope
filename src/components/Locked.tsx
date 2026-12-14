@@ -17,3 +17,13 @@ export function LockedPick({ index, step, moment, compact }: { index?: number; s
     </div>
   );
 }
+
+/** Ligne de texte masquée (contenu réservé à Premium, absent de la page). */
+export function LockedLine({ wide = false }: { wide?: boolean }) {
+  return (
+    <div className="flex items-center gap-2 py-1.5">
+      <Lock className="h-3.5 w-3.5 shrink-0 text-stone-400" strokeWidth={2} />
+      <div className={`h-3 rounded-full bg-stone-200 ${wide ? "w-3/4" : "w-1/2"}`} />
+    </div>
+  );
+}

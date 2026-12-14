@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Plus, Search, X } from "lucide-react";
+import { ArrowRight, Check, Lock, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PRODUCT_BY_SLUG, PRODUCTS } from "@/data/products";
@@ -133,7 +133,7 @@ function verdictFor(p: Product, profile: Profile): Verdict {
   return { label: "Correct", cls: "bg-stone-100 text-stone-700 ring-stone-200", text: "Convient, mais d'autres formules répondent mieux à vos besoins." };
 }
 
-export function OwnedReview({ owned, profile, inRoutine = [] }: { owned: string[]; profile: Profile; inRoutine?: string[] }) {
+export function OwnedReview({ owned, profile, inRoutine = [], locked = false }: { owned: string[]; profile: Profile; inRoutine?: string[]; locked?: boolean }) {
   const products = owned.map((s) => PRODUCT_BY_SLUG.get(s)).filter(Boolean) as Product[];
 
   // Produits qui ne vont pas bien ensemble
@@ -159,18 +159,32 @@ export function OwnedReview({ owned, profile, inRoutine = [] }: { owned: string[
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <Link href={`/produits/${p.slug}`} className="text-sm font-medium hover:underline">{p.name}</Link>
-                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${v.cls}`}>{v.label}</span>
+                  {locked ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-stone-500 ring-1 ring-stone-200"><Lock className="h-3 w-3" />Verdict Premium</span>
+                  ) : (
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${v.cls}`}>{v.label}</span>
+                  )}
                 </div>
-                <p className="mt-0.5 text-sm text-stone-600">
-                  {v.text}
-                  {inRoutine.includes(p.slug) && <span className="text-stone-500"> Repris dans votre routine.</span>}
-                </p>
+                {locked ? (
+                  <div className="mt-2 h-2.5 w-2/3 rounded-full bg-stone-200" />
+                ) : (
+                  <p className="mt-0.5 text-sm text-stone-600">
+                    {v.text}
+                    {inRoutine.includes(p.slug) && <span className="text-stone-500"> Repris dans votre routine.</span>}
+                  </p>
+                )}
               </div>
             </li>
           );
         })}
       </ul>
-      {clashes.length > 0 && (
+      {locked && clashes.length > 0 && (
+        <p className="mt-3 flex items-center gap-2 rounded-2xl bg-amber-50 p-3 text-sm text-amber-900 ring-1 ring-amber-200">
+          <Lock className="h-4 w-4 shrink-0" />
+          {clashes.length === 1 ? "Une association à surveiller repérée" : `${clashes.length} associations à surveiller repérées`} dans vos produits.
+        </p>
+      )}
+      {!locked && clashes.length > 0 && (
         <div className="mt-3 space-y-2">
           {clashes.map((c) => (
             <div key={c.a.slug + c.b.slug} className={`rounded-2xl p-3 text-sm ring-1 ${c.level === "eviter" ? "bg-rose-50 text-rose-900 ring-rose-200" : "bg-amber-50 text-amber-900 ring-amber-200"}`}>

@@ -13,7 +13,8 @@ import { eur, monthlyCost } from "@/lib/pricing";
 import { buildRoutine, ESSENTIAL_STEPS } from "@/lib/routine";
 import type { Concern, Profile, SkinType } from "@/lib/types";
 import { useProfile } from "./ProfileProvider";
-import { LockedPick } from "./Locked";
+import { LockedLine, LockedPick } from "./Locked";
+import { useAccount } from "./AccountProvider";
 import { ProductThumb } from "./ui";
 import { PlanPicker } from "./PlanPicker";
 import { Welcome } from "./Welcome";
@@ -491,6 +492,8 @@ function Result({
   const budget = a.budget ?? 25;
   const profile: Profile = { skinType: skin, concerns: a.concerns, pregnant: a.special.includes("grossesse"), noFragrance: a.special.includes("parfum"), maxPrice: null };
   const recommended = recommend(a);
+  // Gratuit : un aperçu (le type de peau, un ingrédient, un conseil). Le détail est réservé à Premium.
+  const premium = useAccount().plan !== "gratuit";
 
   const routine = useMemo(() => {
     const r = buildRoutine(profile, ESSENTIAL_STEPS, budget, "mensuel", a.owned);
@@ -539,17 +542,23 @@ function Result({
         <div className="card p-5">
           <div className="label">Les ingrédients à rechercher</div>
           <ul className="space-y-2">
-            {lookFor.map((i) => (
+            {(premium ? lookFor : lookFor.slice(0, 1)).map((i) => (
               <li key={i.slug}>
                 <span className="flex items-center gap-1.5 font-medium text-emerald-800"><Check className="h-4 w-4" />{i.name}</span>
                 <span className="block text-xs text-stone-500">{i.benefits.filter((b) => a.concerns.includes(b)).map((b) => CONCERNS[b]).join(", ") || i.functions.join(", ")}</span>
               </li>
             ))}
           </ul>
+          {!premium && lookFor.slice(1).map((i) => <LockedLine key={i.slug} />)}
         </div>
         <div className="card p-5">
           <div className="label">Les ingrédients à éviter pour vous</div>
-          {avoid.length ? (
+          {!premium && avoid.length > 0 ? (
+            <>
+              <p className="text-sm text-stone-600">{avoid.length === 1 ? "Un ingrédient" : `${avoid.length} ingrédients`} à éviter repérés pour votre peau.</p>
+              {avoid.map((i) => <LockedLine key={i.slug} wide />)}
+            </>
+          ) : avoid.length ? (
             <ul className="space-y-2">
               {avoid.map((i) => (
                 <li key={i.slug}>
@@ -574,18 +583,26 @@ function Result({
                 <p className="mt-1 text-sm leading-relaxed text-stone-600">{AGE_TIPS[a.age]}</p>
               </li>
             )}
-            {a.lifestyle.map((l) => (
+            {(premium ? a.lifestyle : a.age && AGE_TIPS[a.age] ? [] : a.lifestyle.slice(0, 1)).map((l) => (
               <li key={l} className="rounded-2xl bg-stone-50 p-4">
                 <div className="font-medium">{LIFE_TIPS[l].title}</div>
                 <p className="mt-1 text-sm leading-relaxed text-stone-600">{LIFE_TIPS[l].text}</p>
               </li>
             ))}
           </ul>
+          {!premium && a.lifestyle.length > (a.age && AGE_TIPS[a.age] ? 0 : 1) && (
+            <div className="mt-3 rounded-2xl border border-dashed border-stone-300 bg-stone-50/80 p-4">
+              <div className="text-sm text-stone-600">
+                {a.lifestyle.length - (a.age && AGE_TIPS[a.age] ? 0 : 1)} conseil{a.lifestyle.length - (a.age && AGE_TIPS[a.age] ? 0 : 1) > 1 ? "s" : ""} de plus selon votre mode de vie
+              </div>
+              <LockedLine wide />
+            </div>
+          )}
           <p className="mt-3 text-xs text-stone-500">Des repères généraux, qui ne remplacent pas l&apos;avis d&apos;un médecin ou d&apos;un dermatologue.</p>
         </div>
       )}
 
-      {a.owned.length > 0 && <OwnedReview owned={a.owned} profile={profile} inRoutine={routine.ok ? routine.picks.map((x) => x.product.slug) : []} />}
+      {a.owned.length > 0 && <OwnedReview owned={a.owned} profile={profile} locked={!premium} inRoutine={routine.ok ? routine.picks.map((x) => x.product.slug) : []} />}
 
       {routine.ok && (
         <div className="card p-5">
@@ -597,7 +614,7 @@ function Result({
           </div>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             {routine.picks.map((p, i) =>
-              i === 0 || a.owned.includes(p.product.slug) ? (
+              premium ? (
                 <div key={p.step.id} className="flex items-center gap-3 rounded-2xl bg-stone-50 p-3">
                   <ProductThumb category={p.product.category} brand={p.product.brand} image={p.product.image} className="h-12 w-12 shrink-0 text-xl" />
                   <div>
@@ -614,9 +631,12 @@ function Result({
               ),
             )}
           </div>
-          <p className="mt-3 text-sm text-stone-600">
-            <LockOpen className="mr-1 inline h-4 w-4 align-[-2px] text-blush-600" />Débloquez votre routine complète, ses alternatives et les alertes d&apos;ingrédients avec Premium.
-          </p>
+          {!premium && (
+            <p className="mt-3 text-sm text-stone-600">
+              <LockOpen className="mr-1 inline h-4 w-4 align-[-2px] text-blush-600" />
+              {routine.picks.length} produits choisis pour vous, dans votre budget. Débloquez-les avec Premium, avec leurs alternatives et les alertes d&apos;ingrédients.
+            </p>
+          )}
         </div>
       )}
 
