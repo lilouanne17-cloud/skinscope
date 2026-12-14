@@ -284,9 +284,9 @@ export function Quiz() {
 
   // L'en-tête se pose en blanc sur le fond noir (accueil, questions, résultat)
   useEffect(() => {
-    document.documentElement.dataset.hero = "dark";
-    return () => void delete document.documentElement.dataset.hero;
-  }, []);
+    document.documentElement.dataset.hero = phase === "intro" ? "light" : "dark";
+  }, [phase]);
+  useEffect(() => () => void delete document.documentElement.dataset.hero, []);
 
   // Légère vibration à chaque bouton ou lien touché sur l'accueil et dans le questionnaire
   useEffect(() => {

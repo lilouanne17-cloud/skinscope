@@ -141,39 +141,43 @@ function Hero({ onStart }: { onStart: () => void }) {
 
   return (
     <section className="bleed -mt-8">
-      <div className="grain relative isolate overflow-hidden bg-noir pt-16 text-white">
-        {/* Lumière chaude derrière les produits */}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_40%_at_50%_80%,rgba(245,207,197,.22)_0%,rgba(17,17,17,0)_70%)]" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/40 to-transparent" />
+      <div className="grain relative isolate overflow-hidden bg-[#f4efe9] pt-16 text-ink">
+        {/* Halos de couleur qui dérivent lentement derrière le titre et les produits */}
+        <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
+          <div className="drift-a absolute -left-[15%] top-[-10%] h-[70%] w-[70%] rounded-full bg-[radial-gradient(circle,rgba(242,190,170,.55)_0%,rgba(242,190,170,0)_65%)] blur-2xl" />
+          <div className="drift-b absolute -right-[20%] top-[5%] h-[75%] w-[75%] rounded-full bg-[radial-gradient(circle,rgba(246,214,160,.5)_0%,rgba(246,214,160,0)_65%)] blur-2xl" />
+          <div className="drift-c absolute bottom-[-25%] left-[20%] h-[70%] w-[65%] rounded-full bg-[radial-gradient(circle,rgba(190,206,222,.45)_0%,rgba(190,206,222,0)_65%)] blur-2xl" />
+        </div>
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/4 bg-gradient-to-t from-[#f7f5f2] to-transparent" />
 
         <div className="mx-auto max-w-6xl px-5 pt-12 text-center sm:pt-20">
-          <p className="fade-up text-[0.8rem] font-medium uppercase tracking-[0.18em] text-blush-200 sm:text-sm">
+          <p className="fade-up text-[0.8rem] font-medium uppercase tracking-[0.18em] text-blush-700 sm:text-sm">
             Une routine pour votre peau, vos cheveux et votre budget
           </p>
-          <h1 className="mx-auto mt-5 max-w-5xl font-serif text-[2.7rem] leading-[1.02] tracking-tight sm:text-6xl lg:text-[5rem]">
+          <h1 className="mx-auto mt-5 max-w-5xl font-serif text-[3.1rem] leading-[1] sm:text-7xl lg:text-[6rem]">
             {TITLE.map(([w, em], i) => (
               <span key={i}>
                 <span className="rise-word">
-                  <span className={em ? "italic text-blush-200" : ""} style={{ animationDelay: `${0.1 + i * 0.06}s` }}>{w}</span>
+                  <span className={em ? "italic text-blush-600" : ""} style={{ animationDelay: `${0.1 + i * 0.06}s` }}>{w}</span>
                 </span>{" "}
               </span>
             ))}
           </h1>
           <div className="fade-up mt-9 flex flex-col items-center justify-center gap-3 [animation-delay:.6s] sm:flex-row">
-            <button onClick={onStart} className="btn group w-full bg-white px-7! py-4! text-base! text-ink shadow-[0_10px_30px_-12px_rgba(245,207,197,.6)] hover:bg-blush-100 sm:w-auto">
+            <button onClick={onStart} className="btn group w-full bg-ink px-7! py-4! text-base! text-white shadow-[0_14px_30px_-14px_rgba(28,26,25,.6)] hover:bg-black sm:w-auto">
               Commencer mon diagnostic
               <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
             </button>
-            <Link href="/produits" className="btn w-full px-6! py-4! text-base! text-white ring-1 ring-white/25 hover:bg-white/10 sm:w-auto">
+            <Link href="/produits" className="btn w-full bg-white/50 px-6! py-4! text-base! text-ink ring-1 ring-ink/15 backdrop-blur hover:bg-white/80 sm:w-auto">
               Explorer le site
             </Link>
           </div>
-          <p className="fade-up mt-5 text-sm text-white/60 [animation-delay:.7s]">Gratuit · 2 minutes · Sans inscription</p>
+          <p className="fade-up mt-5 text-sm text-stone-500 [animation-delay:.7s]">Gratuit · 2 minutes · Sans inscription</p>
         </div>
 
         {/* Les produits dans une vraie scène 3D */}
         <div className="relative mx-auto mt-10 h-[310px] max-w-4xl sm:mt-8 sm:h-[420px]" style={{ perspective: "1100px" }}>
-          <div aria-hidden className="absolute bottom-6 left-1/2 h-10 w-[70%] -translate-x-1/2 rounded-[50%] bg-black/50 blur-2xl sm:bottom-10" />
+          <div aria-hidden className="absolute bottom-6 left-1/2 h-10 w-[70%] -translate-x-1/2 rounded-[50%] bg-[#6b4a35]/25 blur-2xl sm:bottom-10" />
           <div ref={scene} className="absolute inset-0" style={{ transformStyle: "preserve-3d", transform: "rotateX(8deg)" }}>
             {STAGE.map(({ p, delay }, i) => {
               const s = SCENE[i];
@@ -186,7 +190,7 @@ function Hero({ onStart }: { onStart: () => void }) {
                   style={{ transform: `translateX(calc(-50% + ${s.x} * var(--spread))) translate3d(0, ${s.y}%, ${s.z}px) rotateY(${s.ry}deg)` }}
                 >
                   <div className="float" style={{ animationDelay: `${delay}s`, animationDuration: "7s" }}>
-                    <div className="rounded-[1.3rem] bg-white p-1.5 shadow-[0_40px_60px_-24px_rgba(0,0,0,.75)] transition duration-500 group-hover:-translate-y-3">
+                    <div className="rounded-[1.3rem] bg-white p-1.5 shadow-[0_40px_60px_-24px_rgba(90,60,40,.45)] ring-1 ring-black/5 transition duration-500 group-hover:-translate-y-3">
                       <ProductVisual
                         category={p.category}
                         brand={p.brand}
@@ -236,7 +240,7 @@ function Hero({ onStart }: { onStart: () => void }) {
 function Tag({ children, className = "", z }: { children: ReactNode; className?: string; z: number }) {
   return (
     <div className={`absolute ${className}`} style={{ transform: `translateZ(${z}px)` }}>
-      <div className="float flex items-center gap-3 rounded-2xl bg-white/95 p-2.5 pr-4 text-ink shadow-[0_20px_40px_-15px_rgba(0,0,0,.6)] sm:p-3 sm:pr-4" style={{ animationDuration: "8s", animationDelay: `${-z / 60}s` }}>
+      <div className="float flex items-center gap-3 rounded-2xl bg-white/95 p-2.5 pr-4 text-ink shadow-[0_20px_40px_-15px_rgba(90,60,40,.35)] ring-1 ring-black/5 sm:p-3 sm:pr-4" style={{ animationDuration: "8s", animationDelay: `${-z / 60}s` }}>
         {children}
       </div>
     </div>

@@ -2,8 +2,10 @@
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --color-blush-50: #fdf6f4;
+  /* Fond du site : blanc cassé neutre (plus de rose pâle) */
+  --color-fond: #f7f5f2;
   --color-blush-100: #fbe9e4;
   --color-blush-200: #f5cfc5;
   --color-blush-500: #d9826d;
@@ -14,17 +16,17 @@
 }
 
 body {
-  background: var(--color-blush-50);
+  background: var(--color-fond);
   color: var(--color-ink);
   font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* Titres : Fraunces, optique adaptée à la taille, légèrement resserrés */
+/* Titres : Instrument Serif (fine et élégante), sans resserrer davantage */
 .font-serif {
-  font-variation-settings: "SOFT" 50, "WONK" 0;
-  letter-spacing: -0.015em;
+  font-weight: 400;
+  letter-spacing: -0.005em;
 }
 
 html,
@@ -189,6 +191,21 @@ html[data-hero="dark"] .home-header {
 }
 html[data-hero="dark"] .home-header .logo-peau { color: var(--color-blush-200); }
 html[data-hero="dark"] .home-header .skip { color: rgb(255 255 255 / 0.7); }
+
+/* Accueil clair : l'en-tête se pose sur le haut de page */
+html[data-hero="light"] .home-header {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 30;
+}
+
+/* Halos de couleur qui dérivent lentement (haut de l'accueil) */
+@keyframes drift-a { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(8%,6%) scale(1.12); } }
+@keyframes drift-b { 0%,100% { transform: translate(0,0) scale(1.05); } 50% { transform: translate(-10%,4%) scale(.92); } }
+@keyframes drift-c { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(5%,-8%) scale(1.1); } }
+@utility drift-a { animation: drift-a 18s ease-in-out infinite; }
+@utility drift-b { animation: drift-b 22s ease-in-out infinite; }
+@utility drift-c { animation: drift-c 26s ease-in-out infinite; }
 
 /* Questionnaire : les réponses arrivent en basculant légèrement */
 @keyframes card-in {
