@@ -98,13 +98,13 @@ export function HoldToSign({ onDone, duration = 1700 }: { onDone: () => void; du
         {/* Halo qui grandit avec l'appui */}
         <span
           aria-hidden
-          className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(245,207,197,.55)_0%,rgba(245,207,197,0)_70%)] transition-opacity"
+          className="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(239,210,229,.55)_0%,rgba(239,210,229,0)_70%)] transition-opacity"
           style={{ transform: `scale(${1 + p * 0.45})`, opacity: 0.25 + p * 0.75 }}
         />
         <svg viewBox="0 0 160 160" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
           <defs>
             <linearGradient id="sign-grad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#f5cfc5" />
+              <stop offset="0%" stopColor="#efd2e5" />
               <stop offset="55%" stopColor="#e7a58f" />
               <stop offset="100%" stopColor="#f3d9a4" />
             </linearGradient>

@@ -109,6 +109,8 @@ const SCENE = [
 
 function Hero({ onStart }: { onStart: () => void }) {
   const scene = useRef<HTMLDivElement>(null);
+  const hero = useRef<HTMLDivElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
 
   // La scène pivote : avec la souris sur ordinateur, au défilement et doucement toute seule sur téléphone.
   useEffect(() => {
@@ -118,66 +120,87 @@ function Hero({ onStart }: { onStart: () => void }) {
     const target = { x: 0, y: 0 };
     const cur = { x: 0, y: 0 };
     let raf = 0;
+    const box = hero.current!;
+    const text = copy.current!;
+    let touchedAt = -1e9;
     const onMove = (e: PointerEvent) => {
       target.x = e.clientX / window.innerWidth - 0.5;
       target.y = e.clientY / window.innerHeight - 0.5;
+      if (e.pointerType !== "mouse") touchedAt = performance.now();
+      // Lumière qui suit le doigt, et reflet sur les touches
+      const r = box.getBoundingClientRect();
+      box.style.setProperty("--lx", `${e.clientX - r.left}px`);
+      box.style.setProperty("--ly", `${e.clientY - r.top}px`);
+      box.querySelectorAll<HTMLElement>(".glow-btn").forEach((b) => {
+        const q = b.getBoundingClientRect();
+        b.style.setProperty("--bx", `${e.clientX - q.left}px`);
+        b.style.setProperty("--by", `${e.clientY - q.top}px`);
+      });
     };
-    if (fine) window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onMove, { passive: true });
     const t0 = performance.now();
     const loop = (t: number) => {
       const scroll = Math.min(window.scrollY / 600, 1);
-      const sway = fine ? 0 : Math.sin((t - t0) / 2600) * 0.45;
-      cur.x += ((fine ? target.x : sway) - cur.x) * 0.06;
-      cur.y += ((fine ? target.y : 0) - cur.y) * 0.06;
+      // Sur téléphone : léger balancement, ou le doigt prend la main pendant 2 s après un toucher
+      const follow = fine || t - touchedAt < 2000;
+      const sway = Math.sin((t - t0) / 2600) * 0.45;
+      cur.x += ((follow ? target.x : sway) - cur.x) * 0.06;
+      cur.y += ((follow ? target.y : Math.cos((t - t0) / 3400) * 0.2) - cur.y) * 0.06;
       el.style.transform = `rotateX(${8 + cur.y * -10 + scroll * 14}deg) rotateY(${cur.x * 22}deg) translateY(${scroll * -30}px)`;
+      text.style.transform = `rotateX(${cur.y * -7}deg) rotateY(${cur.x * 10}deg)`;
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onMove);
     };
   }, []);
 
   return (
     <section className="bleed -mt-8">
-      <div className="grain relative isolate overflow-hidden bg-[#f4efe9] pt-16 text-ink">
-        {/* Halos de couleur qui dérivent lentement derrière le titre et les produits */}
+      <div ref={hero} className="hero-3d grain relative isolate overflow-hidden bg-noir pt-16 text-white">
+        {/* Lumière douce qui suit le doigt ou la souris, et deux halos qui dérivent */}
+        <div aria-hidden className="hero-light absolute inset-0 -z-10" />
         <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden">
-          <div className="drift-a absolute -left-[15%] top-[-10%] h-[70%] w-[70%] rounded-full bg-[radial-gradient(circle,rgba(242,190,170,.55)_0%,rgba(242,190,170,0)_65%)] blur-2xl" />
-          <div className="drift-b absolute -right-[20%] top-[5%] h-[75%] w-[75%] rounded-full bg-[radial-gradient(circle,rgba(246,214,160,.5)_0%,rgba(246,214,160,0)_65%)] blur-2xl" />
-          <div className="drift-c absolute bottom-[-25%] left-[20%] h-[70%] w-[65%] rounded-full bg-[radial-gradient(circle,rgba(190,206,222,.45)_0%,rgba(190,206,222,0)_65%)] blur-2xl" />
+          <div className="drift-a absolute -left-[20%] top-[-15%] h-[70%] w-[70%] rounded-full bg-[radial-gradient(circle,rgba(239,210,229,.16)_0%,rgba(239,210,229,0)_65%)] blur-2xl" />
+          <div className="drift-b absolute -right-[25%] top-[10%] h-[70%] w-[70%] rounded-full bg-[radial-gradient(circle,rgba(156,111,142,.35)_0%,rgba(156,111,142,0)_65%)] blur-2xl" />
         </div>
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1/4 bg-gradient-to-t from-[#f7f5f2] to-transparent" />
 
-        <div className="mx-auto max-w-6xl px-5 pt-12 text-center sm:pt-20">
-          <p className="fade-up text-[0.8rem] font-medium uppercase tracking-[0.18em] text-blush-700 sm:text-sm">
-            Une routine pour votre peau, vos cheveux et votre budget
-          </p>
-          <h1 className="mx-auto mt-5 max-w-5xl font-serif text-[3.1rem] leading-[1] sm:text-7xl lg:text-[6rem]">
-            {TITLE.map(([w, em], i) => (
-              <span key={i}>
-                <span className="rise-word">
-                  <span className={em ? "italic text-blush-600" : ""} style={{ animationDelay: `${0.1 + i * 0.06}s` }}>{w}</span>
-                </span>{" "}
-              </span>
-            ))}
-          </h1>
-          <div className="fade-up mt-9 flex flex-col items-center justify-center gap-3 [animation-delay:.6s] sm:flex-row">
-            <button onClick={onStart} className="btn group w-full bg-ink px-7! py-4! text-base! text-white shadow-[0_14px_30px_-14px_rgba(28,26,25,.6)] hover:bg-black sm:w-auto">
-              Commencer mon diagnostic
-              <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
-            </button>
-            <Link href="/produits" className="btn w-full bg-white/50 px-6! py-4! text-base! text-ink ring-1 ring-ink/15 backdrop-blur hover:bg-white/80 sm:w-auto">
-              Explorer le site
-            </Link>
+        <div className="mx-auto max-w-6xl px-5 pt-12 text-center [perspective:900px] sm:pt-20">
+          <div ref={copy} className="[transform-style:preserve-3d]">
+            <p className="fade-up text-[0.8rem] font-medium uppercase tracking-[0.18em] text-blush-300 sm:text-sm">
+              Une routine pour votre peau, vos cheveux et votre budget
+            </p>
+            <h1 className="hero-title mx-auto mt-5 max-w-4xl font-serif text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-[5.2rem]">
+              {TITLE.map(([w, em], i) => (
+                <span key={i}>
+                  <span className="rise-word">
+                    <span className={em ? "italic text-blush-300" : ""} style={{ animationDelay: `${0.1 + i * 0.06}s` }}>{w}</span>
+                  </span>{" "}
+                </span>
+              ))}
+            </h1>
+            <div className="hero-ctas fade-up mt-10 flex flex-col items-center justify-center gap-4 [animation-delay:.6s] sm:flex-row">
+              <button onClick={onStart} className="glow-btn glow-main btn group w-full px-7! py-4! text-base! sm:w-auto">
+                Commencer mon diagnostic
+                <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" />
+              </button>
+              <Link href="/produits" className="glow-btn glow-alt btn w-full px-6! py-4! text-base! sm:w-auto">
+                Explorer le site
+              </Link>
+            </div>
+            <p className="fade-up mt-5 text-sm text-white/65 [animation-delay:.7s]">Gratuit · 2 minutes · Sans inscription</p>
           </div>
-          <p className="fade-up mt-5 text-sm text-stone-500 [animation-delay:.7s]">Gratuit · 2 minutes · Sans inscription</p>
         </div>
 
         {/* Les produits dans une vraie scène 3D */}
         <div className="relative mx-auto mt-10 h-[310px] max-w-4xl sm:mt-8 sm:h-[420px]" style={{ perspective: "1100px" }}>
-          <div aria-hidden className="absolute bottom-6 left-1/2 h-10 w-[70%] -translate-x-1/2 rounded-[50%] bg-[#6b4a35]/25 blur-2xl sm:bottom-10" />
+          {/* Tache de couleur sur laquelle les produits sont posés */}
+          <div aria-hidden className="tache absolute left-1/2 top-[54%] aspect-[1.4] w-[112%] -translate-x-1/2 -translate-y-1/2 sm:w-[78%]" />
+          <div aria-hidden className="absolute bottom-6 left-1/2 h-10 w-[70%] -translate-x-1/2 rounded-[50%] bg-black/35 blur-2xl sm:bottom-10" />
           <div ref={scene} className="absolute inset-0" style={{ transformStyle: "preserve-3d", transform: "rotateX(8deg)" }}>
             {STAGE.map(({ p, delay }, i) => {
               const s = SCENE[i];
@@ -190,7 +213,7 @@ function Hero({ onStart }: { onStart: () => void }) {
                   style={{ transform: `translateX(calc(-50% + ${s.x} * var(--spread))) translate3d(0, ${s.y}%, ${s.z}px) rotateY(${s.ry}deg)` }}
                 >
                   <div className="float" style={{ animationDelay: `${delay}s`, animationDuration: "7s" }}>
-                    <div className="rounded-[1.3rem] bg-white p-1.5 shadow-[0_40px_60px_-24px_rgba(90,60,40,.45)] ring-1 ring-black/5 transition duration-500 group-hover:-translate-y-3">
+                    <div className="rounded-[1.3rem] bg-white p-1.5 shadow-[0_40px_60px_-24px_rgba(20,8,16,.6)] ring-1 ring-black/5 transition duration-500 group-hover:-translate-y-3">
                       <ProductVisual
                         category={p.category}
                         brand={p.brand}
@@ -209,7 +232,7 @@ function Hero({ onStart }: { onStart: () => void }) {
             })}
 
             {/* Étiquettes devant les produits (plus près, donc bougent plus) */}
-            <Tag className="left-[0%] top-[22%] max-sm:hidden lg:left-[-6%]" z={110}>
+            <Tag className="left-[7%] top-[8%] max-sm:hidden lg:left-[-6%] lg:top-[22%]" z={110}>
               <ScoreRing score={DECODED_SCORE} />
               <div className="text-left">
                 <div className="text-xs text-stone-500">Composition</div>
@@ -217,14 +240,14 @@ function Hero({ onStart }: { onStart: () => void }) {
               </div>
             </Tag>
             {DUPE && (
-              <Tag className="bottom-[6%] right-[3%] sm:bottom-auto sm:right-[-2%] sm:top-[12%]" z={70}>
+              <Tag className="bottom-[6%] right-[3%] sm:bottom-auto sm:right-[3%] sm:top-[4%] lg:right-[-2%] lg:top-[12%]" z={70}>
                 <div className="text-left">
                   <div className="text-[11px] text-stone-500 sm:text-xs">Alternative trouvée</div>
                   <div className="text-sm font-semibold text-emerald-700">−{DUPE.alt.savingPct} % au 100 ml</div>
                 </div>
               </Tag>
             )}
-            <Tag className="bottom-[14%] left-[4%] max-sm:hidden" z={90}>
+            <Tag className="bottom-[14%] left-[4%] max-lg:hidden" z={90}>
               <div className="text-left">
                 <div className="text-xs text-stone-500">Compatibilité</div>
                 <div className="text-sm font-medium">Niacinamide + BHA · Bonne association</div>
@@ -300,7 +323,7 @@ function Decoder() {
   }, []);
 
   return (
-    <section ref={box} className="bleed relative mt-0 overflow-hidden bg-gradient-to-b from-[#f2efed] via-[#f4ede8] to-[#f7e9de] px-4 py-20 sm:py-28">
+    <section ref={box} className="bleed relative mt-0 overflow-hidden bg-gradient-to-b from-fond via-blush-50 to-blush-100 px-4 py-20 sm:py-28">
       <div className="mx-auto max-w-xl text-center">
         <p className="label">Ce qu&apos;on lit pour vous</p>
         <h2 className="font-serif text-4xl leading-[1.05] tracking-tight sm:text-6xl">
@@ -398,7 +421,7 @@ function Story() {
 
       <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-16">
         <div className="hidden md:block">
-          <div className="sticky top-28 aspect-[4/5] overflow-hidden rounded-[2rem] bg-gradient-to-br from-white to-blush-100 shadow-[0_30px_80px_-40px_rgba(158,77,59,.45)] ring-1 ring-blush-200/60">
+          <div className="sticky top-28 aspect-[4/5] overflow-hidden rounded-[2rem] bg-gradient-to-br from-white to-blush-100 shadow-[0_30px_80px_-40px_rgba(97,62,87,.45)] ring-1 ring-blush-200/60">
             {[<VisualQuiz key="q" />, <VisualDecode key="d" />, <VisualBudget key="b" />].map((v, i) => (
               <div
                 key={i}
@@ -663,7 +686,7 @@ function CountUp({ to, className }: { to: number; className?: string }) {
 function FinalCta({ onStart }: { onStart: () => void }) {
   return (
     <Reveal className="relative mt-20 overflow-hidden rounded-[2rem] bg-noir px-6 py-14 text-white sm:px-12 sm:py-20">
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_80%_at_85%_60%,rgba(245,207,197,.2),transparent_70%)]" />
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(50%_80%_at_85%_60%,rgba(239,210,229,.2),transparent_70%)]" />
       <div className="relative grid grid-cols-1 items-center gap-10 md:grid-cols-[1.3fr_1fr]">
         <div>
           <h2 className="font-serif text-4xl leading-tight sm:text-6xl">

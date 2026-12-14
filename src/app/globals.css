@@ -2,17 +2,22 @@
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --color-blush-50: #fdf6f4;
+  /* Titres : Inter aussi, en gras serré (font-serif garde son nom pour ne pas tout renommer) */
+  --font-serif: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Couleur de la marque : prune (le nom blush est gardé pour ne pas tout renommer) */
+  --color-blush-50: #f8f4f7;
   /* Fond du site : blanc cassé neutre (plus de rose pâle) */
   --color-fond: #f7f5f2;
-  --color-blush-100: #fbe9e4;
-  --color-blush-200: #f5cfc5;
-  --color-blush-500: #d9826d;
-  --color-blush-600: #c2654f;
-  --color-blush-700: #9e4d3b;
+  --color-blush-100: #efe5ec;
+  --color-blush-200: #e2cfdc;
+  --color-blush-300: #efd2e5;
+  --color-blush-500: #9c6f8e;
+  --color-blush-600: #7d5370;
+  --color-blush-700: #613e57;
   --color-ink: #1c1a19;
-  --color-noir: #111111;
+  /* Fonds sombres (accueil, bandes du haut, en-tête, pied de page) : prune profond */
+  --color-noir: #3a2533;
+  --color-tache: #7c5571;
 }
 
 body {
@@ -23,10 +28,14 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Titres : Instrument Serif (fine et élégante), sans resserrer davantage */
+/* Titres : moderne, gras et serré ; la fin de phrase en italique et en couleur */
 .font-serif {
-  font-weight: 400;
-  letter-spacing: -0.005em;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.font-serif .italic,
+.font-serif.italic {
+  font-weight: 600;
 }
 
 html,
@@ -189,15 +198,8 @@ html[data-hero="dark"] .home-header {
   z-index: 30;
   color: #fff;
 }
-html[data-hero="dark"] .home-header .logo-peau { color: var(--color-blush-200); }
+html[data-hero="dark"] .home-header .logo-peau { color: var(--color-blush-300); }
 html[data-hero="dark"] .home-header .skip { color: rgb(255 255 255 / 0.7); }
-
-/* Accueil clair : l'en-tête se pose sur le haut de page */
-html[data-hero="light"] .home-header {
-  position: absolute;
-  inset-inline: 0;
-  z-index: 30;
-}
 
 /* Halos de couleur qui dérivent lentement (haut de l'accueil) */
 @keyframes drift-a { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(8%,6%) scale(1.12); } }
@@ -253,4 +255,99 @@ html[data-hero="light"] .home-header {
 }
 @utility scan-sweep {
   animation: scan-sweep 3.6s cubic-bezier(.45, 0, .55, 1) infinite;
+}
+
+/* ---------- Haut de l'accueil : relief, lumière, touches lumineuses ---------- */
+.hero-light {
+  background: radial-gradient(420px circle at var(--lx, 50%) var(--ly, 30%), rgb(239 210 229 / 0.13), transparent 70%);
+  transition: background 0.2s;
+}
+/* Titre posé au-dessus du fond : petite épaisseur + ombre portée */
+.hero-title {
+  transform: translateZ(40px);
+  filter: drop-shadow(0 2px 0 rgb(20 8 16 / 0.55)) drop-shadow(0 16px 22px rgb(10 4 8 / 0.45));
+}
+.hero-ctas {
+  transform: translateZ(60px);
+}
+/* Tache de couleur qui ondule lentement sous les produits */
+@keyframes tache {
+  0%, 100% { border-radius: 46% 54% 60% 40% / 52% 42% 58% 48%; }
+  33% { border-radius: 58% 42% 44% 56% / 46% 58% 42% 54%; }
+  66% { border-radius: 40% 60% 54% 46% / 58% 46% 54% 42%; }
+}
+.tache {
+  border-radius: 46% 54% 60% 40% / 52% 42% 58% 48%;
+  background: radial-gradient(110% 100% at 35% 20%, #9c6f8e 0%, var(--color-tache) 45%, #5e3e55 100%);
+  box-shadow: inset 0 24px 50px -12px rgb(255 255 255 / 0.18), inset 0 -30px 60px -20px rgb(0 0 0 / 0.3), 0 0 120px 10px rgb(156 111 142 / 0.25);
+  animation: tache 14s ease-in-out infinite;
+}
+
+/* Touches lumineuses : relief, reflet qui passe, halo qui respire, lumière sous le doigt */
+.glow-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transform: translateY(-4px);
+  transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.glow-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.6) 48%, transparent 62%);
+  transform: translateX(-130%);
+  animation: glow-shine 3.6s ease-in-out infinite;
+}
+.glow-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(150px circle at var(--bx, 50%) var(--by, 0%), rgb(255 255 255 / 0.5), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.glow-btn:hover::after,
+.glow-btn:active::after { opacity: 1; }
+@keyframes glow-shine {
+  0%, 55% { transform: translateX(-130%); }
+  85%, 100% { transform: translateX(130%); }
+}
+.glow-main {
+  color: #2a1a25;
+  background: linear-gradient(180deg, #ffffff 0%, #f6ecf3 100%);
+  --edge: 0 6px 0 #c9a9bf;
+  box-shadow: inset 0 1px 0 #fff, var(--edge), 0 0 26px 2px rgb(239 210 229 / 0.45), 0 0 70px 12px rgb(156 111 142 / 0.4), 0 0 0 0 rgb(239 210 229 / 0.5);
+  animation: glow-breathe 2.8s ease-out infinite;
+}
+@keyframes glow-breathe {
+  0% { box-shadow: inset 0 1px 0 #fff, var(--edge), 0 0 26px 2px rgb(239 210 229 / 0.45), 0 0 70px 12px rgb(156 111 142 / 0.4), 0 0 0 0 rgb(239 210 229 / 0.55); }
+  100% { box-shadow: inset 0 1px 0 #fff, var(--edge), 0 0 26px 2px rgb(239 210 229 / 0.45), 0 0 70px 12px rgb(156 111 142 / 0.4), 0 0 0 16px rgb(239 210 229 / 0); }
+}
+.glow-alt {
+  color: #fff;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0.05) 100%);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 0 0 1px rgb(239 210 229 / 0.35), 0 5px 0 rgb(20 8 16 / 0.45), 0 0 30px rgb(239 210 229 / 0.15);
+}
+.glow-alt::before {
+  background: linear-gradient(105deg, transparent 30%, rgb(239 210 229 / 0.35) 48%, transparent 62%);
+  animation-delay: 1.8s;
+}
+.glow-alt::after {
+  background: radial-gradient(150px circle at var(--bx, 50%) var(--by, 0%), rgb(239 210 229 / 0.35), transparent 60%);
+}
+/* Appui : la touche s'enfonce et s'éclaire */
+.glow-btn:active {
+  transform: translateY(2px) scale(0.99);
+  filter: brightness(1.06);
+}
+.glow-main:active {
+  animation: none;
+  box-shadow: inset 0 3px 8px rgb(60 30 50 / 0.18), 0 0 0 #c9a9bf, 0 0 40px 8px rgb(239 210 229 / 0.6), 0 0 90px 20px rgb(156 111 142 / 0.5);
+}
+.glow-alt:active {
+  box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.25), inset 0 0 0 1px rgb(239 210 229 / 0.5), 0 0 0 transparent, 0 0 40px rgb(239 210 229 / 0.3);
 }

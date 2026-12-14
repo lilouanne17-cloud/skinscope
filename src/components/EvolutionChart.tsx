@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { formatDate, globalScore, METRICS, type CheckIn, type Metric } from "@/lib/tracking";
 
-const LINE = "#c2654f"; // blush-600, validé (contraste ≥ 3:1 sur fond blanc)
+const LINE = "#7d5370"; // blush-600 (prune), contraste ≥ 3:1 sur fond blanc
 const H = 240;
 const PAD = { l: 36, r: 16, t: 16, b: 28 };
 

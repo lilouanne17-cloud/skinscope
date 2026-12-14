@@ -8,7 +8,7 @@ export function DarkBand({ full, width = "max-w-3xl", children }: { full?: boole
         full ? "min-h-[calc(100dvh-7rem)] pb-16 pt-8 sm:pt-12" : "pb-12 pt-8 sm:pb-16 sm:pt-12"
       }`}
     >
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_45%_at_50%_100%,rgba(245,207,197,.16)_0%,rgba(17,17,17,0)_70%)]" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_45%_at_50%_100%,rgba(239,210,229,.16)_0%,rgba(58,37,51,0)_70%)]" />
       <div className={`mx-auto ${width}`}>{children}</div>
     </div>
   );

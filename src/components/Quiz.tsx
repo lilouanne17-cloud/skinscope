@@ -284,8 +284,8 @@ export function Quiz() {
 
   // L'en-tête se pose en blanc sur le fond noir (accueil, questions, résultat)
   useEffect(() => {
-    document.documentElement.dataset.hero = phase === "intro" ? "light" : "dark";
-  }, [phase]);
+    document.documentElement.dataset.hero = "dark";
+  }, []);
   useEffect(() => () => void delete document.documentElement.dataset.hero, []);
 
   // Légère vibration à chaque bouton ou lien touché sur l'accueil et dans le questionnaire
@@ -472,7 +472,7 @@ export function Quiz() {
 function Stage({ children }: { children: ReactNode }) {
   return (
     <div className="bleed grain relative isolate -mb-8 -mt-8 min-h-[100dvh] overflow-hidden bg-noir px-4 pb-16 pt-24 text-white sm:pt-28">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_40%_at_50%_100%,rgba(245,207,197,.16)_0%,rgba(17,17,17,0)_70%)]" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_40%_at_50%_100%,rgba(239,210,229,.16)_0%,rgba(58,37,51,0)_70%)]" />
       {children}
     </div>
   );
@@ -527,7 +527,7 @@ function Result({
   return (
     <div className="mx-auto max-w-4xl space-y-8">
       <div className="bleed grain relative isolate -mt-8 overflow-hidden bg-noir px-4 pb-14 pt-24 text-center text-white sm:pb-20 sm:pt-32">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(55%_60%_at_50%_100%,rgba(245,207,197,.18)_0%,rgba(17,17,17,0)_70%)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(55%_60%_at_50%_100%,rgba(239,210,229,.18)_0%,rgba(58,37,51,0)_70%)]" />
         <p className="fade-up text-[0.8rem] font-medium uppercase tracking-[0.18em] text-blush-200">Votre diagnostic est prêt</p>
         <h1 className="fade-up mx-auto mt-4 max-w-3xl font-serif text-[2.3rem] leading-[1.06] tracking-tight [animation-delay:.08s] sm:text-6xl">
           Peau {SKIN_TYPES[skin].toLowerCase()}, <em className="text-blush-200">objectif {concernText}</em>
