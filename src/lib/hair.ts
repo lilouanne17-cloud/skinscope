@@ -93,7 +93,10 @@ export interface HairAnalysis {
 const has = (inci: string, re: RegExp) => re.test(inci.toLowerCase());
 
 export function analyzeHair(p: HairProduct): HairAnalysis {
-  const i = p.inci;
+  return analyzeHairInci(p.inci);
+}
+
+export function analyzeHairInci(i: string): HairAnalysis {
   return {
     sulfateFort: has(i, /(sodium|ammonium|tea)[- ]lauryl sulfate/),
     sulfate: has(i, /(lauryl|laureth|coceth|myreth) sulfate(?!s?u)/),
@@ -102,6 +105,65 @@ export function analyzeHair(p: HairProduct): HairAnalysis {
     proteines: has(i, /keratin|hydrolyzed (wheat|silk|soy|rice|oat|vegetable|collagen)|protein/),
     riche: has(i, /butyrospermum|shea butter|theobroma cacao|cocos nucifera (oil|\(coconut\) oil)|coconut oil|ricinus communis|mangifera|olea europaea/),
     antipelliculaire: has(i, /piroctone|pyrithione|climbazole|salicylic acid|ketoconazole|selenium sulfide|ciclopirox|ichthyol|zinc gluconate/),
+  };
+}
+
+/* ---------- Fiche express d'un produit cheveux (scan) ---------- */
+
+export interface HairReport {
+  flags: HairAnalysis;
+  /** Douceur de la formule pour le cuir chevelu, sur 100 (repère, pas une note de qualité absolue) */
+  douceur: number;
+  good: string[];
+  watch: string[];
+  suits: string[];
+  lessFor: string[];
+  count: number;
+}
+
+export function hairReport(inci: string): HairReport {
+  const f = analyzeHairInci(inci);
+  const low = inci.toLowerCase();
+  const alcool = /alcohol denat|\bsd alcohol\b/.test(low);
+  const doux = /coco-glucoside|decyl glucoside|lauryl glucoside|sodium cocoyl isethionate|cocamidopropyl betaine|sodium lauroyl sarcosinate|disodium cocoamphodiacetate/.test(low);
+  const hydratant = /glycerin|panthenol|aloe barbadensis|sodium hyaluronate|betaine\b/.test(low);
+  let d = 100;
+  if (f.sulfateFort) d -= 35;
+  else if (f.sulfate) d -= 18;
+  if (f.parfum) d -= 10;
+  if (alcool) d -= 12;
+  const good: string[] = [];
+  const watch: string[] = [];
+  const suits: string[] = [];
+  const lessFor: string[] = [];
+  if (!f.sulfate && doux) good.push("Lavants doux, sans sulfates classiques");
+  if (f.proteines) good.push("Protéines : renforcent la fibre des cheveux abîmés");
+  if (f.riche) good.push("Beurres ou huiles riches : nourrissent les longueurs");
+  if (hydratant) good.push("Agents hydratants (glycérine, panthénol, aloe vera…)");
+  if (f.antipelliculaire) good.push("Actif antipelliculaire");
+  if (f.sulfateFort) watch.push("Sulfate décapant : lave fort, peut dessécher et irriter");
+  else if (f.sulfate) watch.push("Sulfate classique : lave bien, un peu desséchant");
+  if (f.siliconeLourd) watch.push("Silicones : lissent et font briller, mais s'accumulent sans shampooing à sulfates");
+  if (f.parfum) watch.push("Parfum ajouté");
+  if (alcool) watch.push("Alcool desséchant");
+  if (!f.sulfate) suits.push("Cuir chevelu sensible", "Cheveux colorés", "Boucles et cheveux crépus");
+  if (f.sulfate) suits.push("Cuir chevelu qui regraisse vite");
+  if (f.riche) suits.push("Cheveux secs ou épais");
+  if (f.proteines) suits.push("Cheveux abîmés ou décolorés");
+  if (f.siliconeLourd) suits.push("Cheveux à lisser ou à démêler");
+  if (f.antipelliculaire) suits.push("Pellicules");
+  if (f.riche) lessFor.push("Cheveux fins (risque d'alourdir)");
+  if (f.sulfateFort) lessFor.push("Cuir chevelu sensible", "Boucles");
+  if (f.siliconeLourd) lessFor.push("Routine sans sulfates (dépôt)");
+  if (f.proteines) lessFor.push("Cheveux qui deviennent raides avec trop de protéines");
+  return {
+    flags: f,
+    douceur: Math.max(0, d),
+    good,
+    watch,
+    suits: [...new Set(suits)],
+    lessFor: [...new Set(lessFor)],
+    count: inci.split(/,(?![^(]*\))/).filter((x) => x.trim()).length,
   };
 }
 

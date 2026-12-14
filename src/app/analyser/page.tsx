@@ -11,6 +11,9 @@ import { useProfile } from "@/components/ProfileProvider";
 import { InciScanner } from "@/components/InciScanner";
 import { Pairings } from "@/components/Pairings";
 import { PageHero } from "@/components/DarkBand";
+import { UniverseSwitch, type Universe } from "@/components/RoutineTabs";
+import { HairScanResult } from "@/components/ProductScanner";
+import { hairReport } from "@/lib/hair";
 
 const EXAMPLES = [
   {
@@ -31,6 +34,7 @@ export default function AnalyserPage() {
   const [text, setText] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [fromPhoto, setFromPhoto] = useState(false);
+  const [mode, setMode] = useState<Universe>("peau");
   const { profile, isSet } = useProfile();
   const a = useMemo(() => (submitted ? analyzeInci(submitted) : null), [submitted]);
   const alts = useMemo(() => (submitted ? alternativesForInci(submitted) : []), [submitted]);
@@ -39,7 +43,8 @@ export default function AnalyserPage() {
     <div className="space-y-8">
       <PageHero
         title="Analyser une composition"
-        text="Scannez ou collez la liste d'ingrédients (INCI) de n'importe quel produit, même s'il n'est pas dans l'annuaire."
+        top={<UniverseSwitch value={mode} onChange={setMode} dark />}
+        text={mode === "cheveux" ? "Scannez ou collez la liste d'ingrédients d'un shampooing ou d'un soin cheveux." : "Scannez ou collez la liste d'ingrédients (INCI) de n'importe quel produit, même s'il n'est pas dans l'annuaire."}
       />
 
       <div className="card space-y-3 p-5">
@@ -69,7 +74,8 @@ export default function AnalyserPage() {
         </div>
       </div>
 
-      {a && (
+      {a && mode === "cheveux" && <HairScanResult f={{ analysis: a, source: "photo" }} r={hairReport(submitted)} />}
+      {a && mode === "peau" && (
         <>
           {isSet && (
             <div className="card flex items-center justify-between p-4">

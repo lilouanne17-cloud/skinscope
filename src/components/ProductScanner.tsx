@@ -4,6 +4,8 @@ import { AlertTriangle, ArrowRight, Barcode, CalendarDays, Camera, Check, Loader
 import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { PRODUCTS } from "@/data/products";
+import { HAIR_PRODUCTS } from "@/data/hair-products";
+import { HAIR_CATEGORY, hairReport, type HairProduct, type HairReport } from "@/lib/hair";
 import { analyzeInci, analyzeProduct, type Analysis } from "@/lib/analyze";
 import { haptic } from "@/lib/haptic";
 import { CONCERNS, RATINGS } from "@/lib/labels";
@@ -14,8 +16,12 @@ import { usageFor } from "@/lib/usage";
 import { Paywall } from "./Paywall";
 import { scoreColor } from "./ui";
 
-interface Found {
+import type { Universe } from "./RoutineTabs";
+
+export interface Found {
   analysis: Analysis;
+  hair?: HairReport;
+  hairProduct?: HairProduct;
   name?: string;
   brand?: string;
   image?: string;
@@ -50,8 +56,11 @@ async function readBarcode(file: File): Promise<string | null> {
   }
 }
 
-async function lookup(code: string): Promise<Found | null> {
+async function lookup(code: string, mode: Universe): Promise<Found | null> {
   const clean = code.replace(/\D/g, "");
+  const hairLocal = HAIR_PRODUCTS.find((p) => p.source.endsWith(`/${clean}`));
+  if (hairLocal)
+    return { analysis: analyzeInci(hairLocal.inci), hair: hairReport(hairLocal.inci), hairProduct: hairLocal, name: hairLocal.name, brand: hairLocal.brand, image: hairLocal.image, source: "catalogue" };
   const local = PRODUCTS.find((p) => p.source?.endsWith(`/${clean}`));
   if (local) return { analysis: analyzeProduct(local), name: local.name, brand: local.brand, image: local.image, product: local, category: local.category, source: "catalogue" };
   const r = await fetch(`${OBF}/${clean}.json?fields=product_name_fr,product_name,brands,ingredients_text_fr,ingredients_text,ingredients_text_en,image_front_small_url`);
@@ -62,6 +71,7 @@ async function lookup(code: string): Promise<Found | null> {
   if (d.status !== 1 || !inci) return null;
   return {
     analysis: analyzeInci(inci),
+    hair: mode === "cheveux" ? hairReport(inci) : undefined,
     name: p?.product_name_fr || p?.product_name,
     brand: p?.brands?.split(",")[0],
     image: p?.image_front_small_url,
@@ -70,7 +80,7 @@ async function lookup(code: string): Promise<Found | null> {
 }
 
 /** Deux touches : photo de la liste d'ingrédients, ou code-barres. Puis une fiche express. */
-export function ProductScanner() {
+export function ProductScanner({ mode = "peau" }: { mode?: Universe }) {
   const [found, setFound] = useState<Found | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
@@ -95,7 +105,7 @@ export function ProductScanner() {
         setError("Je n'ai pas réussi à lire la liste. Rapprochez-vous, évitez les reflets et cadrez uniquement les ingrédients.");
       } else {
         recordScan();
-        show({ analysis: analyzeInci(inci), source: "photo" });
+        show({ analysis: analyzeInci(inci), hair: mode === "cheveux" ? hairReport(inci) : undefined, source: "photo" });
       }
     } catch {
       setError("La lecture a échoué. Vérifiez votre connexion internet puis réessayez.");
@@ -108,7 +118,7 @@ export function ProductScanner() {
     setError(null);
     setBusy({ label: "Recherche du produit…" });
     try {
-      const f = await lookup(value);
+      const f = await lookup(value, mode);
       if (f) show(f);
       else setError("Produit introuvable avec ce code. Prenez plutôt la liste d'ingrédients en photo.");
     } catch {
@@ -138,7 +148,7 @@ export function ProductScanner() {
         <ScanKey
           icon={busy?.progress != null ? <Loader2 className="h-7 w-7 animate-spin" /> : <Plus className="h-7 w-7" strokeWidth={1.6} />}
           title="Photo des ingrédients"
-          hint="Au dos de l'emballage"
+          hint={mode === "cheveux" ? "Au dos du flacon" : "Au dos de l'emballage"}
           onClick={() => {
             if (busy) return;
             if (scansLeft() <= 0) return setPaywall(true);
@@ -186,7 +196,7 @@ export function ProductScanner() {
       </p>
 
       <div ref={resultRef} className="scroll-mt-32">
-        {found && <ScanResult f={found} />}
+        {found && (found.hair ? <HairScanResult f={found} r={found.hair} /> : <ScanResult f={found} />)}
       </div>
     </div>
   );
@@ -317,6 +327,97 @@ function Block({ icon, title, children }: { icon: ReactNode; title: string; chil
         {title}
       </div>
       {children}
+    </div>
+  );
+}
+
+export function HairScanResult({ f, r }: { f: Found; r: HairReport }) {
+  const c = scoreColor(r.douceur);
+  const R = 34;
+  const circ = 2 * Math.PI * R;
+  return (
+    <div className="fade-up mt-8 overflow-hidden rounded-3xl bg-white text-ink shadow-[0_30px_60px_-30px_rgba(0,0,0,.6)]">
+      <div className="flex items-center gap-4 p-5 sm:p-6">
+        {f.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={f.image} alt="" className="h-20 w-20 shrink-0 rounded-2xl bg-stone-50 object-contain ring-1 ring-stone-200" />
+        ) : (
+          <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-blush-50 text-blush-700"><Camera className="h-7 w-7" strokeWidth={1.5} /></span>
+        )}
+        <div className="min-w-0 flex-1">
+          {f.brand && <div className="text-xs uppercase tracking-wide text-stone-500">{f.brand}</div>}
+          <div className="font-serif text-xl leading-tight">{f.name ?? "Votre produit cheveux"}</div>
+          <div className="mt-1 text-xs text-stone-500">
+            {f.hairProduct ? `${HAIR_CATEGORY[f.hairProduct.category]} · ` : ""}
+            {r.count} ingrédients lus
+          </div>
+        </div>
+        <div className="relative h-20 w-20 shrink-0" aria-label={`Douceur de la formule : ${r.douceur} sur 100`}>
+          <svg viewBox="0 0 80 80" className="h-20 w-20 -rotate-90">
+            <circle cx="40" cy="40" r={R} fill="none" stroke="#f0eeec" strokeWidth="7" />
+            <circle cx="40" cy="40" r={R} fill="none" strokeWidth="7" strokeLinecap="round" stroke={c.ring} strokeDasharray={`${(r.douceur / 100) * circ} ${circ}`} className="transition-[stroke-dasharray] duration-700" />
+          </svg>
+          <span className={`absolute inset-0 flex flex-col items-center justify-center font-semibold ${c.text}`}>
+            <span className="text-xl leading-none">{r.douceur}%</span>
+            <span className="mt-0.5 text-[10px] font-normal text-stone-500">douceur</span>
+          </span>
+        </div>
+      </div>
+
+      <div className="grid gap-px bg-stone-100 sm:grid-cols-2">
+        <Block icon={<Sparkles className="h-4 w-4" />} title="Convient plutôt à">
+          {r.suits.length ? (
+            <div className="flex flex-wrap gap-1.5">
+              {r.suits.map((k) => (
+                <span key={k} className="rounded-full bg-blush-50 px-2.5 py-1 text-xs font-medium text-blush-700">{k}</span>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-stone-600">Une formule classique, sans profil marqué.</p>
+          )}
+          {r.lessFor.length > 0 && (
+            <p className="mt-3 text-xs text-stone-500">Moins adapté : {r.lessFor.join(", ").toLowerCase()}.</p>
+          )}
+        </Block>
+        <Block icon={<Check className="h-4 w-4" />} title="Les points forts">
+          {r.good.length ? (
+            <ul className="space-y-1.5">
+              {r.good.map((g) => (
+                <li key={g} className="flex gap-1.5 text-sm"><Check className="mt-0.5 h-4 w-4 shrink-0 text-blush-600" />{g}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-stone-600">Rien de particulier repéré.</p>
+          )}
+        </Block>
+        <Block icon={<AlertTriangle className="h-4 w-4" />} title="À surveiller">
+          {r.watch.length ? (
+            <ul className="space-y-1.5">
+              {r.watch.map((w) => (
+                <li key={w} className="flex items-start gap-2 text-sm"><span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#c2486b]" />{w}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-stone-600">Rien de particulier à signaler.</p>
+          )}
+        </Block>
+        <Block icon={<CalendarDays className="h-4 w-4" />} title="Bon à savoir">
+          <p className="text-sm text-stone-600">
+            {r.flags.sulfate
+              ? "Avec un shampooing à sulfates, espacez les lavages si vos longueurs sont sèches, et appliquez-le surtout sur le cuir chevelu."
+              : "Sans sulfates, la mousse est plus légère : c'est normal. Un shampooing plus lavant de temps en temps aide si vous utilisez des silicones."}
+          </p>
+        </Block>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 p-5 text-xs text-stone-500 sm:px-6">
+        <span>{f.source === "obf" ? "Liste d'ingrédients : Open Beauty Facts (ODbL)." : "Des repères généraux, pas un avis médical."}</span>
+        {f.hairProduct && (
+          <Link href={`/produits/cheveux/${f.hairProduct.slug}`} className="inline-flex items-center gap-1 text-sm font-medium text-blush-700 hover:underline">
+            Fiche complète <ArrowRight className="h-4 w-4" />
+          </Link>
+        )}
+      </div>
     </div>
   );
 }

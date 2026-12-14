@@ -195,7 +195,13 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
     if (minScore) params.set("score", String(minScore));
     if (sort !== "pertinence") params.set("sort", sort);
     const qs = params.toString();
-    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+    // Attendre que le doigt s'arrête : Safari bloque la page au-delà de 100 changements d'adresse en 10 s
+    const t = window.setTimeout(() => {
+      try {
+        window.history.replaceState(window.history.state, "", qs ? `?${qs}` : window.location.pathname);
+      } catch {}
+    }, 400);
+    return () => window.clearTimeout(t);
   }, [q, cat, skin, concern, basis, max, excl, pregnant, minScore, sort]);
 
   useEffect(() => {
@@ -573,7 +579,7 @@ export function ProductExplorer({ initial }: { initial: Record<string, string | 
 }
 
 /** Touche de catégorie : icône, léger relief 3D qui suit la souris, enfoncement et vibration au toucher. */
-function CategoryKey({ selected, onClick, label, count, icon: Icon }: { selected: boolean; onClick: () => void; label: string; count: number; icon: LucideIcon }) {
+export function CategoryKey({ selected, onClick, label, count, icon: Icon }: { selected: boolean; onClick: () => void; label: string; count: number; icon: LucideIcon }) {
   const ref = useRef<HTMLButtonElement>(null);
   const tilt = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse" || !ref.current) return;

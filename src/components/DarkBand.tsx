@@ -21,7 +21,9 @@ export function PageHero({
   center,
   width = "max-w-6xl",
   children,
+  top,
 }: {
+  top?: ReactNode;
   title: ReactNode;
   text?: ReactNode;
   center?: boolean;
@@ -31,6 +33,7 @@ export function PageHero({
   return (
     <DarkBand width={width}>
       <div className={center ? "text-center" : ""}>
+        {top && <div className="fade-up mb-6">{top}</div>}
         <h1 className="fade-up font-serif text-[2.4rem] leading-[1.05] tracking-tight sm:text-6xl">{title}</h1>
         {text && <p className={`fade-up mt-3 max-w-xl text-white/60 [animation-delay:.08s] ${center ? "mx-auto" : ""}`}>{text}</p>}
         {children}

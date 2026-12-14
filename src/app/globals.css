@@ -257,18 +257,9 @@ html[data-hero="dark"] .home-header .skip { color: rgb(255 255 255 / 0.7); }
   animation: scan-sweep 3.6s cubic-bezier(.45, 0, .55, 1) infinite;
 }
 
-/* ---------- Haut de l'accueil : relief, lumière, touches lumineuses ---------- */
+/* ---------- Haut de l'accueil : lumière douce, tache, touches nettes ---------- */
 .hero-light {
-  background: radial-gradient(420px circle at var(--lx, 50%) var(--ly, 30%), rgb(239 210 229 / 0.13), transparent 70%);
-  transition: background 0.2s;
-}
-/* Titre posé au-dessus du fond : petite épaisseur + ombre portée */
-.hero-title {
-  transform: translateZ(40px);
-  filter: drop-shadow(0 2px 0 rgb(20 8 16 / 0.55)) drop-shadow(0 16px 22px rgb(10 4 8 / 0.45));
-}
-.hero-ctas {
-  transform: translateZ(60px);
+  background: radial-gradient(420px circle at var(--lx, 50%) var(--ly, 30%), rgb(239 210 229 / 0.1), transparent 70%);
 }
 /* Tache de couleur qui ondule lentement sous les produits */
 @keyframes tache {
@@ -279,75 +270,44 @@ html[data-hero="dark"] .home-header .skip { color: rgb(255 255 255 / 0.7); }
 .tache {
   border-radius: 46% 54% 60% 40% / 52% 42% 58% 48%;
   background: radial-gradient(110% 100% at 35% 20%, #9c6f8e 0%, var(--color-tache) 45%, #5e3e55 100%);
-  box-shadow: inset 0 24px 50px -12px rgb(255 255 255 / 0.18), inset 0 -30px 60px -20px rgb(0 0 0 / 0.3), 0 0 120px 10px rgb(156 111 142 / 0.25);
+  box-shadow: inset 0 24px 50px -12px rgb(255 255 255 / 0.18), inset 0 -30px 60px -20px rgb(0 0 0 / 0.3);
   animation: tache 14s ease-in-out infinite;
 }
 
-/* Touches lumineuses : relief, reflet qui passe, halo qui respire, lumière sous le doigt */
+/* Touches de l'accueil : bords nets et clairs, reflet qui passe, s'enfoncent à l'appui */
 .glow-btn {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  transform: translateY(-4px);
-  transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  transition: transform 0.12s ease, background-color 0.15s ease;
 }
 .glow-btn::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.6) 48%, transparent 62%);
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%);
   transform: translateX(-130%);
-  animation: glow-shine 3.6s ease-in-out infinite;
+  animation: glow-shine 4s ease-in-out infinite;
 }
-.glow-btn::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(150px circle at var(--bx, 50%) var(--by, 0%), rgb(255 255 255 / 0.5), transparent 60%);
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.glow-btn:hover::after,
-.glow-btn:active::after { opacity: 1; }
 @keyframes glow-shine {
-  0%, 55% { transform: translateX(-130%); }
-  85%, 100% { transform: translateX(130%); }
+  0%, 60% { transform: translateX(-130%); }
+  90%, 100% { transform: translateX(130%); }
 }
 .glow-main {
   color: #2a1a25;
-  background: linear-gradient(180deg, #ffffff 0%, #f6ecf3 100%);
-  --edge: 0 6px 0 #c9a9bf;
-  box-shadow: inset 0 1px 0 #fff, var(--edge), 0 0 26px 2px rgb(239 210 229 / 0.45), 0 0 70px 12px rgb(156 111 142 / 0.4), 0 0 0 0 rgb(239 210 229 / 0.5);
-  animation: glow-breathe 2.8s ease-out infinite;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px #fff, 0 12px 28px -12px rgb(0 0 0 / 0.5);
 }
-@keyframes glow-breathe {
-  0% { box-shadow: inset 0 1px 0 #fff, var(--edge), 0 0 26px 2px rgb(239 210 229 / 0.45), 0 0 70px 12px rgb(156 111 142 / 0.4), 0 0 0 0 rgb(239 210 229 / 0.55); }
-  100% { box-shadow: inset 0 1px 0 #fff, var(--edge), 0 0 26px 2px rgb(239 210 229 / 0.45), 0 0 70px 12px rgb(156 111 142 / 0.4), 0 0 0 16px rgb(239 210 229 / 0); }
-}
+.glow-main:hover { background: #fbf4f9; }
 .glow-alt {
   color: #fff;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0.05) 100%);
-  backdrop-filter: blur(8px);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 0 0 1px rgb(239 210 229 / 0.35), 0 5px 0 rgb(20 8 16 / 0.45), 0 0 30px rgb(239 210 229 / 0.15);
+  background: rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.75);
 }
 .glow-alt::before {
-  background: linear-gradient(105deg, transparent 30%, rgb(239 210 229 / 0.35) 48%, transparent 62%);
-  animation-delay: 1.8s;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+  animation-delay: 2s;
 }
-.glow-alt::after {
-  background: radial-gradient(150px circle at var(--bx, 50%) var(--by, 0%), rgb(239 210 229 / 0.35), transparent 60%);
-}
-/* Appui : la touche s'enfonce et s'éclaire */
-.glow-btn:active {
-  transform: translateY(2px) scale(0.99);
-  filter: brightness(1.06);
-}
-.glow-main:active {
-  animation: none;
-  box-shadow: inset 0 3px 8px rgb(60 30 50 / 0.18), 0 0 0 #c9a9bf, 0 0 40px 8px rgb(239 210 229 / 0.6), 0 0 90px 20px rgb(156 111 142 / 0.5);
-}
-.glow-alt:active {
-  box-shadow: inset 0 2px 8px rgb(0 0 0 / 0.25), inset 0 0 0 1px rgb(239 210 229 / 0.5), 0 0 0 transparent, 0 0 40px rgb(239 210 229 / 0.3);
-}
+.glow-alt:hover { background: rgb(255 255 255 / 0.22); }
+.glow-btn:active { transform: scale(0.97); }
