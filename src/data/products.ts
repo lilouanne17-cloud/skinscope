@@ -506,7 +506,7 @@ export const PRODUCTS: Product[] = [
     ],
     "when": "both",
     "description": "Crème contour des yeux à l'acide hyaluronique.",
-    "inci": "899330 30 - AQUA / WATER, GLYCERIN, DIMETHICONE, SACCHAROMYCES/ XYLINUM/BLACK TEA FERMENT, PROPANEDIOL, DIISOPROPYL SEBACATE, PENTYLENE GLYCOL, BETAINE, DI-C12-13 ALKYL MALATE, BUTYROSPERMUM PARKII BUTTER / SHEA BUTTER, POLYGLYCERYL-6 DISTEARATE, HYDROXYPROPYL TETRAHYDROPYRANTRIOL, CETYL ALCOHOL, MYRISTYL MYRISTATE, PENTAERYTHRITYL TETRAETHYLHEXANOATE, CAFFEINE, DIPEPTIDE DIAMINOBUTYROYL BENZYLAMIDE DIACETATE, DISODIUM EDTA, SECALE CEREALE SEED EXTRACT / RYE SEED EXTRACT, SODIUM HYALURONATE, ASCORBYLGLUCOSIDE, TOCOPHERYL ACETATE, STEARALKONIUM HECTORITE, AMMONIUM ACRYLOYLDIMETHYLTAURATE/STEARETH-25 METHACRYLATE CROSSPOLYMER, BEHENYL ALCOHOL, BIOTIN, CAPRYLYLGLYCOL, CITRIC ACID, DISODIUM STEAROYL GLUTAMATE, HYDROXYETHYLCELLULOSE, JOJOBA ESTERS, POLYGLYCERYL-3 BEESWAX, PROPYLENE GLYCOL, SODIUM CITRATE, XANTHAN GUM, DIMETHICONE/VINYL DIMETHICONE CROSSPOLYMER, DIMETHICONOL, CHLORPHENESIN, PHENOXYETHANOL, POTASSIUM SORBATE. FIL B233493/1",
+    "inci": "AQUA / WATER, GLYCERIN, DIMETHICONE, SACCHAROMYCES/ XYLINUM/BLACK TEA FERMENT, PROPANEDIOL, DIISOPROPYL SEBACATE, PENTYLENE GLYCOL, BETAINE, DI-C12-13 ALKYL MALATE, BUTYROSPERMUM PARKII BUTTER / SHEA BUTTER, POLYGLYCERYL-6 DISTEARATE, HYDROXYPROPYL TETRAHYDROPYRANTRIOL, CETYL ALCOHOL, MYRISTYL MYRISTATE, PENTAERYTHRITYL TETRAETHYLHEXANOATE, CAFFEINE, DIPEPTIDE DIAMINOBUTYROYL BENZYLAMIDE DIACETATE, DISODIUM EDTA, SECALE CEREALE SEED EXTRACT / RYE SEED EXTRACT, SODIUM HYALURONATE, ASCORBYLGLUCOSIDE, TOCOPHERYL ACETATE, STEARALKONIUM HECTORITE, AMMONIUM ACRYLOYLDIMETHYLTAURATE/STEARETH-25 METHACRYLATE CROSSPOLYMER, BEHENYL ALCOHOL, BIOTIN, CAPRYLYLGLYCOL, CITRIC ACID, DISODIUM STEAROYL GLUTAMATE, HYDROXYETHYLCELLULOSE, JOJOBA ESTERS, POLYGLYCERYL-3 BEESWAX, PROPYLENE GLYCOL, SODIUM CITRATE, XANTHAN GUM, DIMETHICONE/VINYL DIMETHICONE CROSSPOLYMER, DIMETHICONOL, CHLORPHENESIN, PHENOXYETHANOL, POTASSIUM SORBATE. FIL B233493/1",
     "image": "/produits/loreal-revitalift-filler-yeux.webp",
     "source": "https://world.openbeautyfacts.org/product/3600524017729"
   },
@@ -751,7 +751,7 @@ export const PRODUCTS: Product[] = [
     ],
     "when": "matin",
     "description": "Protection solaire anti-taches, texture fluide.",
-    "inci": "de proteccion solar. No aplicar sobre heridas abiertas. Ningun producto de proteccion solar bloquea al 100% la radiacion UV. Resistente al agua. Testado dermatologicamente. Ingredients/Ingredientes: Aqua (Water), Dibutyl Adipate, Cyclopentasi- loxane, Octocrylene, Niacinamide, Alcohol Denat., Titanium Dioxide [Nano], Butyl Methoxydibenzoylmethane, Cyclohexasiloxane, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Butylene Glycol, PEG-30 Dipolyhydroxystearate, Glycerin, Nylon-12, PEG-10 Dimethicone, Sodium Chloride, Phenoxyethanol, Silica, Dimethicone, Phenylethyl Resorcinol, Disteardimonium Hectorite, Panthenol, Tocopheryl Acetate, Allantoin, Glyceryl Stearate, Parfum (Fragrance), Disodium EDTA, Ethylhexylglycerin, Sodium Hyaluronate, Dimethiconol, PEG-8, Tocophe- rol, Tetrapeptide-30, Ascorbyl Palmitate, Ascorbic Acid, Citric Acid",
+    "inci": "Aqua (Water), Dibutyl Adipate, Cyclopentasiloxane, Octocrylene, Niacinamide, Alcohol Denat., Titanium Dioxide [Nano], Butyl Methoxydibenzoylmethane, Cyclohexasiloxane, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Butylene Glycol, PEG-30 Dipolyhydroxystearate, Glycerin, Nylon-12, PEG-10 Dimethicone, Sodium Chloride, Phenoxyethanol, Silica, Dimethicone, Phenylethyl Resorcinol, Disteardimonium Hectorite, Panthenol, Tocopheryl Acetate, Allantoin, Glyceryl Stearate, Parfum (Fragrance), Disodium EDTA, Ethylhexylglycerin, Sodium Hyaluronate, Dimethiconol, PEG-8, Tocopherol, Tetrapeptide-30, Ascorbyl Palmitate, Ascorbic Acid, Citric Acid",
     "image": "/produits/isdin-fotoultra-active-unify.webp",
     "source": "https://world.openbeautyfacts.org/product/8470001710529"
   },
@@ -843,9 +843,547 @@ export const PRODUCTS: Product[] = [
     ],
     "when": "soir",
     "description": "Masque aux trois argiles pour les pores.",
-    "inci": "917087 13 Aqua/Water, Kaolin, Glycerin, Coco-Betaine, Propanediol, Sodium Lauroyl Sarcosinate, Potassium Laurate, Acrylates Copolymer, Hydroxypropyl Starch Phosphate, Sodium Chloride, Phenoxyethanol, Parfum/Fra - Grance, Tetrasodium Edta, Ci 77499/Iron Oxides, Moroccan Lava Clay, Montmorillonite, Ethylhexylglycerin, Charcoal Powder, Limonene, Linalool, Sodium Benzoate, Polyglyc - Erin-10, Polyglyceryl-10 Myristate, Polyglycer - Yl-10 Stearate, Citric Acid, Sodium Dehydroacetate, Tocopherol. F.I.L. # D203898/1",
+    "inci": "Aqua/Water, Kaolin, Glycerin, Coco-Betaine, Propanediol, Sodium Lauroyl Sarcosinate, Potassium Laurate, Acrylates Copolymer, Hydroxypropyl Starch Phosphate, Sodium Chloride, Phenoxyethanol, Parfum/Fra - Grance, Tetrasodium Edta, Ci 77499/Iron Oxides, Moroccan Lava Clay, Montmorillonite, Ethylhexylglycerin, Charcoal Powder, Limonene, Linalool, Sodium Benzoate, Polyglyc - Erin-10, Polyglyceryl-10 Myristate, Polyglycer - Yl-10 Stearate, Citric Acid, Sodium Dehydroacetate, Tocopherol. F.I.L. # D203898/1",
     "image": "/produits/loreal-pure-clay.webp",
     "source": "https://world.openbeautyfacts.org/product/0007124935553"
+  },
+  {
+    "slug": "lrp-demaquillant-yeux",
+    "brand": "La Roche-Posay",
+    "name": "Démaquillant yeux peaux sensibles",
+    "category": "demaquillant",
+    "price": 11.9,
+    "volume": 125,
+    "skinTypes": [
+      "sensible",
+      "seche",
+      "normale",
+      "mixte",
+      "grasse"
+    ],
+    "when": "soir",
+    "description": "Démaquillant doux pour les yeux sensibles et les porteuses de lentilles.",
+    "inci": "AQUA / WATER, PEG-120 METHYL GLYCOSE DIOLEATE, HEXYLENE GLYCOL, ALLANTOIN, POLOXAMER 124, POLOXAMER 184, DISODIUM COCOAMPHODIACETATE, DISODIUM EDTA, CITRIC ACID, POLYAMINOPROPYL BIGUANIDE. (CODE F.I.L. B26941/5)",
+    "image": "/produits/lrp-demaquillant-yeux.webp",
+    "source": "https://world.openbeautyfacts.org/product/3337872410345"
+  },
+  {
+    "slug": "avene-lait-demaquillant",
+    "brand": "Avène",
+    "name": "Lait démaquillant douceur",
+    "category": "demaquillant",
+    "price": 14.5,
+    "volume": 200,
+    "skinTypes": [
+      "seche",
+      "sensible"
+    ],
+    "when": "soir",
+    "description": "Lait démaquillant pour les peaux sèches et sensibles, sans savon.",
+    "inci": "Water (Avène Thermal Spring Water), Mineral Oil, Propylene Glycol, Peg-6 Stearate, Peg-32 Stearate, 1, 2 Hexanediol, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, C12-20 Alkyl Glucoside, C14-22 Alcohols, Capryl Glycol, Carbomer, Fragrance, Palmitic Acid, Sodium Hyaluronate, Sodium Hydroxide, Stearic Acid",
+    "image": "/produits/avene-lait-demaquillant.webp",
+    "source": "https://world.openbeautyfacts.org/product/3282779051514"
+  },
+  {
+    "slug": "cerave-nettoyant-anti-rugosites",
+    "brand": "CeraVe",
+    "name": "Nettoyant anti-rugosités",
+    "category": "nettoyant",
+    "price": 14.9,
+    "volume": 236,
+    "skinTypes": [
+      "grasse",
+      "mixte",
+      "normale"
+    ],
+    "when": "both",
+    "description": "Nettoyant à l'acide salicylique et aux céramides pour les peaux rugueuses et les petits boutons.",
+    "inci": "AQUA/WATER, SODIUM LAUROYL SARCOSINATE. COCAMIDOPROPYL HYDROXYSULTAINE, GLYCERIN, NIACINAMIDE. GLUCONOLACTONE, SODIUM METHYL COCOYL TAURATE, PEG-150 PENTAERYTHRITYL TETRASTEARATE, CERAMIDE NP, CERAMIDE AP, CERAMIDE EOP, CARBOMER, CALCIUM GLUCONATE, SALICYLIC ACID. SODIUM BENZOATE, SODIUM LAUROYL LACTYLATE, CHOLESTEROL. PHENOXYETHANOL, DISODIUM EDTA, TETRASODIUM EDTA, HYALURONIC ACID, PHYTOSPHINGOSINE, XANTHAN GUM, ETHYLHEXYLGLYCERIN",
+    "image": "/produits/cerave-nettoyant-anti-rugosites.webp",
+    "source": "https://world.openbeautyfacts.org/product/3337875795456"
+  },
+  {
+    "slug": "avene-cleanance-gel",
+    "brand": "Avène",
+    "name": "Cleanance gel nettoyant",
+    "category": "nettoyant",
+    "price": 13.9,
+    "volume": 200,
+    "skinTypes": [
+      "grasse",
+      "mixte"
+    ],
+    "when": "both",
+    "description": "Gel nettoyant sans savon pour peaux grasses à imperfections.",
+    "inci": "Avene Thermal Spring Water (Avene Aqua), Water (Aqua), Zinc Coceth Sulphate, Lauryl Betaine, Decyl Glucoside, Ceteareth-60 Myristyl Glycol, Peg-7 Glyceryl Cocoate, Polysorbate 20, Citric Acid, Fragrance (Perfume), Green 5 (Ci 61570), Isopropyl Alcohol, Peg-40 Hydrogenated Castor Oil, Peg-6, Ppg-26-Buteth-26, Silybum Marianum Fruit Extract, Sodium Benzoate, Sodium Chloride, Sodium Hydroxide, Trisodium Ethylenediamine Disuccinate, Yellow 5 (Ci 19140), Zinc Gluconate",
+    "image": "/produits/avene-cleanance-gel.webp",
+    "source": "https://world.openbeautyfacts.org/product/3282779365529"
+  },
+  {
+    "slug": "garnier-pure-active-gel",
+    "brand": "Garnier",
+    "name": "Pure Active gel nettoyant",
+    "category": "nettoyant",
+    "price": 5.9,
+    "volume": 200,
+    "skinTypes": [
+      "grasse",
+      "mixte"
+    ],
+    "when": "both",
+    "description": "Gel nettoyant petit prix pour peaux à imperfections. Contient des sulfates.",
+    "inci": "AQUA / WATER, COCO-BETAINE, PROPYLENE GLYCOL, SODIUM LAURETH SULFATE, PEG-120 METHYL GLUCOSE DIOLEATE, SODIUM CHLORIDE, DISODIUM COCOAMPHODIACETATE, BENZYL SALICYLATE, EUCALYPTUS GLOBULUS EXTRACT / EUCALYPTUS GLOBULUS LEAF EXTRACT, LIMONENE, LINALOOL, MENTHOL, MENTHOXYPROPANEDIOL, SALICYLIC ACID, SODIUM BENZOATE, TETRASODIUM EDTA, ZINC GLUCONATE, PARFUM / FRAGRANCE",
+    "image": "/produits/garnier-pure-active-gel.webp",
+    "source": "https://world.openbeautyfacts.org/product/3215662980011"
+  },
+  {
+    "slug": "eucerin-dermopure-gel",
+    "brand": "Eucerin",
+    "name": "DermoPure gel nettoyant",
+    "category": "nettoyant",
+    "price": 13.9,
+    "volume": 200,
+    "skinTypes": [
+      "grasse",
+      "mixte"
+    ],
+    "when": "both",
+    "description": "Nettoyant pour peaux à tendance acnéique.",
+    "inci": "Aqua, glycerin, alcohol denat, cetearyl alcohol, cocoglycerides, butyrospermum, parkii butter, cetearyl Isononanoate, glyceryl stéarate citrate, tapioca starch, hydrogenated, coco-glycerides, squalane, salicylic acid, decylene glycol, Isobutylamido thiazolyl resorcinol",
+    "image": "/produits/eucerin-dermopure-gel.webp",
+    "source": "https://world.openbeautyfacts.org/product/4005800343162"
+  },
+  {
+    "slug": "cosrx-hydrium-cleanser",
+    "brand": "COSRX",
+    "name": "Hydrium nettoyant à l'acide hyaluronique",
+    "category": "nettoyant",
+    "price": 14,
+    "volume": 150,
+    "skinTypes": [
+      "seche",
+      "normale",
+      "mixte"
+    ],
+    "when": "both",
+    "description": "Nettoyant crème moussant coréen, qui laisse la peau souple.",
+    "inci": "Water, Glycerin, Stearic Acid, Myristic Acid, Lauric Acid, Potassium Hydroxide, Palmitic Acid, Potassium Cocoyl Glycinate, Coco-Glucoside, Glyceryl Stearate, Fragrance (Parfum), Polyquaternium-7, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Sodium Cocoyl Isethionate, Arachidic Acid, Disodium EDTA, 1, 2-Hexanediol, Oleic Acid, Sodium Benzoate, Quillaja Saponaria Bark Extract, Citric Acid, Butylene Gylcol, Panthenol, Hyaluronic Acid, Ethylhexylglycerin, Hydrolyzed Hyaluronic Acid, Sodium Hyaluronate",
+    "image": "/produits/cosrx-hydrium-cleanser.webp",
+    "source": "https://world.openbeautyfacts.org/product/8809598451926"
+  },
+  {
+    "slug": "lrp-effaclar-lotion",
+    "brand": "La Roche-Posay",
+    "name": "Effaclar lotion astringente",
+    "category": "tonique",
+    "price": 13.9,
+    "volume": 200,
+    "skinTypes": [
+      "grasse",
+      "mixte"
+    ],
+    "when": "soir",
+    "description": "Lotion à l'acide salicylique pour resserrer l'aspect des pores. Contient de l'alcool.",
+    "inci": "Aqua/water, alcool denat., glycerin, sodium citrate, propylene glycol, PEG-60 hydrogenated castor oil, disodium EDTA, capryloyl salicylic acid, citric acid, salicylic acid, parfum/fragrance, Code FIL : B28301/1",
+    "image": "/produits/lrp-effaclar-lotion.webp",
+    "source": "https://world.openbeautyfacts.org/product/3433422408159"
+  },
+  {
+    "slug": "ordinary-granactive-retinoid-2",
+    "brand": "The Ordinary",
+    "name": "Granactive Retinoid 2 % Emulsion",
+    "category": "serum",
+    "price": 11.9,
+    "volume": 30,
+    "skinTypes": [
+      "seche",
+      "normale",
+      "mixte",
+      "sensible"
+    ],
+    "when": "soir",
+    "description": "Rétinoïde plus doux que le rétinol, pour commencer sans trop d'irritation.",
+    "inci": "AQUA (WATER), GLYCERIN, ETHYL LINOLEATE. PROPANEDIOL CAPRYLIC/CAPRIC TRIGLYCERIDE. DIMETHYL ISOSORBIDE, CETEARYL ISONONANOATE, BISABOLOL. HYDROXYPINACOLONE RETINOATE. RETINOL, TASMANNIA LANCEOLATA FRUIT/LEAF EXTRACT, INULIN LAURYL CARBAMATE, GLYCERYL STEARATE, CETEARETH - 12. CETEARETH-20, CETEARYL ALCOHOL, CARRAGEENAN, XANTHAN GUM, ACACIA SENEGAL GUM, CETYL PALMITATE, SUCROSE LAURATE, POLYSORBATE 20, ISOCETETH-20, BEHENTRIMONIUM CHLORIDE, TRISODIUM ETHYLENEDIAMINE DISUCCINATE. DISODIUM EDTA, DEHYDROACETIC ACID, BENZOIC ACID, ETHYLHEXYLGLYCERIN, PHENOXYETHANOL, CHLORPHENESIN",
+    "image": "/produits/ordinary-granactive-retinoid-2.webp",
+    "source": "https://world.openbeautyfacts.org/product/0769915190045"
+  },
+  {
+    "slug": "vichy-liftactiv-supreme-serum",
+    "brand": "Vichy",
+    "name": "LiftActiv Supreme sérum",
+    "category": "serum",
+    "price": 39.9,
+    "volume": 50,
+    "skinTypes": [
+      "seche",
+      "normale",
+      "mixte"
+    ],
+    "when": "both",
+    "description": "Sérum au rhamnose et à l'acide hyaluronique pour les premières rides.",
+    "inci": "AQUA, RHAMNOSE, CYCLOHEXASILOXANE, GLYCERIN, ALCOHOL DENAT., BUTYLENE GLYCOL, POLYMETHYLSILSESQUIOXANE, OCTYLDODECANOL, POLYSILICONE-11, DIMETHICONE, PENTAERYTHRITYL TETRAETHYLHEXANOATE, BHT, PEG-20 METHYL GLUCOSE SESQUISTEARATE, C13-14 ISOPARAFFIN, SODIUM HYALURONATE, SODIUM HYDROXIDE, ADENOSINE, POLOXAMER 338, DISODIUM EDTA, AMMONIUM POLYACRYLDIMETHYLTAURAMIDE, TOCOPHEROL, CAPRYLOYL SALICYLIC ACID, CAPRYLYL GLYCOL, HYDROLYZED HYALURONIC ACID, LAURETH-7, T-BUTYL ALCOHOL, POLYACRYLAMIDE, PARFUM. CODE FIL: C180572/1",
+    "image": "/produits/vichy-liftactiv-supreme-serum.webp",
+    "source": "https://world.openbeautyfacts.org/product/3337875489867"
+  },
+  {
+    "slug": "loreal-revitalift-ha",
+    "brand": "L'Oréal Paris",
+    "name": "Revitalift Filler sérum 1,5 % acide hyaluronique",
+    "category": "serum",
+    "price": 24.9,
+    "volume": 30,
+    "skinTypes": [
+      "seche",
+      "normale",
+      "mixte",
+      "grasse",
+      "sensible"
+    ],
+    "when": "both",
+    "description": "Sérum repulpant à l'acide hyaluronique, sans parfum.",
+    "inci": "AQUA/WATER/ EAU, GLYCERIN, HYDROXYETHYLPIPERAZINE ETHANE SULFONIC ACID, SODIUM HYALURONATE, CITRIC ACID, DIPEPTIDE DIAMINOBUTYROYL BENZYLAMIDE DIACETATE, SECALE CEREALE SEED EXTRACT/RYE SEED EXTRACT, SODIUM ACETYLATED HYALURONATE, TRISODIUM ETHYLENEDIAMINE DISUCCINATE, ASCORBYL GLUCOSIDE, CALCIUM PANTOTHENATE, CAPRYLYL GLYCOL, PEG-60 HYDROGENATED CASTOR OIL, PENTYLENE GLYCOL, CHLORPHENESIN",
+    "image": "/produits/loreal-revitalift-ha.webp",
+    "source": "https://world.openbeautyfacts.org/product/0071249377512"
+  },
+  {
+    "slug": "loreal-revitalift-vitc",
+    "brand": "L'Oréal Paris",
+    "name": "Revitalift Clinical sérum 12 % vitamine C",
+    "category": "serum",
+    "price": 29.9,
+    "volume": 30,
+    "skinTypes": [
+      "normale",
+      "mixte",
+      "grasse"
+    ],
+    "when": "matin",
+    "description": "Sérum à la vitamine C pure pour l'éclat, à appliquer le matin.",
+    "inci": "AQUA / WATER, ASCORBIC ACID, DIMETHICONE, GLYCERIN, ALCOHOL DENAT., POTASSIUM HYDROXIDE, POLYSILICONE-11, PENTAERYTHRITYL TETRAETHYLHEXANOATE, ACETYL DIPEPTIDE-1 CETYL ESTER, ADENOSINE, SODIUM HYALURONATE, TOCOPHEROL, SILICA, AMMONIUM POLYACRYLOYLDIMETHYL TAURATE, BUTYLENE GLYCOL, CAPRYLYL GLYCOL, C13-14 ISOPARAFFIN, HYDROXYETHYLCELLULOSE, LAURETH-7, PEG-20 METHYL GLUCOSE SESQUISTEARATE, POLOXAMER 338, POLYACRYLAMIDE, SORBITAN LAURATE, XANTHAN GUM, BIS-PEG/PPG-16/16 PEG/PPG-16/16 DIMETHICONE, CAPRYLIC/CAPRIC TRIGLYCERIDE, PENTAERYTHRITYL TETRA-DI-T-BUTYL HYDROXYHYDROCINNAMATE, SALICYLIC ACID, PARFUM / FRAGRANCE",
+    "image": "/produits/loreal-revitalift-vitc.webp",
+    "source": "https://world.openbeautyfacts.org/product/3600524070212"
+  },
+  {
+    "slug": "loreal-glycolic-bright",
+    "brand": "L'Oréal Paris",
+    "name": "Glycolic Bright sérum anti-taches",
+    "category": "serum",
+    "price": 22.9,
+    "volume": 30,
+    "skinTypes": [
+      "normale",
+      "mixte",
+      "grasse"
+    ],
+    "when": "soir",
+    "description": "Sérum à l'acide glycolique et niacinamide pour les taches brunes.",
+    "inci": "WATER, CAPRYLYL METHICONE, NIACINAMIDE, ALCOHOL DENAT., BUTYLENE GLYCOL, GLYCERIN, HYDROXYETHYLPIPERAZINE ETHANE SULFONIC ACID, CAFFEINE, POTASSIUM HYDROXIDE, LINALOOL, GLYCOLIC ACID, 2-MERCAPTONICOTINOYL GLYCINE, SODIUM THIOSULFATE, SODIUM HYALURONATE, PHENOXYETHANOL, AMMONIUM ACRYLOYLDIMETHYLTAURATE, VP COPOLYMER, CHLORPHENESIN, TOCOPHERYL ACETATE, POLOXAMER 338, LIMONENE, TOCOPHEROL, HYDROXYACETOPHENONE, CAPRYLOYL SALICYLIC ACID, CITRONELLOL, TRISODIUM ETHYLENEDIAMINE DISUCCINATE, BIOSACCHARIDE GUM-1, XANTHAN GUM, MENTHOXYPROPANEDIOL, BENZYL ALCOHOL, BENZYL SALICYLATE, PEG-12 DIMETHICONE, PPG-20 CROSSPOLYMER, CI 17200, RED 33, CI 42090, BLUE 1, FRAGRANCE",
+    "image": "/produits/loreal-glycolic-bright.webp",
+    "source": "https://world.openbeautyfacts.org/product/8994993018840"
+  },
+  {
+    "slug": "nivea-q10-perles",
+    "brand": "Nivea",
+    "name": "Q10 perles sérum concentré",
+    "category": "serum",
+    "price": 16.9,
+    "volume": 40,
+    "skinTypes": [
+      "seche",
+      "normale",
+      "mixte"
+    ],
+    "when": "soir",
+    "description": "Sérum anti-rides au coenzyme Q10 et à la créatine.",
+    "inci": "Aqua, Cyclomethicone, Glycerin, Polymethylsilsesquioxane, Propylene Glycol, Methylpropanediol, Ubiquinone, Sodium Hyaluronate, Creatine, 1-Methylhydantoin-2-Imide, Polyglyceryl-3 Methylglucose Distearate, Dimethiconol, Chondrus Crispus Powder, Sodium Acrylic Acid/VP Crosspolymer, PVM/MA Copolymer, Glyceryl Acrylate/Acrylic Acid Copolymer, PEG-40 Hydrogenated Castor Oil, Sodium Citrate, Calcium Chloride, 1, 2-Hexanediol, Algin, Sodium Laureth Sulfate, Phenoxyethanol, Alpha-Isomethyl Ionone, Butylphenyl Methylpropional, Citronellol, Limonene, Linalool, Benzyl Alcohol, Parfum, CI 11680, CI 12085, CI 77891",
+    "image": "/produits/nivea-q10-perles.webp",
+    "source": "https://world.openbeautyfacts.org/product/4005900107589"
+  },
+  {
+    "slug": "weleda-contour-yeux",
+    "brand": "Weleda",
+    "name": "Contour des yeux hydratant",
+    "category": "contour-yeux",
+    "price": 14.9,
+    "volume": 10,
+    "skinTypes": [
+      "seche",
+      "normale"
+    ],
+    "when": "both",
+    "description": "Soin des yeux certifié bio, à l'aloe vera. Contient de l'alcool.",
+    "inci": "Aqua (water), alcohol, glycerin, aloe barbadensis leaf juice, triticum vulgare (wheat) germ oil, glyceryl oleate, betaine, xanthan gum, galactoarabinan, opuntia ficus-indica stem extract, ruscus aculeatus root extract, cucumis sativus (cucumber) fruit extract, hamamelis virginiana (witch hazel) water, citric acid, hydrolyzed wheat protein, glyceryl caprylate",
+    "image": "/produits/weleda-contour-yeux.webp",
+    "source": "https://world.openbeautyfacts.org/product/3596200064432"
+  },
+  {
+    "slug": "cerave-lotion-hydratante",
+    "brand": "CeraVe",
+    "name": "Lait hydratant",
+    "category": "hydratant",
+    "price": 13.9,
+    "volume": 236,
+    "skinTypes": [
+      "normale",
+      "mixte",
+      "seche"
+    ],
+    "when": "both",
+    "description": "Lait léger aux céramides, visage et corps.",
+    "inci": "aqua/water/eau, glycerin, caprylic/capric triglyceride, cetearyl alcohol, cetyl alcohol, potassium phosphate, ceramide np, ceramide ap, ceramide eop, carbomer, dimethicone, ceteareth-20, behentrimonium methosulfate, methylparaben, sodium lauroyl lactylate, cholesterol, disodium edta, dipotassium phosphate, propylparaben, hydrolyzed hyaluronic acid, phytosphingosine, xanthan gum, polysorbate 20, polyglyceryl-3 diisostearate",
+    "image": "/produits/cerave-lotion-hydratante.webp",
+    "source": "https://world.openbeautyfacts.org/product/3606000534797"
+  },
+  {
+    "slug": "cerave-pm-lotion",
+    "brand": "CeraVe",
+    "name": "Lotion hydratante visage PM",
+    "category": "hydratant",
+    "price": 14.9,
+    "volume": 52,
+    "skinTypes": [
+      "grasse",
+      "mixte",
+      "normale"
+    ],
+    "when": "soir",
+    "description": "Lotion légère aux céramides et niacinamide pour le soir.",
+    "inci": "Purified Water, Glycerin, Caprylic/Capric Triglycerides, Niacinamide, Behentrimonium Methosulfate and Cetearyl Alcohol, Ceteareth-20 and Cetearyl Alcohol, Ceramide 3, Ceramide 6-II, Ceramide 1, Phytosphingosine, Hyaluronic Acid, Cholesterol, Dimethicone, Polyglyceryl-3 Diisostearate, Potassium Phosphate, Dipotassium Phosphate, Sodium Lauroyl Lactylate, Disodium EDTA, Methylparaben, Propylparaben, Carbomer, Xanthan Gum",
+    "image": "/produits/cerave-pm-lotion.webp",
+    "source": "https://world.openbeautyfacts.org/product/3606000537453"
+  },
+  {
+    "slug": "bioderma-cicabio-creme",
+    "brand": "Bioderma",
+    "name": "Cicabio crème",
+    "category": "hydratant",
+    "price": 9.9,
+    "volume": 40,
+    "skinTypes": [
+      "sensible",
+      "seche",
+      "normale"
+    ],
+    "when": "soir",
+    "description": "Crème réparatrice pour les zones irritées ou abîmées.",
+    "inci": "AQUA/WATER/EAU, GLYCERIN, ETHYLHEXYL PALMITATE, FRUCTOOLIGOSACCHARIDES, ZINC OXIDE, OCTYLDODECANOL, BUTYLENE GLYCOL, POLYACRYLAMIDE, MANNITOL, XYLITOL, RHAMNOSE, LAMINARIA OCHROLEUCA EXTRACT, COPPER SULFATE, ZINC SULFATE, SODIUM HYALURONATE, VITIS VINIFERA (GRAPE) VINE EXTRACT, ASIATICOSIDE, ASIATIC ACID, MADECASSIC ACID, C13-14 ISOPARAFFIN, OCTYLDODECYL XYLOSIDE, PEG-30 DIPOLYHYDROXYSTEARATE, CAPRYLIC/CAPRIC TRIGLYCERIDE, LAURETH-7, LAURETH-3, HYDROXYETHYLCELLULOSE, ACETYL DIPEPTIDE-1 CETYL ESTER, POTASSIUM SORBATE. [BI 561]",
+    "image": "/produits/bioderma-cicabio-creme.webp",
+    "source": "https://world.openbeautyfacts.org/product/3401397163496"
+  },
+  {
+    "slug": "nivea-soft",
+    "brand": "Nivea",
+    "name": "Nivea Soft",
+    "category": "hydratant",
+    "price": 4.5,
+    "volume": 200,
+    "skinTypes": [
+      "normale",
+      "mixte",
+      "seche"
+    ],
+    "when": "both",
+    "description": "Crème légère et parfumée, visage, mains et corps.",
+    "inci": "Aqua, Glycerin, Myristyl Alcohol, Alcohol Denat., Myristyl Myristate, Cetearyl Glucoside, Coco-Caprylate/Caprate, Glyceryl Stearate, Palmitic Acid, Stearic Acid, Hydrogenated Coco-Glycerides, Simmondsia Chinensis Seed Oil, Tocopheryl Acetate, Prunus Amygdalus Dulcis Oil, Vegetable Oil, Cetyl Ricinoleate, Triisostearin, Sorbitan Stearate, Hydroxypropyl Starch Phosphate, Sodium Hydroxide, Cetearyl Alcohol, Gellan Gum, Xanthan Gum, Myristic Acid, Arachidic Acid, Oleic Acid, Lauric Acid, Disodium Cetearyl Sulfosuccinate, Phenoxyethanol, Linalool, Citronellol, Alpha-Isomethyl Ionone, Acetyl Cedrene, Citrus Aurantium Peel Oil, Limonene, Terpineol, Lavandula Oil/Extract, Linalyl Acetate, Parfum",
+    "image": "/produits/nivea-soft.webp",
+    "source": "https://world.openbeautyfacts.org/product/5025970022574"
+  },
+  {
+    "slug": "clinique-ddml",
+    "brand": "Clinique",
+    "name": "Dramatically Different lotion hydratante+",
+    "category": "hydratant",
+    "price": 32,
+    "volume": 125,
+    "skinTypes": [
+      "seche",
+      "normale",
+      "mixte"
+    ],
+    "when": "both",
+    "description": "La lotion jaune de Clinique, simple et sans parfum.",
+    "inci": "Water / Aqua / Eau, Mineral Oil / Paraffinum Liquidum / Huile Minérale, Glycerin, Petrolatum, Stearic Acid, Glyceryl Stearate, Sesamum Indicum (Sesame) Oil, Urea, Lanolin Alcohol, Triethanolamine, Hordeum Vulgare (Barley) Extract / Extrait D'Orge, Cucumis Sativus (Cucumber) Fruit Extract, Helianthus Annuus (Sunflower) Seedcake, Propylene Glycol Dicaprate, Sodium Hyaluronate, Butylene Glycol, Pentylene Glycol, Trisodium EDTA, Phenoxyethanol, Yellow 6 (CI 15985), Yellow 5 (CI 19140), Red 33 (CI 17200)",
+    "image": "/produits/clinique-ddml.webp",
+    "source": "https://world.openbeautyfacts.org/product/0020714598907"
+  },
+  {
+    "slug": "kiehls-ultra-facial",
+    "brand": "Kiehl's",
+    "name": "Ultra Facial Cream",
+    "category": "hydratant",
+    "price": 34,
+    "volume": 50,
+    "skinTypes": [
+      "seche",
+      "normale",
+      "mixte",
+      "sensible"
+    ],
+    "when": "both",
+    "description": "Crème hydratante au squalane, texture légère.",
+    "inci": "Aqua/Water, Glycerin, Dimethicone, Squalane, Bis-PEG-18 Methyl Ether Dimethyl Silane, Sucrose Stearate, Stearyl Alcohol, PEG-8 Stearate, Myristyl Myristate, Prunus Armeniaca Kernel Oil / Apricot Kernel Oil, Phenoxyethanol, Persea Gratissima Oil / Avocado Oil, Glyceryl Stearate, Cetyl Alcohol, Oryza Sativa Bran Oil / Rice Bran Oil, Olea Europaea Fruit Oil / Olive Fruit Oil, Chlorphenesin, Stearic Acid, Palmitic Acid, Carbomer, Acrylates / C10-30 Alkyl Acrylate Crosspolymer, Trisodium Ethylenediamine Disuccinate, Prunus Amygdalus Dulcis Oil / Sweet Almond Oil, Xanthan Gum, Ethylhexylglycerin, Sodium Hydroxide, Tocopherol, Glycine Soja Oil / Soybean Oil, Pseudoalteromonas Ferment Extract, Myristic Acid, Hydroxypalmitoyl Sphinganine, Salicylic Acid, Helianthus Annuus Seed Oil / Sunflower Seed Oil, Rosmarininus Officinalis Leaf Extract / Rosemary Leaf Extract, Citric Acid",
+    "image": "/produits/kiehls-ultra-facial.webp",
+    "source": "https://world.openbeautyfacts.org/product/3605970360757"
+  },
+  {
+    "slug": "garnier-vitc-sorbet",
+    "brand": "Garnier",
+    "name": "Crème sorbet éclat vitamine C",
+    "category": "hydratant",
+    "price": 9.9,
+    "volume": 50,
+    "skinTypes": [
+      "normale",
+      "mixte",
+      "grasse"
+    ],
+    "when": "matin",
+    "description": "Gel-crème léger à la niacinamide et à la vitamine C (dérivé).",
+    "inci": "Aqua/Water, Glycerin, Niacinamide, Alcohol Denat., Cetearyl Isononanoate, Sodium Polyacrylate, Citrus Limon Fruit Extract/Lemon Fruit Extract, Sodium Hydroxide, Silica, Salicylic Acid, Sodium Phytate, Citric Acid, Limonene, Parfum/Fragrance, Linalool, CI 19140/Yellow 5, CI 15985/Yellow 6",
+    "image": "/produits/garnier-vitc-sorbet.webp",
+    "source": "https://world.openbeautyfacts.org/product/3600542663045"
+  },
+  {
+    "slug": "nivea-q10-jour-spf15",
+    "brand": "Nivea",
+    "name": "Q10 Plus soin de jour FPS 15",
+    "category": "hydratant",
+    "price": 11.9,
+    "volume": 50,
+    "skinTypes": [
+      "seche",
+      "normale"
+    ],
+    "when": "matin",
+    "description": "Crème de jour anti-rides avec une protection solaire légère.",
+    "inci": "Aqua. Glycerin, Butyrospermum Parkii Butter, Cetearyl Alcohol, Ethylhexyl Salicylate, Methylpropanediol, Glyceryl Stearate SE, Butyl Methoxydibenzoylmethane, Octocrylene, C12-15 Alkyl Benzoate, Caprylic/Capric Triglyceride, Sodium Phenylbenzimidazole Sulfonate, Synthetic Beeswax, Ubiquinone, Creatine, 1-Methylhydantoin-2-lmide, Tocopheryl Acetate, Xanthan Gum, Carbomer, Dimethicone, Trisodium EDTA, Ethylhexylglycerin, Phenoxyethanol, Benzyl Alcohol, Limonene, Parfum",
+    "image": "/produits/nivea-q10-jour-spf15.webp",
+    "source": "https://world.openbeautyfacts.org/product/4005808999675"
+  },
+  {
+    "slug": "nivea-sun-visage",
+    "brand": "Nivea",
+    "name": "Sun crème solaire visage SPF50",
+    "category": "spf",
+    "price": 11.9,
+    "volume": 50,
+    "skinTypes": [
+      "seche",
+      "normale",
+      "mixte"
+    ],
+    "when": "matin",
+    "description": "Protection solaire visage petit prix.",
+    "inci": "Aqua, Homosalate, Glycerin, Alcohol Denat., Butyl Methoxydibenzoylmethane, Ethylhexyl Salicylate, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Ethylhexyl Triazone, Butylene Glycol Dicaprylate/Dicaprate, C12-15 Alkyl Benzoate, Stearyl Alcohol, Panthenol, C18-38 Alkyl Hydroxystearoyl Stearate, Glyceryl Stearate, Sodium Phenylbenzimidazole Sulfonate, Silica Dimethyl Silylate, Triacontanyl PVP, Tocopheryl Acetate, Tetrasodium Iminodisuccinate, Cellulose Gum, Titanium Dioxide (nano), Xanthan Gum, Sodium Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Sodium Stearoyl Glutamate, Dimethicone, Silica, Trisodium EDTA, Sodium Chloride, Hydroxyacetophenone, Ethylhexylglycerin, Linalool, Limonene, Benzyl Alcohol, Alpha-Isomethyl lonone, Citronellol, Coumarin, Parfum",
+    "image": "/produits/nivea-sun-visage.webp",
+    "source": "https://world.openbeautyfacts.org/product/4005900328946"
+  },
+  {
+    "slug": "eucerin-sun-oil-control-teinte",
+    "brand": "Eucerin",
+    "name": "Sun Oil Control teinté SPF 50+",
+    "category": "spf",
+    "price": 21.9,
+    "volume": 50,
+    "skinTypes": [
+      "grasse",
+      "mixte"
+    ],
+    "when": "matin",
+    "description": "Gel-crème solaire au fini mat, légèrement teinté.",
+    "inci": "Aqua, Alcohol Denat., CI 77891, Butyl Methoxydibenzoylmethane, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Dibutyl Adipate, Butylene Glycol Dicaprylate/Dicaprate, C12-15 Alkyl Benzoate, Ethylhexyl Salicylate, Ethylhexyl Triazone, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Phenylbenzimidazole Sulfonic Acid, Silica, Silica Dimethyl Silylate, CI 77492, Cocoglycerides, Copernicia Cerifera Cera, Glycerin, Carnitine, Glycyrrhiza Inflata Root Extract, Glycyrrhetinic Acid, Tapioca Starch, Carrageenan, Hydroxypropyl Methylcellulose, Xanthan Gum, Behenyl Alcohol, Cetearyl Alcohol, Stearic Acid, Myristic Acid, Arachidic Acid, Oleic Acid, Palmitic Acid, Sodium Stearoyl Glutamate, Sodium Hydroxide, Sodium Chloride, Trisodium EDTA, Hydroxyacetophenone, Phenoxyethanol, Alumina, CI 77491, CI 77499",
+    "image": "/produits/eucerin-sun-oil-control-teinte.webp",
+    "source": "https://world.openbeautyfacts.org/product/4005900839633"
+  },
+  {
+    "slug": "lrp-anthelios-xl",
+    "brand": "La Roche-Posay",
+    "name": "Anthelios XL fluide ultra-léger SPF 50+",
+    "category": "spf",
+    "price": 21.9,
+    "volume": 50,
+    "skinTypes": [
+      "seche",
+      "normale",
+      "mixte",
+      "grasse",
+      "sensible"
+    ],
+    "when": "matin",
+    "description": "Fluide solaire très léger pour le visage.",
+    "inci": "Aqua / water, diisopropyl sebacate, alcohol denat., glycerin, dimethicone, isohexadecane, butyl methoxydibenzoylmethane, octocrylene, silica, drometrizole trisiloxane, isononyl isononanoate, zea mays starch / corn starch, c12-15 alkyl benzoate, styrene/acrylates copolymer, ethylhexyl triazone, peg-30 dipolyhydroxystearate, bis-ethylhexyloxyphenol methoxyphenyl triazine, isododecane, phenoxyethanol, isopropyl lauroyl sarcosinate, terephthalylidene dicamphor sulfonic acid, silica silylate, lauryl peg/ppg-18/18 methicone, peg-8 laurate, caprylyl glycol, triethanolamine, disteardimonium hectorite, tocopherol, disodium edta, dodecene, propylene carbonate, poloxamer 407, zinc gluconate, perlite",
+    "image": "/produits/lrp-anthelios-xl.webp",
+    "source": "https://world.openbeautyfacts.org/product/3337872414527"
+  },
+  {
+    "slug": "cosrx-aloe-sun",
+    "brand": "COSRX",
+    "name": "Aloe Soothing Sun Cream SPF 50",
+    "category": "spf",
+    "price": 16,
+    "volume": 50,
+    "skinTypes": [
+      "seche",
+      "normale",
+      "mixte"
+    ],
+    "when": "matin",
+    "description": "Crème solaire coréenne à l'aloe vera.",
+    "inci": "Water, Ethylhexyl Methoxycinnamate, Glycerin, Propylene Glycol, Cyclopentasiloxane, Phenylbenzimidazole Sulfonic Acid, Bis-Éthylhexyloxyphenol Methoxyphenyl Triazine, Dicaprylyl Carbonate, Isoamyl p-Methoxycinnamate, Potassium Cetyl Phosphate, Alcohol, Dimethicone, Butylene Glycol, Glyceryl Stearate, Titanium Dioxide, C14-22 Alcohols, Polymethyl Methacrylate, Cetearyl Alcohol, PEG - 100 Stearate, Triethanolamine, Silica, Sodium Hydroxide, Dimethicone/Vinyl Dimethicone Crosspolymer, C12-20 Alkyl Glucoside, Aluminum Hydroxide, Stearic Acid, Fragrance, Caprylyl Glycol, Phenoxyethanol, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Aloe Arborescens Leaf Extract(1, 100 ppm), Dipotassium Glycyrrhizate, Carbomer, Xanthan Gum, Limonene, Tocopheryl Acetate, Disodium EDTA, Hexyl Cinnamal, Linalool, Benzyl Salicylate, Geraniol, Benzyl Alcohol, Citronellol, Benzyl Benzoate, Citral",
+    "image": "/produits/cosrx-aloe-sun.webp",
+    "source": "https://world.openbeautyfacts.org/product/8809598454354"
+  },
+  {
+    "slug": "lrp-effaclar-masque",
+    "brand": "La Roche-Posay",
+    "name": "Effaclar masque sébo-régulateur",
+    "category": "masque",
+    "price": 14.9,
+    "volume": 100,
+    "skinTypes": [
+      "grasse",
+      "mixte"
+    ],
+    "when": "soir",
+    "description": "Masque aux argiles pour absorber l'excès de sébum.",
+    "inci": "aqua / water, kaolin, argilla / magnesium aluminum silicate, propanediol, panthenol, glycerin, caprylic/capric triglyceride, ci 77891 / titanium dioxide, cetearyl alcohol, zea mays starch / corn starch, cellulose, ceteareth-20, lecithin, caprylyl glycol, citric acid, xanthan gum, tocopherol, phenoxyethanol, parfum / fragrance,",
+    "image": "/produits/lrp-effaclar-masque.webp",
+    "source": "https://world.openbeautyfacts.org/product/3337875533317"
+  },
+  {
+    "slug": "garnier-pure-active-3en1",
+    "brand": "Garnier",
+    "name": "Pure Active 3-en-1 gel, gommage et masque",
+    "category": "masque",
+    "price": 6.9,
+    "volume": 150,
+    "skinTypes": [
+      "grasse",
+      "mixte"
+    ],
+    "when": "soir",
+    "description": "Argile et acide salicylique, à utiliser en masque ou en nettoyant.",
+    "inci": "AQUA / WATER, KAOLIN, GLYCERIN, ZEA MAYS STARCH / CORN STARCH, CI 77891 / TITANIUM DIOXIDE, DECYL GLUCOSIDE, SODIUM LAURETH SULFATE, PEG-7 GLYCERYL COCOATE, PERLITE, NIACINAMIDE, SODIUM CITRATE, SODIUM HYDROXIDE, SILICA, PUMICE, CELLULOSE, MICROCRYSTALLINE CELLULOSE, HYDROGENATED CASTOR OIL, HYDROGENATED JOJOBA OIL, CAPRYLYL GLYCOL, XANTHAN GUM, ACRYLATES/C10-30 ALKYL ACRYLATE CROSSPOLYMER, SALICYLIC ACID, CHLORPHENESIN, CI 77007 / ULTRAMARINES, CI 42090 / BLUE 1, LINALOOL, LINALYL ACETATE, PINENE, LIMONENE, CITRUS AURANTIUM PEEL OIL, CITRUS LIMON PEEL OIL, MENTHOL, CARVONE, PARFUM / FRAGRANCE",
+    "image": "/produits/garnier-pure-active-3en1.webp",
+    "source": "https://world.openbeautyfacts.org/product/3600540710734"
+  },
+  {
+    "slug": "garnier-hydra-bomb-masque",
+    "brand": "Garnier",
+    "name": "Hydra Bomb masque tissu",
+    "category": "masque",
+    "price": 2.9,
+    "volume": 28,
+    "skinTypes": [
+      "seche",
+      "normale",
+      "mixte"
+    ],
+    "when": "soir",
+    "description": "Masque en tissu hydratant, à usage unique.",
+    "inci": "AQUA / WATER, PROPYLENE GLYCOL, GLYCERIN, ALCOHOL, DIPOTASSIUM GLYCYRRHIZATE, GLYCERYL ACRYLATE/ACRYLIC ACID COPOLYMER, HAMAMELIS VIRGINIANA LEAF WATER/WITCH HAZEL LEAF WATER, HYDROGENATED STARCH HYDROLYSATE, HYDROXYACETOPHENONE, HYDROXYETHYLCELLULOSE, LIMONENE, MANNOSE, P-ANISIC ACID, PEG-40 HYDROGENATED CASTOR OIL, PHENOXYETHANOL, POTASSIUM HYDROXIDE, POTASSIUM SORBATE, PUNICA GRANATUM FRUIT EXTRACT, PVM/MA COPOLYMER, SODIUM BENZOATE, SODIUM HYALURONATE, SORBIC ACID, XANTHAN GUM, PARFUM / FRAGRANCE (F.I.L C260513/3)",
+    "image": "/produits/garnier-hydra-bomb-masque.webp",
+    "source": "https://world.openbeautyfacts.org/product/3600541943506"
   }
 ];
 

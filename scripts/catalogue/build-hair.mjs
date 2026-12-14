@@ -10,15 +10,15 @@ const product = (code) => JSON.parse(curl(`https://world.openbeautyfacts.org/api
 
 const cleanInci = (raw) => {
   let s = raw.replace(/&quot;/g, ",").replace(/&amp;/g, "&").replace(/&#39;/g, "'");
-  const k = s.search(/ingr[ée]dients?\s*:/i);
+  const k = s.search(/ingr[ée]dients?(\s*\/\s*ingr\p{L}*)?\s*:/iu);
   if (k >= 0) s = s.slice(k);
   s = s.split(/\(F\.I\.L\.|www\.|Made in|Fabriqué/i)[0];
   s = s.replace(/[•·]/g, ",");
   if ((s.match(/\.\s/g) || []).length > 3 && (s.match(/\.\s/g) || []).length >= (s.match(/,/g) || []).length) s = s.replace(/\.\s+/g, ", ");
   if ((s.match(/,/g) || []).length < 3) s = s.replace(/\s{2,}/g, ", ");
-  return s.replace(/\r?\n/g, " ")
+  return s.replace(/\r?\n/g, " ").replace(/^[\d\s\-]+(?=\p{L})/u, "").replace(/(\p{L}) ?- (\p{Ll})/gu, "$1$2").replace(/^[\s,]+/, "").replace(/([A-Z]{4,}) - ([A-Z]{3,})\b/g, (m, a, b) => /^(WATER|EAU|AQUA)$/.test(b) ? m : a + b)
     .replace(/^\s*(ingr[ée]dients?)\s*[:\-]?\s*/i, "")
-    .replace(/_/g, "").replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ").replace(/(,\s*)+/g, ", ").replace(/[.,]\s*$/, "").trim();
+    .replace(/_/g, "").replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ").replace(/(,\s*)+/g, ", ").replace(/[.,]\s*$/, "").replace(/^[\s,]*(\/\s*ingr\p{L}*\s*:)?[\s,]*/iu, "").trim();
 };
 
 fs.mkdirSync("public/produits/cheveux", { recursive: true });

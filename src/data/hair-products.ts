@@ -876,5 +876,566 @@ export const HAIR_PRODUCTS: HairProduct[] = [
     "inci": "Ricinus Communis Oil",
     "image": "/produits/cheveux/centifolia-ricin.webp",
     "source": "https://world.openbeautyfacts.org/product/3537090017078"
+  },
+  {
+    "slug": "head-shoulders-citrus",
+    "brand": "Head & Shoulders",
+    "name": "Shampooing antipelliculaire Citrus Fresh",
+    "category": "shampoing",
+    "price": 5.5,
+    "volume": 300,
+    "scalp": [
+      "gras",
+      "normal"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [
+      "pellicules",
+      "volume"
+    ],
+    "description": "Antipelliculaire au zinc pyrithione pour cheveux qui graissent vite.",
+    "inci": "Aqua, Sodium Lauryl Sulfate, Sodium Laureth Sulfate, Glycol Distearate, Zinc Carbonate, Sodium Chloride, Sodium Xylenesulfonate, Zinc Pyrithione, Cocamidopropyl Betaine, Parfum, Dimethicone, Menthol, Sodium Benzoate, Guar Hydroxypropyltrimonium Chloride, Hydrochloric Acid, Magnesium Carbonate Hydroxide, Hexyl Cinnamal, Limonene, Benzyl Salicylate, Propylene Glycol, Citronellol, Magnesium Nitrate, Citrus Limon Fruit Extract, Sodium Polynaphthalenesulfonate, CI 19140, Methylchloroisothiazolinone, Magnesium Chloride, Methylisothiazolinone, CI 42090",
+    "image": "/produits/cheveux/head-shoulders-citrus.webp",
+    "source": "https://world.openbeautyfacts.org/product/4084500991385"
+  },
+  {
+    "slug": "klorane-dattier",
+    "brand": "Klorane",
+    "name": "Shampooing nutri-réparation au dattier du désert",
+    "category": "shampoing",
+    "price": 13.9,
+    "volume": 400,
+    "scalp": [
+      "normal",
+      "sec"
+    ],
+    "hair": [
+      "lisses",
+      "ondules",
+      "boucles",
+      "crepus"
+    ],
+    "concerns": [
+      "secs",
+      "abimes"
+    ],
+    "description": "Shampooing nourrissant pour cheveux très secs.",
+    "inci": "WATER (AQUA), SODIUM LAURETH SULFATE, PEG-7 GLYCERYL COCOATE, OLIVE OIL GLYCERETH-8 ESTERS, SODIUM LAUROYl METHYL ISETHIONATE, LAURYL BETAINE, GLYCOL DISTEARATE, DECYL GLUCOSIDE, BALANITES AEGYPTIACA SEED EXTRACT, BENZOIC ACID, CARAMEL, CITRIC ACID, COCAMIDE MEA, DISODIUM EDTA, FRAGRANCE (PARFUM), HYDROLYZED WHEAT PROTEIN, LAURETH-10, LAURIC ACID, LIMONENE, MALTODEXTRIN, POLYQUATERNIUM-10, SODIUM BENZOATE, SODIUM CHLORIDE, SODIUM METHYL ISETHIONATE, TOCOPHEROL, YELLOW 6 (CI 15985)",
+    "image": "/produits/cheveux/klorane-dattier.webp",
+    "source": "https://world.openbeautyfacts.org/product/3282770038965"
+  },
+  {
+    "slug": "klorane-grenade",
+    "brand": "Klorane",
+    "name": "Shampooing éclat couleur à la grenade",
+    "category": "shampoing",
+    "price": 13.9,
+    "volume": 400,
+    "scalp": [
+      "normal"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [
+      "colores"
+    ],
+    "description": "Shampooing pour cheveux colorés.",
+    "inci": "WATER (AQUA), SODIUM LAURETH SULFATE, COCAMIDOPROPYL BETAINE, COCAMIDE MIPA, PROPYLENE GLYCOL, ALCOHOL, CAPRYLYL GLYCOL, CITRIC ACID, FRAGRANCE (PARFUM), GLYCOL PALMITATE, GLYCOL STEARATE, GUAR HYDROXYPROPYLTRMINIUM CHLORIDE, PHENOXYETHANOL, POLYQUATERNIUM-10, POLYQUATERNIUM-22, PUNICA GRANATUM EXTRACT, RED 40 (Cl 16035), SODIUM BENZOATE, SODIUM CHLORIDE, SODIUM HYDROXlDE, TRISODIUM ETHYLENEDIAMINE DISUCCINATE",
+    "image": "/produits/cheveux/klorane-grenade.webp",
+    "source": "https://world.openbeautyfacts.org/product/3282770106329"
+  },
+  {
+    "slug": "klorane-capucine",
+    "brand": "Klorane",
+    "name": "Shampooing antipelliculaire à la capucine",
+    "category": "shampoing",
+    "price": 9.9,
+    "volume": 200,
+    "scalp": [
+      "gras",
+      "normal"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [
+      "pellicules"
+    ],
+    "description": "Antipelliculaire à l'acide salicylique pour pellicules grasses.",
+    "inci": "WATER (AQUA), SODIUM LAURETH SULFATE, AMMONIUM LAURYL SULFATE, COCAMIDOPROPYL BETAINE, SALICYLIC ACID, UNDECYLENAMIDOPROPYL BETAINE, BENZOIC ACID, CETEARETH40 MYRISTYL GLYCOL, FRAGRANCE (PARFUM), METHYLISOTHIAZOLINONE, POLYQUATERNIUM-10, RED 4 (Cl 14700), SODIUM CHLORIDE, SODIUM SULFATE, TRIETHANOLAMINE, TROPAEOLUM MAJUS EXTRACT, YELLOW 6 (Cl 15985)",
+    "image": "/produits/cheveux/klorane-capucine.webp",
+    "source": "https://world.openbeautyfacts.org/product/3282779007504"
+  },
+  {
+    "slug": "dop-tres-doux-antipelliculaire",
+    "brand": "Dop",
+    "name": "Shampooing très doux antipelliculaire",
+    "category": "shampoing",
+    "price": 2.9,
+    "volume": 400,
+    "scalp": [
+      "normal",
+      "gras"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [
+      "pellicules"
+    ],
+    "description": "Antipelliculaire très petit prix pour un usage fréquent.",
+    "inci": "AQUA/WATER, SODIUM LAURETH SULFATE, COCO-BETAINE, COCAMIDE MEA, C1 42090 BLUE 1, LINALOOL, SODIUM CHLORIDE, SODIUM BENZOATE, SODIUM HYDROXIDE, SALICYLIC ACID, PIROCTONE LAMINE, LIMONENE, CITRIC ACID, TARTARIC ACID, HEXYLENE GLYCOL, BENZYL SALICYLATE, PARFUM/FRAGRANCE FIL C217749/1)",
+    "image": "/produits/cheveux/dop-tres-doux-antipelliculaire.webp",
+    "source": "https://world.openbeautyfacts.org/product/3600550937374"
+  },
+  {
+    "slug": "dop-tres-doux-vitamines",
+    "brand": "Dop",
+    "name": "Shampooing très doux aux vitamines",
+    "category": "shampoing",
+    "price": 2.9,
+    "volume": 400,
+    "scalp": [
+      "normal"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [],
+    "description": "Shampooing familial très petit prix.",
+    "inci": "AQUA / WATER, SODIUM LAURETH SULFATE, DISODIUM COCOAMPHODIACETATE, SODIUM CHLORIDE, GLYCOL DISTEARATE, COCAMIDE MEA, LINALOOL, CARBOMER, SODIUM GLYCOLATE, SODIUM BENZOATE, SALICYLIC ACID, PYRIDOXINE HCI, LIMONENE, CITRIC ACID, PANTHENOL, HEXYLENE GLYCOL, POLYQUATERNIUM-10, HEXYL CINNAMAL, BENZYL ALCOHOL, PARFUM / FRAGRANCE. C46187/1",
+    "image": "/produits/cheveux/dop-tres-doux-vitamines.webp",
+    "source": "https://world.openbeautyfacts.org/product/3600550769180"
+  },
+  {
+    "slug": "elseve-hyaluron-pure-shampoing",
+    "brand": "L'Oréal Paris",
+    "name": "Elseve Hyaluron Pure shampooing purifiant",
+    "category": "shampoing",
+    "price": 5.9,
+    "volume": 250,
+    "scalp": [
+      "gras"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [
+      "volume"
+    ],
+    "description": "Pour racines grasses et longueurs sèches, à l'acide salicylique.",
+    "inci": "Aqua / Water, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Sodium Chloride, Salicylic Acid, Sodium Benzoate, Sodium Hydroxide, Hexylene Glycol, Polyquaternium-10, Sodium Hyaluronate, Citric Acid, Tetrasodium EDTA, Linalool, Limonene, Parfum / Fragrance",
+    "image": "/produits/cheveux/elseve-hyaluron-pure-shampoing.webp",
+    "source": "https://world.openbeautyfacts.org/product/3600524137502"
+  },
+  {
+    "slug": "elseve-dream-long-shampoing",
+    "brand": "L'Oréal Paris",
+    "name": "Elseve Dream Long shampooing",
+    "category": "shampoing",
+    "price": 4.9,
+    "volume": 250,
+    "scalp": [
+      "normal",
+      "sec"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [
+      "abimes"
+    ],
+    "description": "Shampooing pour cheveux longs abîmés aux pointes.",
+    "inci": "Aqua / Water, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Sodium Chloride, Glycol Distearate, Dimethicone, Sodium Benzoate, Sodium Hydroxide, Guar Hydroxypropyltrimonium Chloride, Salicylic Acid, Hydroxypropyltrimonium Hydrolyzed Wheat Protein, Hydrolyzed Wheat Protein, Hydrolyzed Wheat Starch, Amodimethicone, Trideceth-10, Polyquaternium-6, Cetrimonium Chloride, Limonene, Linalool, Benzyl Alcohol, Benzyl Salicylate, Hexyl Cinnamal, Alpha-Isomethyl Ionone, Citric Acid, Citronellol, Glycerin, Sodium Acetate, Sodium Hyaluronate, Sodium Citrate, Sodium Lactate, Sodium PCA, Parfum / Fragrance",
+    "image": "/produits/cheveux/elseve-dream-long-shampoing.webp",
+    "source": "https://world.openbeautyfacts.org/product/3610340636493"
+  },
+  {
+    "slug": "elseve-glycolic-gloss-shampoing",
+    "brand": "L'Oréal Paris",
+    "name": "Elseve Glycolic Gloss shampooing",
+    "category": "shampoing",
+    "price": 6.9,
+    "volume": 200,
+    "scalp": [
+      "normal"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [
+      "colores"
+    ],
+    "description": "Shampooing à l'acide glycolique pour des cheveux plus brillants.",
+    "inci": "Aqua / Water, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Sodium Chloride, Glycolic Acid, Sodium Hydroxide, Coco-Betaine, Sodium Benzoate, Salicylic Acid, Sodium Hyaluronate, Polyquaternium-10, Hexylene Glycol, Limonene, Linalool, Benzyl Salicylate, Benzyl Alcohol, Citric Acid, Citronellol, Hexyl Cinnamal, Parfum / Fragrance",
+    "image": "/produits/cheveux/elseve-glycolic-gloss-shampoing.webp",
+    "source": "https://world.openbeautyfacts.org/product/3610340687945"
+  },
+  {
+    "slug": "dove-shampoing-reparation",
+    "brand": "Dove",
+    "name": "Shampooing réparation intense",
+    "category": "shampoing",
+    "price": 3.9,
+    "volume": 250,
+    "scalp": [
+      "normal",
+      "sec"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [
+      "abimes"
+    ],
+    "description": "Shampooing pour cheveux abîmés, petit prix.",
+    "inci": "Aqua, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Glycerin, Sodium Chloride, Dimethiconol, Parfum, Sodium Benzoate, Glycol Distearate, Carbomer, Gluconolactone, Citric Acid, Guar Hydroxypropyltrimonium Chloride, TEA-Dodecylbenzenesulfonate, TEA-Sulfate, Cocamide MEA, Sodium Sulfate, Mica, Trehalose, Disodium EDTA, PEG-45M, Phenoxyethanol, Silica, PPG-9, Sodium Hydroxide, Benzyl Alcohol, Citronellol, Hexyl Cinnamal, Limonene, Linalool, CI 77891",
+    "image": "/produits/cheveux/dove-shampoing-reparation.webp",
+    "source": "https://world.openbeautyfacts.org/product/40133034"
+  },
+  {
+    "slug": "lpm-olivier-shampoing",
+    "brand": "Le Petit Marseillais",
+    "name": "Shampooing protection et réparation à l'olivier",
+    "category": "shampoing",
+    "price": 3.9,
+    "volume": 250,
+    "scalp": [
+      "normal"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [
+      "abimes"
+    ],
+    "description": "Shampooing petit prix pour cheveux abîmés.",
+    "inci": "Aqua, Ammonium Lauryl Sulfate, Glycerin, Cocamidopropyl Betaine, Acacia Saligna Leaf Extract, Olea Europaea Sap Extract, Amodimethicone, Hydroxypropyl Guar Hydroxypropyltrimonium Chloride, Bis(C13-15 Alkoxy) PG-Amodimethicone, Polyquaternium-39, Polyquaternium-7, Lauryl Alcohol, C14-15 Alcohols, Isotridecyl Alcohol, Styrene/Acrylates Copolymer, Zea Mays Starch, Cocamide MEA, Ammonium Chloride, Ammonium Sulfate, Sodium Chloride, Xanthan Gum, Acrylates Copolymer, Sodium Hydroxide, Citric Acid, Sodium Benzoate, Parfum, Benzyl Salicylate, Hexyl Cinnamal, Linalool, CI 15985, CI 19140",
+    "image": "/produits/cheveux/lpm-olivier-shampoing.webp",
+    "source": "https://world.openbeautyfacts.org/product/3574661104874"
+  },
+  {
+    "slug": "john-frieda-frizz-ease-shampoing",
+    "brand": "John Frieda",
+    "name": "Frizz Ease Miraculous Recovery shampooing",
+    "category": "shampoing",
+    "price": 7.9,
+    "volume": 250,
+    "scalp": [
+      "normal",
+      "sec"
+    ],
+    "hair": [
+      "ondules",
+      "boucles"
+    ],
+    "concerns": [
+      "frisottis",
+      "abimes"
+    ],
+    "description": "Shampooing pour cheveux abîmés qui frisottent.",
+    "inci": "AQUA, SODIUM LAURETH SULFATE, COCO-GLUCOSIDE, GLYCOL DISTEARATE, COCAMIDOPROPYL BETAINE, CETYL ALCOHOL, COCAMIDE MEA, PARFUM, DIMETHICONE, DMDM HYDANTOIN, BENZYL ALCOHOL, PPG-8, SODIUM CHLORIDE, METHYLPARABEN, POLYQUATERNIUM-10, MALIC ACID, PROPYLPARABEN, DISODIUM EDTA, GLYCERIN, LAURETH-23, LAURETH-4, BIS-METHOXYPROPYLAMIDO ISODOCOSAME, HYDROLYZED SILK, LINALOOL, HEXYL CINNAMAL, BUTYLPHENYL METHYLPROPIONAL, LIMONENE",
+    "image": "/produits/cheveux/john-frieda-frizz-ease-shampoing.webp",
+    "source": "https://world.openbeautyfacts.org/product/5037156210330"
+  },
+  {
+    "slug": "head-shoulders-ap-citrus",
+    "brand": "Head & Shoulders",
+    "name": "Après-shampooing antipelliculaire Citrus Fresh",
+    "category": "apres-shampoing",
+    "price": 4.9,
+    "volume": 180,
+    "scalp": [
+      "gras",
+      "normal"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [
+      "pellicules"
+    ],
+    "description": "Après-shampooing qui complète le shampooing antipelliculaire.",
+    "inci": "Aqua, Stearyl Alcohol, Cetyl Alcohol, Stearamidopropyl Dimethylamine, Zinc Pyrithione, Dimethicone, Glutamic Acid, Benzyl Alcohol, Parfum, Menthol, Citric Acid, Sodium Chloride, Linalool, Butylphenyl Methylpropional, Propylene Glycol, Magnesium Nitrate, Benzyl Salicylate, Citrus Limon Fruit Extract, Sodium Polynaphthalenesulfonate, Methylchloroisothiazolinone, Magnesium Chloride, Methylisothiazolinone",
+    "image": "/produits/cheveux/head-shoulders-ap-citrus.webp",
+    "source": "https://world.openbeautyfacts.org/product/5410076413195"
+  },
+  {
+    "slug": "klorane-ap-quinine",
+    "brand": "Klorane",
+    "name": "Après-shampooing fortifiant à la quinine et edelweiss",
+    "category": "apres-shampoing",
+    "price": 10.9,
+    "volume": 200,
+    "scalp": [
+      "gras",
+      "normal",
+      "sec",
+      "sensible"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [
+      "chute",
+      "volume"
+    ],
+    "description": "Après-shampooing léger pour cheveux fatigués.",
+    "inci": "Water (aqua), hydroxypropyl strach phosphate, ceteryl alcohol, behenamidropyl dimethylamine, glycerin, coco-caprylate /caprate, 1, 2-hexanediol, cinchona succirubra bark extract, leontopodium alpinum flower/leaf extract, caffeine, biotin, niacinamide, panthenol, helianthus annuus (sunflower) seed oil (helianthus annuus seed oil), alcohol, benzoic acid, ceteareth-33, citric acid, fragrance (parfum), lactic acid, pantolactone, potassium sorbate, pyridoxine HCl, sodium benzoate, tocopherol, trisodium ethylenediamine disuccinate",
+    "image": "/produits/cheveux/klorane-ap-quinine.webp",
+    "source": "https://world.openbeautyfacts.org/product/3282770141436"
+  },
+  {
+    "slug": "dove-ap-glowing",
+    "brand": "Dove",
+    "name": "Glowing après-shampooing lotus et rose",
+    "category": "apres-shampoing",
+    "price": 3.9,
+    "volume": 200,
+    "scalp": [
+      "gras",
+      "normal",
+      "sec",
+      "sensible"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [],
+    "description": "Après-shampooing démêlant pour cheveux ternes.",
+    "inci": "Aqua, Cetearyl Alcohol, Dimethicone, Stearamidopropyl Dimethylamine, Behentrimonium Chloride, Parfum, Dipropylene Glycol, Lactic Acid, 1, 2-HexanedioI, Benzyl Alcohol, Amodimethicone, Sodium Chloride, Disodium EDTA, PEG-7 Propylheptyl Ether, Cetrimonium Chloride, Phenoxyethanol, Gluconolactone, Sodium Sulfate, Trehalose, Glycerin, Butylene Glycol, Oryza Sativa Germ Oil, Oryza Sativa Bran Extract, Nelumbo Nucifera Flower Extract, Benzyl Alcohol, Benzyl Salicylate, Coumarin, Geraniol, Hexyl Cinnamal, Hydroxycitronellal, Linalool",
+    "image": "/produits/cheveux/dove-ap-glowing.webp",
+    "source": "https://world.openbeautyfacts.org/product/8714100511541"
+  },
+  {
+    "slug": "elseve-dream-long-masque",
+    "brand": "L'Oréal Paris",
+    "name": "Elseve Dream Long masque",
+    "category": "masque",
+    "price": 7.9,
+    "volume": 300,
+    "scalp": [
+      "gras",
+      "normal",
+      "sec",
+      "sensible"
+    ],
+    "hair": [
+      "lisses",
+      "ondules"
+    ],
+    "concerns": [
+      "abimes"
+    ],
+    "description": "Masque pour les pointes abîmées des cheveux longs.",
+    "inci": "AQUA / WATER, CETEARYL ALCOHOL, BEHENTRIMONIUM CHLORIDE, CETYL ESTERS, NIACINAMIDE, RICINUS COMMUNIS SEED OIL / CASTOR SEED OIL, HYDROXYCITRONELLAL, HYDROLYZED CORN PROTEIN, HYDROLYZED SOY PROTEIN, HYDROLYZED WHEAT PROTEIN, HYDROXYPROPYLTRIMONIUM HYDROLYZED WHEAT PROTEIN, PHENOXYETHANOL, TRIDECETH-6, CHLORHEXIDINE DIGLUCONATE, LIMONENE, PANTHENOL, BENZYL SALICYLATE, LINALOOL, BENZYL ALCOHOL, AMODIMETHICONE, ISOPROPYL ALCOHOL, ALPHA-ISOMETHYL IONONE, GERANIOL, CITRIC ACID, POTASSIUM HYDROXIDE, CETRIMONIUM CHLORIDE, CITRONELLOL, COUMARIN, HEXYL CINNAMAL, PARFUM / FRAGRANCE",
+    "image": "/produits/cheveux/elseve-dream-long-masque.webp",
+    "source": "https://world.openbeautyfacts.org/product/3600523741908"
+  },
+  {
+    "slug": "fructis-hair-food-banane",
+    "brand": "Garnier",
+    "name": "Fructis Hair Food masque banane",
+    "category": "masque",
+    "price": 7.9,
+    "volume": 390,
+    "scalp": [
+      "gras",
+      "normal",
+      "sec",
+      "sensible"
+    ],
+    "hair": [
+      "ondules",
+      "boucles",
+      "crepus"
+    ],
+    "concerns": [
+      "secs"
+    ],
+    "description": "Masque nourrissant 3-en-1 au karité, pour cheveux secs.",
+    "inci": "WATER, CETEARYL ALCOHOL, GLYCERIN, ISOPROPYL MYRISTATE, STEARAMIDOPROPYL DIMETHYLAMINE, BUTYROSPERMUM PARKII BUTTER, SHEA BUTTER, OLEA EUROPAEA OIL, OLIVE FRUIT OIL, MUSA PARADISIACA FRUIT JUICE, BANANA FRUIT JUICE, GLYCINE SOJA OIL, SOYBEAN OIL SODIUM HYDROXIDE, HELIANTHUS ANNUUS SEED OIL, SUNFLOWER SEED OIL, ROSMARINUS OFFICINALIS LEAF EXTRACT, ROSEMARY LEAF EXTRACT, COCO-CAPRYLATE, CAPRATE, COCOS NUCIFERA OIL, COCONUT OIL HYDROXYPROPYL GUAR HYDROXYPROPYLTRIMONIUM CHLORIDE, CAPRYLYL GLYCOL, CITRIC ACID, PERSEA GRATISSIMA OIL, AVOCADO OIL, LACTIC ACID, TARTARIC ACID, CETYL ESTERS, TOCOPHEROL, POTASSIUM SORBATE, SODIUM BENZOATE, SALICYLIC ACID, CARAMEL, LINALOOL, EUGENOL, COUMARIN, BENZYL ALCOHOL, PARFUM, FRAGRANCE, (F.I.L C213449/1)",
+    "image": "/produits/cheveux/fructis-hair-food-banane.webp",
+    "source": "https://world.openbeautyfacts.org/product/3600542150415"
+  },
+  {
+    "slug": "olaplex-no8",
+    "brand": "Olaplex",
+    "name": "No.8 Bond Intense Moisture Mask",
+    "category": "masque",
+    "price": 32,
+    "volume": 100,
+    "scalp": [
+      "gras",
+      "normal",
+      "sec",
+      "sensible"
+    ],
+    "hair": [
+      "lisses",
+      "ondules",
+      "boucles",
+      "crepus"
+    ],
+    "concerns": [
+      "abimes",
+      "colores",
+      "secs"
+    ],
+    "description": "Masque hydratant pour cheveux abîmés ou décolorés.",
+    "inci": "Water, Dimethicone, Cetyl Alcohol, Persea Gratissima (Avocado) Oil, Glycerin, Stearyl Alcohol, Ethylhexyl Olivate, Behentrimonium Chloride, Cetrimonium Bromide, Limnanthes Alba (Meadowfoam) Seed Oil, Oryza Sativa (Rice) Bran Oil, Quaternium-80, Squalane, Rosa Canina (Rose Hip) Seed Extract, Ceramide AP, Ceramide NP, Hydrolyzed Jojoba Esters, Sodium Hyaluronate, Sodium PCA, Bis-Aminopropyl Diglycol Dimaleate, Arginine, Jojoba Esters, Panthenol, Carthamus Tinctorius (Safflower) Seed Oil, Cannabis Sativa (Hemp) Seed Oil, Glycine, Alanine, Serine, Valine, Isoleucine, Proline, Threonine, Guar Hydroxypropyltrimonium Chloride, Histidine, Hydroxyethylcellulose, Phenylalanine, Aspartic Acid, PCA, Phosphatidylcholine, Citric Acid, Sodium Lactate, Ethylhexylglycerin, Sodium Benzoate, Phenoxyethanol, Bis-Cetearyl Amodimethicone, Propylene Glycol, Isopropyl Alcohol, Sodium Nitrate, Tocopherol, Fragrance, Citral, Hexyl Cinnamal, Limonene",
+    "image": "/produits/cheveux/olaplex-no8.webp",
+    "source": "https://world.openbeautyfacts.org/product/0896364002947"
+  },
+  {
+    "slug": "klorane-mangue-sans-rincage",
+    "brand": "Klorane",
+    "name": "Crème de jour sans rinçage au beurre de mangue",
+    "category": "sans-rincage",
+    "price": 12.9,
+    "volume": 125,
+    "scalp": [
+      "gras",
+      "normal",
+      "sec",
+      "sensible"
+    ],
+    "hair": [
+      "ondules",
+      "boucles",
+      "crepus"
+    ],
+    "concerns": [
+      "secs",
+      "frisottis"
+    ],
+    "description": "Crème nourrissante pour les longueurs sèches.",
+    "inci": "water, cyclopentasiloxane, propylene glycol, ricinus communis seed oil, polyacrylamide, dimethiconol, mangifera indica seed butter, PEG-40 hydrogenated castor oil, butylparaben, C13-14 isoparaffin, ethylparaben, fragrance, guar hydroxypropyltrimonium chloride, laureth-7, methylparaben, phenoxyethanol, propylbaraben, yellow 5 (CI 19140), yellow 6 (CI15985)",
+    "image": "/produits/cheveux/klorane-mangue-sans-rincage.webp",
+    "source": "https://world.openbeautyfacts.org/product/3282779058223"
+  },
+  {
+    "slug": "elseve-huile-extra-midnight",
+    "brand": "L'Oréal Paris",
+    "name": "Elseve Huile Extraordinaire sérum de nuit",
+    "category": "sans-rincage",
+    "price": 10.9,
+    "volume": 100,
+    "scalp": [
+      "gras",
+      "normal",
+      "sec",
+      "sensible"
+    ],
+    "hair": [
+      "ondules",
+      "boucles",
+      "lisses"
+    ],
+    "concerns": [
+      "secs",
+      "frisottis"
+    ],
+    "description": "Soin de nuit sans rinçage pour cheveux secs.",
+    "inci": "Aqua / Water, Cetearyl Alcohol, Cocos Nucifera Oil / Coconut Oil, Cetyl Esters, Glycerin, Cetrimonium Chloride, Parfum / Fragrance, Isopropyl Alcohol, Phenoxyethanol, Caprylyl Glycol, Linalool, Benzyl Alcohol, Benzyl Salicylate, Limonene, Camellia Sinensis Seed Oil, Helianthus Annuus Seed Oil / Sunflower Seed Oil, Citronellol, Geraniol, Coumarin, Citral, CI 15985 / Yellow 6, CI 19140 / Yellow 5",
+    "image": "/produits/cheveux/elseve-huile-extra-midnight.webp",
+    "source": "https://world.openbeautyfacts.org/product/3600524135775"
+  },
+  {
+    "slug": "lpm-petit-soin-karite",
+    "brand": "Le Petit Marseillais",
+    "name": "Petit soin longueurs et pointes karité et miel",
+    "category": "sans-rincage",
+    "price": 4.9,
+    "volume": 75,
+    "scalp": [
+      "gras",
+      "normal",
+      "sec",
+      "sensible"
+    ],
+    "hair": [
+      "ondules",
+      "boucles",
+      "lisses"
+    ],
+    "concerns": [
+      "secs",
+      "abimes"
+    ],
+    "description": "Crème sans rinçage petit prix pour les pointes sèches.",
+    "inci": "Aqua, Cetyl Alcohol, Steareth-2, Cetearyl Alcohol, Steareth-21, Mel, Butyrospermum Parkii Butter, Hydrolized Wheat Protein, Amodimethicone, Panthenol, Myristyl Alcohol, Lecithin, Glycerin, Silica, Polyglyceryl-3 Diisostearate, Glyceryl Stearate, Tricedeth-12, Behentrimonium Methosulfate, Cetyl hydroxyethylcellulose, Stearyl Alcohol, Citric Acid, Sodium Hydroxide, Acetic Acid, Sodium Phosphate, Disodium Phosphate, Sodium Benzoate, Cetrimonium Chloride, Parfum, Benzyl Salicylate, Linalool, Coumarin, Alpha-Isomethyl Ionone, Limonene, CI 19140, CI19985",
+    "image": "/produits/cheveux/lpm-petit-soin-karite.webp",
+    "source": "https://world.openbeautyfacts.org/product/3574661133102"
+  },
+  {
+    "slug": "elseve-huile-extraordinaire",
+    "brand": "L'Oréal Paris",
+    "name": "Elseve Huile Extraordinaire",
+    "category": "huile",
+    "price": 10.9,
+    "volume": 100,
+    "scalp": [
+      "gras",
+      "normal",
+      "sec",
+      "sensible"
+    ],
+    "hair": [
+      "lisses",
+      "ondules",
+      "boucles",
+      "crepus"
+    ],
+    "concerns": [
+      "secs",
+      "frisottis"
+    ],
+    "description": "Huile légère pour les longueurs, avant ou après le séchage.",
+    "inci": "isododecane, dimethicone, cocos nucifera oil, coconut oil, hydrogenated jojoba oil, anise alcohol, limonene, simmondsia chinensis seed oil, jojoba seed oil, linalool, coumarin, hexyl cinnamal, parfum, fragrance",
+    "image": "/produits/cheveux/elseve-huile-extraordinaire.webp",
+    "source": "https://world.openbeautyfacts.org/product/3600522410874"
+  },
+  {
+    "slug": "garnier-ultra-doux-huile",
+    "brand": "Garnier",
+    "name": "Ultra Doux huile nourrissante",
+    "category": "huile",
+    "price": 7.9,
+    "volume": 200,
+    "scalp": [
+      "gras",
+      "normal",
+      "sec",
+      "sensible"
+    ],
+    "hair": [
+      "ondules",
+      "boucles",
+      "crepus"
+    ],
+    "concerns": [
+      "secs"
+    ],
+    "description": "Huile de soin multi-usages pour cheveux secs.",
+    "inci": "Helianthus Annuus Seed Oil, Isopropyl Myristate, Olea Europaea Fruit Oil, Dodecane, Cocos Nucifera Oil, Orbignya Oleifera Seed Oil, Cocos Nucifera Oil, Parfum, Simmondsia Chinensis Seed Oil, Persea Gratissima Oil, Avocado Oil, Tocopherol, Butyrospermum Parkii Butter, Citrus Limon Peel Oil, Citrus Aurantium Dulcis Peel Oil, Citrus Aurantium Bergamia Fruit Oil, Citrus Aurantifolia Oil, Limonene, Linalool, Coumarin, Citral, Citronellol, Benzyl Alcohol",
+    "image": "/produits/cheveux/garnier-ultra-doux-huile.webp",
+    "source": "https://world.openbeautyfacts.org/product/3600542630672"
   }
 ];
