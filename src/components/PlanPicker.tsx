@@ -50,14 +50,14 @@ export function OfferCard({
       <div className="font-serif text-2xl">{offer.name}</div>
       <p className="text-sm text-stone-500">{free ? plan.tagline : annual ? "Le meilleur prix, payé une fois par an" : "Sans engagement, résiliable à tout moment"}</p>
       <div className="mt-4 flex items-baseline gap-2">
-        {reduced != null && <span className="text-xl text-stone-400 line-through">{eur(plan.monthly)}</span>}
+        {reduced != null && <span className="text-xl text-ink line-through decoration-blush-600 decoration-2">{eur(plan.monthly)}</span>}
         <span className="font-serif text-5xl tracking-tight">{free ? "0 €" : eur(annual ? plan.yearly! : (reduced ?? plan.monthly))}</span>
         <span className="text-stone-500">{free ? "pour toujours" : annual ? "/ an" : "/ mois"}</span>
       </div>
-      {annual && <p className="mt-1 text-sm font-medium text-emerald-700">soit {eur(plan.yearly! / 12)} par mois</p>}
+      {annual && <p className="mt-1 text-sm font-medium text-blush-600">soit {eur(plan.yearly! / 12)} par mois</p>}
       <ul className="mt-5 flex-1 space-y-2 text-sm">
         {features.map((f) => (
-          <li key={f} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-emerald-600" />{f}</li>
+          <li key={f} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-blush-600" />{f}</li>
         ))}
       </ul>
       {href ? (

@@ -33,14 +33,14 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
         <div className="flex items-baseline justify-between gap-3">
           <span className="font-serif text-3xl">{plan.name}</span>
           <span className="text-right">
-            {reduced != null && <span className="mr-2 text-stone-400 line-through">{eur(normal)}</span>}
+            {reduced != null && <span className="mr-2 text-ink line-through decoration-blush-600 decoration-2">{eur(normal)}</span>}
             <span className="text-xl font-semibold">{free ? "Gratuit" : `${eur(price)} / ${per}`}</span>
           </span>
         </div>
         {reduced != null && promo && <p className="mt-1 text-right text-xs text-blush-700">Prix réduit {promoKeep(promo)}</p>}
         <ul className="mt-4 space-y-1.5 text-sm">
           {plan.features.map((f) => (
-            <li key={f} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-emerald-600" />{f}</li>
+            <li key={f} className="flex gap-2"><Check className="h-4 w-4 shrink-0 text-blush-600" />{f}</li>
           ))}
         </ul>
       </div>

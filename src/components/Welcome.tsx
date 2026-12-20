@@ -507,9 +507,9 @@ function Offer({ onStart }: { onStart: () => void }) {
           </ul>
         </div>
         <div className="flex flex-col justify-center gap-3 bg-blush-50 p-6 sm:p-8">
-          {promo && reduced != null && <span className="w-fit rounded-full bg-ink px-3 py-1 text-xs font-medium text-white">{promo.name} · jusqu&apos;au {promoEnd(promo)}</span>}
+          {promo && reduced != null && <span className="w-fit rounded-full bg-blush-600 px-3 py-1 text-xs font-medium text-white">{promo.name} · jusqu&apos;au {promoEnd(promo)}</span>}
           <div>
-            {reduced != null && <span className="mr-2 text-xl text-stone-400 line-through">{eur(premium.monthly)}</span>}
+            {reduced != null && <span className="mr-2 text-xl text-ink line-through decoration-blush-600 decoration-2">{eur(premium.monthly)}</span>}
             <span className="font-serif text-5xl">{eur(reduced ?? premium.monthly)}</span>
             <span className="text-stone-600"> / mois</span>
           </div>
