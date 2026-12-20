@@ -31,6 +31,8 @@ import {
   type Tracking,
 } from "@/lib/tracking";
 import { PageHero } from "@/components/DarkBand";
+import { SuiviTeaser } from "@/components/SuiviTeaser";
+import { useAccount } from "@/components/AccountProvider";
 
 const ADVICE_STYLE: Record<Advice["kind"], { icon: typeof Info; cls: string }> = {
   alerte: { icon: TriangleAlert, cls: "border-rose-200 bg-rose-50 text-rose-900" },
@@ -47,6 +49,7 @@ const REACTIONS: { value: CheckIn["reaction"]; label: string }[] = [
 
 export default function SuiviPage() {
   const { profile, isSet } = useProfile();
+  const account = useAccount();
   const [t, setT] = useState<Tracking>(EMPTY_TRACKING);
   const [loaded, setLoaded] = useState(false);
   const [formOpen, setFormOpenState] = useState(false);
@@ -81,7 +84,8 @@ export default function SuiviPage() {
   const daysSince = last ? daysBetween(last.date, today()) : null;
   const due = daysSince == null || daysSince >= CHECKIN_EVERY_DAYS;
 
-  if (!loaded) return null;
+  if (!loaded || account.loading) return null;
+  if (account.plan === "gratuit") return <SuiviTeaser />;
 
   if (!isSet) {
     return (

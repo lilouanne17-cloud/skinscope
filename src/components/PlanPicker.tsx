@@ -40,17 +40,17 @@ export function OfferCard({
   const btn = `${annual ? "btn-primary" : "btn-ghost"} mt-6 w-full py-3!`;
 
   return (
-    <div className={`card relative flex flex-col p-6 ${annual ? "ring-2 ring-blush-500" : ""}`}>
+    <div className={`card relative flex flex-col p-6 ${annual ? "ring-2 ring-blush-500" : reduced != null ? "ring-2 ring-orange-500" : ""}`}>
       {annual && (
         <span className="absolute -top-3 left-6 rounded-full bg-ink px-3 py-1 text-xs font-medium text-white">Le plus avantageux</span>
       )}
       {reduced != null && promo && (
-        <span className="absolute -top-3 left-6 rounded-full bg-blush-600 px-3 py-1 text-xs font-medium text-white">{promo.name}</span>
+        <span className="absolute -top-3 left-6 rounded-full bg-orange-600 px-3 py-1 text-xs font-semibold text-white shadow-sm shadow-orange-600/30">{promo.name}</span>
       )}
       <div className="font-serif text-2xl">{offer.name}</div>
       <p className="text-sm text-stone-500">{free ? plan.tagline : annual ? "Le meilleur prix, payé une fois par an" : "Sans engagement, résiliable à tout moment"}</p>
       <div className="mt-4 flex items-baseline gap-2">
-        {reduced != null && <span className="text-xl text-ink line-through decoration-blush-600 decoration-2">{eur(plan.monthly)}</span>}
+        {reduced != null && <span className="text-xl text-ink line-through decoration-orange-500 decoration-[3px]">{eur(plan.monthly)}</span>}
         <span className="font-serif text-5xl tracking-tight">{free ? "0 €" : eur(annual ? plan.yearly! : (reduced ?? plan.monthly))}</span>
         <span className="text-stone-500">{free ? "pour toujours" : annual ? "/ an" : "/ mois"}</span>
       </div>

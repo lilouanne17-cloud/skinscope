@@ -33,7 +33,7 @@ export default async function AbonnementPage({ searchParams }: { searchParams: P
         <div className="flex items-baseline justify-between gap-3">
           <span className="font-serif text-3xl">{plan.name}</span>
           <span className="text-right">
-            {reduced != null && <span className="mr-2 text-ink line-through decoration-blush-600 decoration-2">{eur(normal)}</span>}
+            {reduced != null && <span className="mr-2 text-ink line-through decoration-orange-500 decoration-[3px]">{eur(normal)}</span>}
             <span className="text-xl font-semibold">{free ? "Gratuit" : `${eur(price)} / ${per}`}</span>
           </span>
         </div>
