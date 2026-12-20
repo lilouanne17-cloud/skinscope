@@ -333,7 +333,7 @@ export function Quiz() {
           </button>
           <p className="fade-up mt-6 text-[0.8rem] font-medium uppercase tracking-[0.18em] text-blush-200">Mon engagement</p>
           <h1 className="fade-up mt-3 font-serif text-[2.1rem] leading-[1.08] tracking-tight [animation-delay:.05s] sm:text-5xl">
-            Je choisis mes soins pour ce qu&apos;ils contiennent, <em className="text-blush-200">plus au hasard.</em>
+            Je m&apos;engage à donner à ma peau <em className="text-blush-200">les produits dont elle a vraiment besoin.</em>
           </h1>
           <div className="fade-up mt-6 space-y-3 text-lg leading-relaxed text-white/75 [animation-delay:.12s]">
             <p>
